@@ -1,6 +1,6 @@
 name = "moonbitlang/parser"
 
-version = "0.4.9"
+version = "0.4.10"
 
 import {
   "moonbitlang/x@0.5.1",
