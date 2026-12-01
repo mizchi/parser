@@ -1,27 +1,7 @@
-///|
-fn[T] ReadOnlyArray::unsafe_reinterpret_to_fixed_array(
-  self : ReadOnlyArray[T],
-) -> FixedArray[T] = "%identity"
-
-///|
-#alias("_[_]")
-fn[T] ReadOnlyArray::at(self : ReadOnlyArray[T], index : Int) -> T {
-  self.unsafe_reinterpret_to_fixed_array()[index]
-}
-
-///|
-#alias("_[_:_]")
-fn[T] ReadOnlyArray::sub(
-  self : ReadOnlyArray[T],
-  start? : Int = 0,
-  end? : Int,
-) -> ArrayView[T] {
-  self.unsafe_reinterpret_to_fixed_array().sub(start~, end?)
-}
 
 ///|
 fn f(xs : ArrayView[Int]) -> Unit {
-  println(xs[1:])
+  debug(xs[1:])
 }
 
 ///|

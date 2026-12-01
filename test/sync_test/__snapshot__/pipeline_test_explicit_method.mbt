@@ -1,7 +1,7 @@
 
 struct T {
   x: Int
-} derive(Eq, Show)
+} derive(Eq)
 
 impl Add for T with add(self: T, other: T) -> T {
   { x: self.x + other.x }
@@ -14,7 +14,7 @@ fn init {
 
 
 impl Default for T with default() -> T {
-  { x: Int::default() }
+  { x: Default::default() }
 }
 
 fn[X: Default] two_default() -> (X, X) {
@@ -45,3 +45,13 @@ fn init {
   println({ x: 1 }.compare({ x: 2 }))
   println({ x: 1 } < { x: 2 })
 }
+
+impl Show for T with output(self, logger) {
+  logger.write_string("{x: ")
+  Show::output(self.x, logger)
+  logger.write_string("}")
+}
+
+extend T with Add::{add}
+extend T with Mul::{mul}
+extend T with Compare::{compare}

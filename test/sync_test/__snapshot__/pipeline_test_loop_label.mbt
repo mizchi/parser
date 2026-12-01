@@ -1,4 +1,4 @@
-//!build: -w -37
+//!build: -w -37-27
 
 ///| basic usage
 fn f(xs : Array[Array[Int]], target : Int) -> (Int, Int) {
@@ -8,7 +8,7 @@ fn f(xs : Array[Array[Int]], target : Int) -> (Int, Int) {
         break outer~ (i, j)
       }
     }
-  } else {
+  } nobreak {
     (-1, -1)
   }
   
@@ -17,7 +17,7 @@ fn f(xs : Array[Array[Int]], target : Int) -> (Int, Int) {
 ///|
 fn g(x : Int?, y : Int?) -> (Int, Int) {
   l1~: loop (x, y) {
-    (None, None) => continue (Some(10), Some(10))
+    (None, None) => continue l1~ (Some(10), Some(10))
     (Some(x), None) =>
       l2~:for i = 0, acc = 0; i < x; i = i + 1 {
         if i == 10 {
@@ -25,7 +25,7 @@ fn g(x : Int?, y : Int?) -> (Int, Int) {
         } else {
           continue l2~ i+2, acc+i
         }
-      } else {
+      } nobreak {
         (-1, -1)
       }
     (None, Some(y)) => {
@@ -39,7 +39,7 @@ fn g(x : Int?, y : Int?) -> (Int, Int) {
           acc = acc + i
           continue l2~
         }
-      } else {
+      } nobreak {
         (-2, -2)
       }
     }
@@ -56,7 +56,7 @@ fn g(x : Int?, y : Int?) -> (Int, Int) {
             break l1~ (i, j)
           }
         }
-      } else {
+      } nobreak {
         (-1, -1)
       }
     }
@@ -65,11 +65,11 @@ fn g(x : Int?, y : Int?) -> (Int, Int) {
 
 ///|
 fn main {
-  println(f([[1, 2, 3], [4, 5, 6], [7, 8, 9]], 5))
-  println(f([[1, 2, 3], [4, 5, 6], [7, 8, 9]], 10))
-  println(g(None, None))
-  println(g(Some(7), Some(11)))
-  println(g(Some(1), Some(1)))
-  println(g(None, Some(11)))
-  println(g(Some(11), None))
+  debug(f([[1, 2, 3], [4, 5, 6], [7, 8, 9]], 5))
+  debug(f([[1, 2, 3], [4, 5, 6], [7, 8, 9]], 10))
+  debug(g(None, None))
+  debug(g(Some(7), Some(11)))
+  debug(g(Some(1), Some(1)))
+  debug(g(None, Some(11)))
+  debug(g(Some(11), None))
 }

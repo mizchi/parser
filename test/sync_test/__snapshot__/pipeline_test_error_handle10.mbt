@@ -7,6 +7,15 @@ fn f(x : UInt64) -> UInt64 raise {
 }
 
 fn main {
-  println(try? f(0))
-  println(try? f(1))
+  debug(to_result(() => f(0)))
+  debug(to_result(() => f(1)))
+}
+
+fn[T, E : Error] to_result(f : () -> T raise E) -> Result[T, E] {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
 }

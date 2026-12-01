@@ -1,9 +1,13 @@
 import {
-  "moonbitlang/parser/tokens",
-  "moonbitlang/parser/basic",
+  "moonbitlang/lexer/tokens",
+  "moonbitlang/lexer/basic",
   "moonbitlang/parser/attribute",
+  "moonbitlang/core/list",
+  "moonbitlang/core/hashmap",
 }
 
-options(
-  "warn-list": "-28",
-)
+import {
+  "moonbitlang/core/test",
+} for "wbtest"
+
+warnings = "-28"

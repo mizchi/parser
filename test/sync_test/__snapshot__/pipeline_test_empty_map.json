@@ -1,540 +1,856 @@
-{
-  "type": "Program",
-  "body": [
-    {
-      "type": "Impl::TopFuncDef",
+[
+  {
+    "kind": "Impl::TopFuncDef",
+    "loc": null,
+    "children": {
       "fun_decl": {
-        "type": "FunDecl",
-        "type_name": null,
-        "name": {
-          "type": "Binder",
-          "name": "init",
-          "loc": null
-        },
-        "has_error": null,
-        "is_async": null,
-        "decl_params": null,
-        "params_loc": null,
-        "quantifiers": [],
-        "return_type": null,
-        "error_type": {
-          "type": "ErrorType::NoErrorType"
-        },
-        "vis": {
-          "type": "Visibility::Default"
-        },
-        "attrs": [],
-        "doc": ""
-      },
-      "decl_body": {
-        "type": "DeclBody::DeclBody",
-        "local_types": [],
-        "expr": {
-          "type": "Expr::Let",
-          "pattern": {
-            "type": "Pattern::Var",
-            "0": {
-              "type": "Binder",
-              "name": "m1",
-              "loc": null
+        "kind": "FunDecl",
+        "loc": null,
+        "children": {
+          "type_name": null,
+          "name": {
+            "kind": "Binder",
+            "loc": null,
+            "children": {
+              "name": "init"
             }
           },
-          "expr": {
-            "type": "Expr::Map",
-            "elems": [],
-            "loc": null
+          "has_error": null,
+          "is_async": null,
+          "decl_params": null,
+          "quantifiers": {
+            "kind": "FunDecl::QuantifierList",
+            "loc": null,
+            "children": []
           },
-          "body": {
-            "type": "Expr::Sequence",
-            "exprs": [
-              {
-                "type": "Expr::DotApply",
-                "self": {
-                  "type": "Expr::Ident",
-                  "id": {
-                    "type": "Var",
-                    "name": {
-                      "type": "LongIdent::Ident",
-                      "0": "m1"
-                    },
-                    "loc": null
-                  },
-                  "loc": null
-                },
-                "method_name": {
-                  "type": "Label",
-                  "name": "set",
-                  "loc": null
-                },
-                "args": [
-                  {
-                    "type": "Argument",
-                    "value": {
-                      "type": "Expr::Constant",
-                      "c": {
-                        "type": "Constant::String",
-                        "0": "x"
-                      },
-                      "loc": null
-                    },
-                    "kind": {
-                      "type": "ArgumentKind::Positional"
-                    }
-                  },
-                  {
-                    "type": "Argument",
-                    "value": {
-                      "type": "Expr::Constant",
-                      "c": {
-                        "type": "Constant::Int",
-                        "0": "1"
-                      },
-                      "loc": null
-                    },
-                    "kind": {
-                      "type": "ArgumentKind::Positional"
-                    }
-                  }
-                ],
-                "return_self": false,
-                "attr": {
-                  "type": "ApplyAttr::NoAttr"
-                },
-                "loc": null
-              },
-              {
-                "type": "Expr::DotApply",
-                "self": {
-                  "type": "Expr::Ident",
-                  "id": {
-                    "type": "Var",
-                    "name": {
-                      "type": "LongIdent::Ident",
-                      "0": "m1"
-                    },
-                    "loc": null
-                  },
-                  "loc": null
-                },
-                "method_name": {
-                  "type": "Label",
-                  "name": "set",
-                  "loc": null
-                },
-                "args": [
-                  {
-                    "type": "Argument",
-                    "value": {
-                      "type": "Expr::Constant",
-                      "c": {
-                        "type": "Constant::String",
-                        "0": "y"
-                      },
-                      "loc": null
-                    },
-                    "kind": {
-                      "type": "ArgumentKind::Positional"
-                    }
-                  },
-                  {
-                    "type": "Argument",
-                    "value": {
-                      "type": "Expr::Constant",
-                      "c": {
-                        "type": "Constant::Int",
-                        "0": "2"
-                      },
-                      "loc": null
-                    },
-                    "kind": {
-                      "type": "ArgumentKind::Positional"
-                    }
-                  }
-                ],
-                "return_self": false,
-                "attr": {
-                  "type": "ApplyAttr::NoAttr"
-                },
-                "loc": null
-              },
-              {
-                "type": "Expr::DotApply",
-                "self": {
-                  "type": "Expr::Ident",
-                  "id": {
-                    "type": "Var",
-                    "name": {
-                      "type": "LongIdent::Ident",
-                      "0": "m1"
-                    },
-                    "loc": null
-                  },
-                  "loc": null
-                },
-                "method_name": {
-                  "type": "Label",
-                  "name": "each",
-                  "loc": null
-                },
-                "args": [
-                  {
-                    "type": "Argument",
-                    "value": {
-                      "type": "Expr::Function",
-                      "func": {
-                        "type": "Func::Lambda",
-                        "parameters": [
-                          {
-                            "type": "Parameter::Positional",
-                            "binder": {
-                              "type": "Binder",
-                              "name": "k",
-                              "loc": null
-                            },
-                            "ty": null
-                          },
-                          {
-                            "type": "Parameter::Positional",
-                            "binder": {
-                              "type": "Binder",
-                              "name": "v",
-                              "loc": null
-                            },
-                            "ty": null
-                          }
-                        ],
-                        "params_loc": null,
-                        "body": {
-                          "type": "Expr::Apply",
-                          "func": {
-                            "type": "Expr::Ident",
-                            "id": {
-                              "type": "Var",
-                              "name": {
-                                "type": "LongIdent::Ident",
-                                "0": "println"
-                              },
-                              "loc": null
-                            },
-                            "loc": null
-                          },
-                          "args": [
-                            {
-                              "type": "Argument",
-                              "value": {
-                                "type": "Expr::Interp",
-                                "elems": [
-                                  {
-                                    "type": "InterpElem::Source",
-                                    "source": "k",
-                                    "loc": null
-                                  },
-                                  {
-                                    "type": "InterpElem::Literal",
-                                    "repr": ": ",
-                                    "loc": null
-                                  },
-                                  {
-                                    "type": "InterpElem::Source",
-                                    "source": "v",
-                                    "loc": null
-                                  }
-                                ],
-                                "loc": null
-                              },
-                              "kind": {
-                                "type": "ArgumentKind::Positional"
-                              }
-                            }
-                          ],
-                          "attr": {
-                            "type": "ApplyAttr::NoAttr"
-                          },
-                          "loc": null
-                        },
-                        "return_type": null,
-                        "error_type": {
-                          "type": "ErrorType::NoErrorType"
-                        },
-                        "kind": {
-                          "type": "FnKind::Arrow"
-                        },
-                        "has_error": null,
-                        "is_async": null,
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "kind": {
-                      "type": "ArgumentKind::Positional"
-                    }
-                  }
-                ],
-                "return_self": false,
-                "attr": {
-                  "type": "ApplyAttr::NoAttr"
-                },
-                "loc": null
-              }
-            ],
-            "last_expr": {
-              "type": "Expr::Let",
+          "return_type": null,
+          "error_type": {
+            "kind": "ErrorType::NoErrorType",
+            "loc": null,
+            "children": {}
+          },
+          "vis": {
+            "kind": "Visibility::Default",
+            "loc": null,
+            "children": {}
+          },
+          "attrs": {
+            "kind": "FunDecl::AttrList",
+            "loc": null,
+            "children": []
+          },
+          "doc": ""
+        }
+      },
+      "where_clause": null,
+      "decl_body": {
+        "kind": "DeclBody::DeclBody",
+        "loc": null,
+        "children": {
+          "expr": {
+            "kind": "Expr::Let",
+            "loc": null,
+            "children": {
               "pattern": {
-                "type": "Pattern::Var",
-                "0": {
-                  "type": "Binder",
-                  "name": "m2",
-                  "loc": null
+                "kind": "Pattern::Var",
+                "loc": null,
+                "children": {
+                  "value": {
+                    "kind": "Binder",
+                    "loc": null,
+                    "children": {
+                      "name": "m1"
+                    }
+                  }
                 }
               },
               "expr": {
-                "type": "Expr::Map",
-                "elems": [],
-                "loc": null
+                "kind": "Expr::Map",
+                "loc": null,
+                "children": {
+                  "elems": {
+                    "kind": "Expr::Map::ElemList",
+                    "loc": null,
+                    "children": []
+                  }
+                }
               },
               "body": {
-                "type": "Expr::Sequence",
-                "exprs": [
-                  {
-                    "type": "Expr::DotApply",
-                    "self": {
-                      "type": "Expr::Ident",
-                      "id": {
-                        "type": "Var",
-                        "name": {
-                          "type": "LongIdent::Ident",
-                          "0": "m2"
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "method_name": {
-                      "type": "Label",
-                      "name": "set",
-                      "loc": null
-                    },
-                    "args": [
+                "kind": "Expr::Sequence",
+                "loc": null,
+                "children": {
+                  "exprs": {
+                    "kind": "Expr::Sequence::ExprList",
+                    "loc": null,
+                    "children": [
                       {
-                        "type": "Argument",
-                        "value": {
-                          "type": "Expr::Constant",
-                          "c": {
-                            "type": "Constant::Int",
-                            "0": "1"
-                          },
-                          "loc": null
-                        },
-                        "kind": {
-                          "type": "ArgumentKind::Positional"
-                        }
-                      },
-                      {
-                        "type": "Argument",
-                        "value": {
-                          "type": "Expr::Constant",
-                          "c": {
-                            "type": "Constant::String",
-                            "0": "x"
-                          },
-                          "loc": null
-                        },
-                        "kind": {
-                          "type": "ArgumentKind::Positional"
-                        }
-                      }
-                    ],
-                    "return_self": false,
-                    "attr": {
-                      "type": "ApplyAttr::NoAttr"
-                    },
-                    "loc": null
-                  },
-                  {
-                    "type": "Expr::DotApply",
-                    "self": {
-                      "type": "Expr::Ident",
-                      "id": {
-                        "type": "Var",
-                        "name": {
-                          "type": "LongIdent::Ident",
-                          "0": "m2"
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "method_name": {
-                      "type": "Label",
-                      "name": "set",
-                      "loc": null
-                    },
-                    "args": [
-                      {
-                        "type": "Argument",
-                        "value": {
-                          "type": "Expr::Constant",
-                          "c": {
-                            "type": "Constant::Int",
-                            "0": "2"
-                          },
-                          "loc": null
-                        },
-                        "kind": {
-                          "type": "ArgumentKind::Positional"
-                        }
-                      },
-                      {
-                        "type": "Argument",
-                        "value": {
-                          "type": "Expr::Constant",
-                          "c": {
-                            "type": "Constant::String",
-                            "0": "y"
-                          },
-                          "loc": null
-                        },
-                        "kind": {
-                          "type": "ArgumentKind::Positional"
-                        }
-                      }
-                    ],
-                    "return_self": false,
-                    "attr": {
-                      "type": "ApplyAttr::NoAttr"
-                    },
-                    "loc": null
-                  }
-                ],
-                "last_expr": {
-                  "type": "Expr::DotApply",
-                  "self": {
-                    "type": "Expr::Ident",
-                    "id": {
-                      "type": "Var",
-                      "name": {
-                        "type": "LongIdent::Ident",
-                        "0": "m2"
-                      },
-                      "loc": null
-                    },
-                    "loc": null
-                  },
-                  "method_name": {
-                    "type": "Label",
-                    "name": "each",
-                    "loc": null
-                  },
-                  "args": [
-                    {
-                      "type": "Argument",
-                      "value": {
-                        "type": "Expr::Function",
-                        "func": {
-                          "type": "Func::Lambda",
-                          "parameters": [
-                            {
-                              "type": "Parameter::Positional",
-                              "binder": {
-                                "type": "Binder",
-                                "name": "k",
-                                "loc": null
-                              },
-                              "ty": null
-                            },
-                            {
-                              "type": "Parameter::Positional",
-                              "binder": {
-                                "type": "Binder",
-                                "name": "v",
-                                "loc": null
-                              },
-                              "ty": null
-                            }
-                          ],
-                          "params_loc": null,
-                          "body": {
-                            "type": "Expr::Apply",
-                            "func": {
-                              "type": "Expr::Ident",
+                        "kind": "Expr::DotApply",
+                        "loc": null,
+                        "children": {
+                          "self": {
+                            "kind": "Expr::Ident",
+                            "loc": null,
+                            "children": {
                               "id": {
-                                "type": "Var",
-                                "name": {
-                                  "type": "LongIdent::Ident",
-                                  "0": "println"
-                                },
-                                "loc": null
-                              },
-                              "loc": null
-                            },
-                            "args": [
-                              {
-                                "type": "Argument",
-                                "value": {
-                                  "type": "Expr::Interp",
-                                  "elems": [
-                                    {
-                                      "type": "InterpElem::Source",
-                                      "source": "k",
-                                      "loc": null
-                                    },
-                                    {
-                                      "type": "InterpElem::Literal",
-                                      "repr": ": ",
-                                      "loc": null
-                                    },
-                                    {
-                                      "type": "InterpElem::Source",
-                                      "source": "v",
-                                      "loc": null
+                                "kind": "Var",
+                                "loc": null,
+                                "children": {
+                                  "name": {
+                                    "kind": "LongIdent::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "value": "m1"
                                     }
-                                  ],
-                                  "loc": null
-                                },
-                                "kind": {
-                                  "type": "ArgumentKind::Positional"
+                                  }
                                 }
                               }
-                            ],
-                            "attr": {
-                              "type": "ApplyAttr::NoAttr"
-                            },
-                            "loc": null
+                            }
                           },
-                          "return_type": null,
-                          "error_type": {
-                            "type": "ErrorType::NoErrorType"
+                          "method_name": {
+                            "kind": "Label",
+                            "loc": null,
+                            "children": {
+                              "name": "set"
+                            }
                           },
-                          "kind": {
-                            "type": "FnKind::Arrow"
+                          "args": {
+                            "kind": "Expr::DotApply::ArgList",
+                            "loc": null,
+                            "children": [
+                              {
+                                "kind": "Argument",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "Expr::Constant",
+                                    "loc": null,
+                                    "children": {
+                                      "constant": {
+                                        "kind": "Constant::String",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "x"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "kind": {
+                                    "kind": "ArgumentKind::Positional",
+                                    "loc": null,
+                                    "children": {}
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "Argument",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "Expr::Constant",
+                                    "loc": null,
+                                    "children": {
+                                      "constant": {
+                                        "kind": "Constant::Int",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "1"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "kind": {
+                                    "kind": "ArgumentKind::Positional",
+                                    "loc": null,
+                                    "children": {}
+                                  }
+                                }
+                              }
+                            ]
                           },
-                          "has_error": null,
-                          "is_async": null,
-                          "loc": null
-                        },
-                        "loc": null
+                          "return_self": false
+                        }
                       },
-                      "kind": {
-                        "type": "ArgumentKind::Positional"
+                      {
+                        "kind": "Expr::DotApply",
+                        "loc": null,
+                        "children": {
+                          "self": {
+                            "kind": "Expr::Ident",
+                            "loc": null,
+                            "children": {
+                              "id": {
+                                "kind": "Var",
+                                "loc": null,
+                                "children": {
+                                  "name": {
+                                    "kind": "LongIdent::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "value": "m1"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "method_name": {
+                            "kind": "Label",
+                            "loc": null,
+                            "children": {
+                              "name": "set"
+                            }
+                          },
+                          "args": {
+                            "kind": "Expr::DotApply::ArgList",
+                            "loc": null,
+                            "children": [
+                              {
+                                "kind": "Argument",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "Expr::Constant",
+                                    "loc": null,
+                                    "children": {
+                                      "constant": {
+                                        "kind": "Constant::String",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "y"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "kind": {
+                                    "kind": "ArgumentKind::Positional",
+                                    "loc": null,
+                                    "children": {}
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "Argument",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "Expr::Constant",
+                                    "loc": null,
+                                    "children": {
+                                      "constant": {
+                                        "kind": "Constant::Int",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "2"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "kind": {
+                                    "kind": "ArgumentKind::Positional",
+                                    "loc": null,
+                                    "children": {}
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "return_self": false
+                        }
+                      },
+                      {
+                        "kind": "Expr::DotApply",
+                        "loc": null,
+                        "children": {
+                          "self": {
+                            "kind": "Expr::Ident",
+                            "loc": null,
+                            "children": {
+                              "id": {
+                                "kind": "Var",
+                                "loc": null,
+                                "children": {
+                                  "name": {
+                                    "kind": "LongIdent::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "value": "m1"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "method_name": {
+                            "kind": "Label",
+                            "loc": null,
+                            "children": {
+                              "name": "each"
+                            }
+                          },
+                          "args": {
+                            "kind": "Expr::DotApply::ArgList",
+                            "loc": null,
+                            "children": [
+                              {
+                                "kind": "Argument",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "Expr::Function",
+                                    "loc": null,
+                                    "children": {
+                                      "func": {
+                                        "kind": "Func::Lambda",
+                                        "loc": null,
+                                        "children": {
+                                          "parameters": {
+                                            "kind": "Func::Lambda::ParameterList",
+                                            "loc": null,
+                                            "children": [
+                                              {
+                                                "kind": "Parameter::Positional",
+                                                "loc": null,
+                                                "children": {
+                                                  "binder": {
+                                                    "kind": "Binder",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "name": "k"
+                                                    }
+                                                  },
+                                                  "ty": null
+                                                }
+                                              },
+                                              {
+                                                "kind": "Parameter::Positional",
+                                                "loc": null,
+                                                "children": {
+                                                  "binder": {
+                                                    "kind": "Binder",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "name": "v"
+                                                    }
+                                                  },
+                                                  "ty": null
+                                                }
+                                              }
+                                            ]
+                                          },
+                                          "body": {
+                                            "kind": "Expr::Apply",
+                                            "loc": null,
+                                            "children": {
+                                              "func": {
+                                                "kind": "Expr::Ident",
+                                                "loc": null,
+                                                "children": {
+                                                  "id": {
+                                                    "kind": "Var",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "name": {
+                                                        "kind": "LongIdent::Ident",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "value": "println"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "args": {
+                                                "kind": "Expr::Apply::ArgumentList",
+                                                "loc": null,
+                                                "children": [
+                                                  {
+                                                    "kind": "Argument",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "value": {
+                                                        "kind": "Expr::Interp",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "elems": {
+                                                            "kind": "Expr::Interp::ElemList",
+                                                            "loc": null,
+                                                            "children": [
+                                                              {
+                                                                "kind": "InterpElem::Source",
+                                                                "loc": null,
+                                                                "children": {
+                                                                  "source": "k"
+                                                                }
+                                                              },
+                                                              {
+                                                                "kind": "InterpElem::Literal",
+                                                                "loc": null,
+                                                                "children": {
+                                                                  "repr": ": "
+                                                                }
+                                                              },
+                                                              {
+                                                                "kind": "InterpElem::Source",
+                                                                "loc": null,
+                                                                "children": {
+                                                                  "source": "v"
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      },
+                                                      "kind": {
+                                                        "kind": "ArgumentKind::Positional",
+                                                        "loc": null,
+                                                        "children": {}
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          },
+                                          "return_type": null,
+                                          "error_type": {
+                                            "kind": "ErrorType::NoErrorType",
+                                            "loc": null,
+                                            "children": {}
+                                          },
+                                          "nocancel": null,
+                                          "kind": {
+                                            "kind": "FnKind::Arrow",
+                                            "loc": null,
+                                            "children": {}
+                                          },
+                                          "has_error": null,
+                                          "is_async": null
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "kind": {
+                                    "kind": "ArgumentKind::Positional",
+                                    "loc": null,
+                                    "children": {}
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "return_self": false
+                        }
+                      }
+                    ]
+                  },
+                  "last_expr": {
+                    "kind": "Expr::Let",
+                    "loc": null,
+                    "children": {
+                      "pattern": {
+                        "kind": "Pattern::Var",
+                        "loc": null,
+                        "children": {
+                          "value": {
+                            "kind": "Binder",
+                            "loc": null,
+                            "children": {
+                              "name": "m2"
+                            }
+                          }
+                        }
+                      },
+                      "expr": {
+                        "kind": "Expr::Map",
+                        "loc": null,
+                        "children": {
+                          "elems": {
+                            "kind": "Expr::Map::ElemList",
+                            "loc": null,
+                            "children": []
+                          }
+                        }
+                      },
+                      "body": {
+                        "kind": "Expr::Sequence",
+                        "loc": null,
+                        "children": {
+                          "exprs": {
+                            "kind": "Expr::Sequence::ExprList",
+                            "loc": null,
+                            "children": [
+                              {
+                                "kind": "Expr::DotApply",
+                                "loc": null,
+                                "children": {
+                                  "self": {
+                                    "kind": "Expr::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "id": {
+                                        "kind": "Var",
+                                        "loc": null,
+                                        "children": {
+                                          "name": {
+                                            "kind": "LongIdent::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "value": "m2"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "method_name": {
+                                    "kind": "Label",
+                                    "loc": null,
+                                    "children": {
+                                      "name": "set"
+                                    }
+                                  },
+                                  "args": {
+                                    "kind": "Expr::DotApply::ArgList",
+                                    "loc": null,
+                                    "children": [
+                                      {
+                                        "kind": "Argument",
+                                        "loc": null,
+                                        "children": {
+                                          "value": {
+                                            "kind": "Expr::Constant",
+                                            "loc": null,
+                                            "children": {
+                                              "constant": {
+                                                "kind": "Constant::Int",
+                                                "loc": null,
+                                                "children": {
+                                                  "value": "1"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "kind": {
+                                            "kind": "ArgumentKind::Positional",
+                                            "loc": null,
+                                            "children": {}
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "kind": "Argument",
+                                        "loc": null,
+                                        "children": {
+                                          "value": {
+                                            "kind": "Expr::Constant",
+                                            "loc": null,
+                                            "children": {
+                                              "constant": {
+                                                "kind": "Constant::String",
+                                                "loc": null,
+                                                "children": {
+                                                  "value": "x"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "kind": {
+                                            "kind": "ArgumentKind::Positional",
+                                            "loc": null,
+                                            "children": {}
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "return_self": false
+                                }
+                              },
+                              {
+                                "kind": "Expr::DotApply",
+                                "loc": null,
+                                "children": {
+                                  "self": {
+                                    "kind": "Expr::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "id": {
+                                        "kind": "Var",
+                                        "loc": null,
+                                        "children": {
+                                          "name": {
+                                            "kind": "LongIdent::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "value": "m2"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "method_name": {
+                                    "kind": "Label",
+                                    "loc": null,
+                                    "children": {
+                                      "name": "set"
+                                    }
+                                  },
+                                  "args": {
+                                    "kind": "Expr::DotApply::ArgList",
+                                    "loc": null,
+                                    "children": [
+                                      {
+                                        "kind": "Argument",
+                                        "loc": null,
+                                        "children": {
+                                          "value": {
+                                            "kind": "Expr::Constant",
+                                            "loc": null,
+                                            "children": {
+                                              "constant": {
+                                                "kind": "Constant::Int",
+                                                "loc": null,
+                                                "children": {
+                                                  "value": "2"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "kind": {
+                                            "kind": "ArgumentKind::Positional",
+                                            "loc": null,
+                                            "children": {}
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "kind": "Argument",
+                                        "loc": null,
+                                        "children": {
+                                          "value": {
+                                            "kind": "Expr::Constant",
+                                            "loc": null,
+                                            "children": {
+                                              "constant": {
+                                                "kind": "Constant::String",
+                                                "loc": null,
+                                                "children": {
+                                                  "value": "y"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "kind": {
+                                            "kind": "ArgumentKind::Positional",
+                                            "loc": null,
+                                            "children": {}
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "return_self": false
+                                }
+                              }
+                            ]
+                          },
+                          "last_expr": {
+                            "kind": "Expr::DotApply",
+                            "loc": null,
+                            "children": {
+                              "self": {
+                                "kind": "Expr::Ident",
+                                "loc": null,
+                                "children": {
+                                  "id": {
+                                    "kind": "Var",
+                                    "loc": null,
+                                    "children": {
+                                      "name": {
+                                        "kind": "LongIdent::Ident",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "m2"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "method_name": {
+                                "kind": "Label",
+                                "loc": null,
+                                "children": {
+                                  "name": "each"
+                                }
+                              },
+                              "args": {
+                                "kind": "Expr::DotApply::ArgList",
+                                "loc": null,
+                                "children": [
+                                  {
+                                    "kind": "Argument",
+                                    "loc": null,
+                                    "children": {
+                                      "value": {
+                                        "kind": "Expr::Function",
+                                        "loc": null,
+                                        "children": {
+                                          "func": {
+                                            "kind": "Func::Lambda",
+                                            "loc": null,
+                                            "children": {
+                                              "parameters": {
+                                                "kind": "Func::Lambda::ParameterList",
+                                                "loc": null,
+                                                "children": [
+                                                  {
+                                                    "kind": "Parameter::Positional",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "binder": {
+                                                        "kind": "Binder",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "name": "k"
+                                                        }
+                                                      },
+                                                      "ty": null
+                                                    }
+                                                  },
+                                                  {
+                                                    "kind": "Parameter::Positional",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "binder": {
+                                                        "kind": "Binder",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "name": "v"
+                                                        }
+                                                      },
+                                                      "ty": null
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "body": {
+                                                "kind": "Expr::Apply",
+                                                "loc": null,
+                                                "children": {
+                                                  "func": {
+                                                    "kind": "Expr::Ident",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "id": {
+                                                        "kind": "Var",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "name": {
+                                                            "kind": "LongIdent::Ident",
+                                                            "loc": null,
+                                                            "children": {
+                                                              "value": "println"
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "args": {
+                                                    "kind": "Expr::Apply::ArgumentList",
+                                                    "loc": null,
+                                                    "children": [
+                                                      {
+                                                        "kind": "Argument",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "value": {
+                                                            "kind": "Expr::Interp",
+                                                            "loc": null,
+                                                            "children": {
+                                                              "elems": {
+                                                                "kind": "Expr::Interp::ElemList",
+                                                                "loc": null,
+                                                                "children": [
+                                                                  {
+                                                                    "kind": "InterpElem::Source",
+                                                                    "loc": null,
+                                                                    "children": {
+                                                                      "source": "k"
+                                                                    }
+                                                                  },
+                                                                  {
+                                                                    "kind": "InterpElem::Literal",
+                                                                    "loc": null,
+                                                                    "children": {
+                                                                      "repr": ": "
+                                                                    }
+                                                                  },
+                                                                  {
+                                                                    "kind": "InterpElem::Source",
+                                                                    "loc": null,
+                                                                    "children": {
+                                                                      "source": "v"
+                                                                    }
+                                                                  }
+                                                                ]
+                                                              }
+                                                            }
+                                                          },
+                                                          "kind": {
+                                                            "kind": "ArgumentKind::Positional",
+                                                            "loc": null,
+                                                            "children": {}
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              },
+                                              "return_type": null,
+                                              "error_type": {
+                                                "kind": "ErrorType::NoErrorType",
+                                                "loc": null,
+                                                "children": {}
+                                              },
+                                              "nocancel": null,
+                                              "kind": {
+                                                "kind": "FnKind::Arrow",
+                                                "loc": null,
+                                                "children": {}
+                                              },
+                                              "has_error": null,
+                                              "is_async": null
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "kind": {
+                                        "kind": "ArgumentKind::Positional",
+                                        "loc": null,
+                                        "children": {}
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              "return_self": false
+                            }
+                          }
+                        }
                       }
                     }
-                  ],
-                  "return_self": false,
-                  "attr": {
-                    "type": "ApplyAttr::NoAttr"
-                  },
-                  "loc": null
-                },
-                "loc": null
-              },
-              "loc": null
-            },
-            "loc": null
-          },
-          "loc": null
+                  }
+                }
+              }
+            }
+          }
         }
-      },
-      "loc": null
+      }
     }
-  ]
-}
+  }
+]

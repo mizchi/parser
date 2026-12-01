@@ -1,11 +1,15 @@
 ///|
+#derive(Debug)
 pub(all) enum RangeKind {
   Inclusive
   Exclusive
+  InclusiveReverse
+  ExclusiveReverse
   InclusiveMissingEqual
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Visibility {
   Default
   Pub(attr~ : String?, loc~ : Location)
@@ -13,6 +17,7 @@ pub(all) enum Visibility {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Constant {
   Bool(Bool)
   Byte(ByteLiteral)
@@ -25,16 +30,20 @@ pub(all) enum Constant {
   Float(String)
   Double(String)
   String(StringLiteral)
+  Regex(StringLiteral)
+  BytesRegex(StringLiteral)
   BigInt(String)
 }
 
 ///|
+#derive(Debug)
 pub(all) struct Label {
   name : String
   loc : Location
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ConstrName {
   name : String
   loc : Location
@@ -42,6 +51,7 @@ pub(all) struct ConstrName {
 
 ///|
 // checked!
+#derive(Debug)
 pub(all) enum LongIdent {
   Ident(name~ : String)
   Dot(pkg~ : String, id~ : String)
@@ -54,6 +64,7 @@ pub fn LongIdent::dummy() -> LongIdent {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct TypeName {
   name : LongIdent
   is_object : Bool
@@ -61,12 +72,14 @@ pub(all) struct TypeName {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ConstrId {
   id : LongIdent
   loc : Location
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Type {
   Any(loc~ : Location)
   Arrow(
@@ -74,7 +87,8 @@ pub(all) enum Type {
     res~ : Type,
     err~ : ErrorType,
     is_async~ : Location?,
-    loc~ : Location
+    nocancel_~ : Location?,
+    loc~ : Location,
   )
   Tuple(tys~ : @list.List[Type], loc~ : Location)
   Name(constr_id~ : ConstrId, tys~ : @list.List[Type], loc~ : Location)
@@ -83,6 +97,7 @@ pub(all) enum Type {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum ErrorType {
   ErrorType(ty~ : Type)
   DefaultErrorType(loc~ : Location)
@@ -92,6 +107,7 @@ pub(all) enum ErrorType {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ConstrParam {
   ty : Type
   mut_ : Bool
@@ -99,6 +115,7 @@ pub(all) struct ConstrParam {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ConstrDecl {
   name : ConstrName
   args : @list.List[ConstrParam]?
@@ -109,19 +126,21 @@ pub(all) struct ConstrDecl {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum ExceptionDecl {
   NoPayload
-  SinglePayload(Type)
   EnumPayload(@list.List[ConstrDecl])
 }
 
 ///|
+#derive(Debug)
 pub(all) struct FieldName {
   label : String
   loc : Location
 }
 
 ///|
+#derive(Debug)
 pub(all) struct FieldDecl {
   name : FieldName
   ty : Type
@@ -133,25 +152,27 @@ pub(all) struct FieldDecl {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum TypeDesc {
   /// `type T`
   Abstract
-  /// `extern type T`
-  Extern
-  /// `type TypeName Type`
-  Newtype(Type)
+  /// `extenum T` or deprecated `extenum T { C1; C2 }`
+  ExtensibleEnum(@list.List[ConstrDecl]?)
   /// `suberror`
   Error(ExceptionDecl)
   /// `enum T { C1; C2 }`
   Variant(@list.List[ConstrDecl])
-  /// `struct T { field1: T1; field2: T2 }`
-  Record(@list.List[FieldDecl])
+  /// `extenum T += { C1; C2 }`
+  ExtendEnum(target~ : TypeName, constructors~ : @list.List[ConstrDecl])
+  /// `struct T { field1: T1; fn new() -> T }`
+  Record(fields~ : @list.List[FieldDecl], constr_decl~ : FunDecl?)
   /// `struct T (T1,T2)`
   TupleStruct(@list.List[Type])
   Alias(Type)
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Hole {
   Synthesized
   Incomplete
@@ -159,6 +180,7 @@ pub(all) enum Hole {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum ArgumentKind {
   Positional
   Labelled(Label)
@@ -168,18 +190,21 @@ pub(all) enum ArgumentKind {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum FnKind {
   Lambda
   Arrow
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Group {
   Brace
   Paren
 }
 
 ///|
+#derive(Debug)
 pub(all) enum TrailingMark {
   Comma
   Semi
@@ -187,14 +212,7 @@ pub(all) enum TrailingMark {
 }
 
 ///|
-// checked!
-pub(all) enum ApplyAttr {
-  NoAttr
-  Exclamation
-  Question
-}
-
-///|
+#derive(Debug)
 pub(all) struct TypeVarConstraint {
   trait_ : LongIdent
   loc : Location
@@ -209,6 +227,7 @@ pub(all) struct TypeVarConstraint {
 /// fn [T : TraitA + TraitB] f() -> Unit {...}
 ///  // ^^^^^^^^^^^^^^^^^^^----- TypeVarBinder
 /// ```
+#derive(Debug)
 pub(all) struct TypeVarBinder {
   /// name of type variable
   name : String
@@ -219,31 +238,37 @@ pub(all) struct TypeVarBinder {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct TypeDeclBinder {
   name : String?
   loc : Location
 }
 
 ///|
+#derive(Debug)
 pub(all) struct Binder {
   name : String
   loc : Location
 }
 
 ///|
+#derive(Debug)
 pub(all) struct Var {
   name : LongIdent
   loc : Location
 }
 
 ///|
+#derive(Debug)
 pub(all) enum ConstructorExtraInfo {
   TypeName(TypeName)
+  TypeNameWithConstrPackage(type_name~ : TypeName, pkg~ : String)
   Package(String)
   NoExtraInfo
 }
 
 ///|
+#derive(Debug)
 pub(all) struct Constructor {
   name : ConstrName
   extra_info : ConstructorExtraInfo
@@ -251,25 +276,29 @@ pub(all) struct Constructor {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Accessor {
   Label(Label)
-  Index(tuple_index~ : Int, loc~ : Location)
+  Index(tuple_index~ : Int32, loc~ : Location)
   Newtype(loc~ : Location)
 }
 
 ///|
+#derive(Debug)
 pub(all) struct AliasTarget {
   binder : Binder
   target : Label?
 }
 
 ///|
+#derive(Debug)
 pub(all) struct Argument {
   value : Expr
   kind : ArgumentKind
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Parameter {
   /// `_ : Int`
   DiscardPositional(ty~ : Type?, loc~ : Location)
@@ -287,6 +316,7 @@ pub(all) enum Parameter {
 pub type Parameters = @list.List[Parameter]
 
 ///|
+#derive(Debug)
 pub(all) struct Case {
   pattern : Pattern
   guard_ : Expr?
@@ -294,6 +324,7 @@ pub(all) struct Case {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum SpreadableElem {
   /// `expr`
   Regular(Expr)
@@ -302,6 +333,7 @@ pub(all) enum SpreadableElem {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct MapExprElem {
   key : Constant
   expr : Expr
@@ -310,6 +342,7 @@ pub(all) struct MapExprElem {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct StaticAssertion {
   ty : Type
   trait_ : LongIdent
@@ -318,6 +351,7 @@ pub(all) struct StaticAssertion {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct Func {
   parameters : Parameters
   params_loc : Location
@@ -325,12 +359,13 @@ pub(all) struct Func {
   return_type : Type?
   error_type : ErrorType
   kind : FnKind
-  has_error : Location?
   is_async : Location?
+  nocancel_ : Location?
   loc : Location
 }
 
 ///|
+#derive(Debug)
 pub(all) struct FieldDef {
   label : Label
   expr : Expr
@@ -339,6 +374,7 @@ pub(all) struct FieldDef {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum InterpElem {
   Literal(repr~ : StringLiteral, loc~ : Location)
   Expr(expr~ : Expr, loc~ : Location)
@@ -346,50 +382,89 @@ pub(all) enum InterpElem {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum MultilineStringElem {
   String(String)
   Interp(@list.List[InterpElem])
 }
 
 ///|
-pub(all) enum LexPattern {
-  Regex(lit~ : String, loc~ : Location)
-  RegexInterp(elems~ : @list.List[InterpElem], loc~ : Location)
-  Alias(pat~ : LexPattern, binder~ : Binder, loc~ : Location)
-  Sequence(pats~ : @list.List[LexPattern], loc~ : Location)
+#derive(Debug)
+pub(all) struct LexScanCase {
+  pat : LexScanCasePattern
+  bindings : @list.List[(Label, Binder?)]
+  body : Expr
+  arrow_loc : Location
 }
 
 ///|
-pub(all) enum LexTopPattern {
-  Pattern(LexPattern)
+#derive(Debug)
+pub(all) enum RegexPattern {
+  Literal(lit~ : String, recovered_~ : Bool, loc~ : Location)
+  BytesLiteral(lit~ : String, loc~ : Location)
+  Reference(lid~ : LongIdent, loc~ : Location)
+  Sequence(pat1~ : RegexPattern, pat2~ : RegexPattern, loc~ : Location)
+  Alternation(pat1~ : RegexPattern, pat2~ : RegexPattern, loc~ : Location)
+  Alias(pat~ : RegexPattern, binder~ : Binder, loc~ : Location)
+}
+
+///|
+#derive(Debug)
+pub(all) enum LexScanCasePattern {
+  Pattern(RegexPattern)
   Binder(Binder)
   Wildcard(loc~ : Location)
 }
 
 ///|
-pub(all) struct LexCase {
-  pat : @list.List[LexTopPattern]
-  pat_loc : Location
-  body : Expr
+#derive(Debug)
+pub(all) enum PredicateQuantifierKind {
+  Forall
+  Exists
 }
 
 ///|
+#derive(Debug)
+pub(all) enum ListComprehensionKind {
+  Foreach(
+    patterns~ : @list.List[Pattern],
+    expr~ : Expr,
+    init~ : @list.List[(Binder, Expr)],
+    continue_block~ : @list.List[(Binder, Expr)],
+  )
+  For(
+    binders~ : @list.List[(Binder, Expr)],
+    condition~ : Expr?,
+    continue_block~ : @list.List[(Binder, Expr)],
+    for_loc~ : Location,
+  )
+}
+
+///|
+#derive(Debug)
 pub(all) enum Expr {
   /// f(args)
-  Apply(
-    func~ : Expr,
-    args~ : @list.List[Argument],
-    attr~ : ApplyAttr,
-    loc~ : Location
-  )
+  Apply(func~ : Expr, args~ : @list.List[Argument], loc~ : Location)
   /// e1 + e2
   Infix(op~ : Var, lhs~ : Expr, rhs~ : Expr, loc~ : Location)
   /// -e
   Unary(op~ : Var, expr~ : Expr, loc~ : Location)
   /// [e1, e2, e3]
-  Array(exprs~ : @list.List[Expr], loc~ : Location)
+  Array(exprs~ : @list.List[Expr], is_iter~ : Bool, loc~ : Location)
   /// [..arr1, e1, ..arr2, e2]
-  ArraySpread(elems~ : @list.List[SpreadableElem], loc~ : Location)
+  ArraySpread(
+    elems~ : @list.List[SpreadableElem],
+    is_iter~ : Bool,
+    loc~ : Location,
+  )
+  /// `[for x in xs if guard => body]`
+  ListComprehension(
+    kind~ : ListComprehensionKind,
+    guard_~ : Expr?,
+    body~ : Expr,
+    is_iter~ : Bool,
+    loc~ : Location,
+  )
   /// e1[e2]
   ArrayGet(array~ : Expr, index~ : Expr, loc~ : Location)
   /// e1[e2:e3]
@@ -398,7 +473,7 @@ pub(all) enum Expr {
     start_index~ : Expr?,
     end_index~ : Expr?,
     index_loc~ : Location,
-    loc~ : Location
+    loc~ : Location,
   )
   /// e1[i] = e2
   ArraySet(array~ : Expr, index~ : Expr, value~ : Expr, loc~ : Location)
@@ -408,7 +483,7 @@ pub(all) enum Expr {
     array~ : Expr,
     index~ : Expr,
     value~ : Expr,
-    loc~ : Location
+    loc~ : Location,
   )
   Constant(c~ : Constant, loc~ : Location)
   /// ```skip
@@ -418,17 +493,21 @@ pub(all) enum Expr {
   MultilineString(elems~ : @list.List[MultilineStringElem], loc~ : Location)
   /// `"text \{e1}"`
   Interp(elems~ : @list.List[InterpElem], loc~ : Location)
+  /// `b"text \{e1}"`
+  BytesInterp(elems~ : @list.List[InterpElem], loc~ : Location)
   /// `(expr : Type)`
   Constraint(expr~ : Expr, ty~ : Type, loc~ : Location)
   /// `Constructor(e1, e2, e3)`
   Constr(constr~ : Constructor, loc~ : Location)
+  /// `label~: { body }` or transparent `label~~: { body }`
+  LabelledBlock(label~ : Label, body~ : Expr, loc~ : Location)
   /// `while e1 { e2 } else { e3 }`
   While(
     loop_cond~ : Expr,
     loop_body~ : Expr,
     while_else~ : Expr?,
     label~ : Label?,
-    loc~ : Location
+    loc~ : Location,
   )
   /// `fn(args){ expr }` or `(args) => expr`
   Function(func~ : Func, loc~ : Location)
@@ -436,29 +515,33 @@ pub(all) enum Expr {
   Ident(id~ : Var, loc~ : Location)
   /// `if e1 { e2 } else { e3 }`
   If(cond~ : Expr, ifso~ : Expr, ifnot~ : Expr?, loc~ : Location)
-  /// `guard e1 else {e2}; e3`
-  Guard(cond~ : Expr, otherwise~ : Expr?, body~ : Expr, loc~ : Location)
+  /// `guard e1 else {e2}; e3` or `guard! e1; e3`
+  Guard(
+    cond~ : Expr,
+    otherwise~ : Expr?,
+    body~ : Expr,
+    exclamation~ : Bool,
+    guard_loc~ : Location,
+    loc~ : Location,
+  )
   /// `expr is pattern`
   Is(expr~ : Expr, pat~ : Pattern, loc~ : Location)
-  /// `expr lexmatch? pattern with strategy`
-  IsLexMatch(
+  RegexMatch(
     expr~ : Expr,
-    strategy~ : Label?,
-    pat~ : @list.List[LexTopPattern],
-    pat_loc~ : Location,
-    loc~ : Location
+    pat~ : RegexPattern,
+    bindings~ : @list.List[(Label, Binder?)],
+    loc~ : Location,
   )
   /// `defer e1; e2`
   Defer(expr~ : Expr, body~ : Expr, loc~ : Location)
+  /// `errdefer e1; e2`
+  ErrDefer(expr~ : Expr, body~ : Expr, loc~ : Location)
   /// `fn local(args){ e1 }; e2`
   LetFn(name~ : Binder, func~ : Func, body~ : Expr, loc~ : Location)
-  /// `fn f(args){ e1 }; fn g(args){ e2 }; e3`, 
-  /// where `f` and `g` are mutually recursive functions.
-  LetRec(bindings~ : @list.List[(Binder, Func)], body~ : Expr, loc~ : Location)
   LetAnd(
     bindings~ : @list.List[(Binder, Type?, Func)],
     body~ : Expr,
-    loc~ : Location
+    loc~ : Location,
   )
   /// `let pattern = e1; e2`
   Let(pattern~ : Pattern, expr~ : Expr, body~ : Expr, loc~ : Location)
@@ -473,14 +556,14 @@ pub(all) enum Expr {
     type_name~ : TypeName?,
     fields~ : @list.List[FieldDef],
     trailing~ : TrailingMark,
-    loc~ : Location
+    loc~ : Location,
   )
   /// `{ ..record, field1: expr, field2: expr }`
   RecordUpdate(
     type_name~ : TypeName?,
     record~ : Expr,
     fields~ : @list.List[FieldDef],
-    loc~ : Location
+    loc~ : Location,
   )
   /// `record.field`
   Field(record~ : Expr, accessor~ : Accessor, loc~ : Location)
@@ -492,8 +575,7 @@ pub(all) enum Expr {
     method_name~ : Label,
     args~ : @list.List[Argument],
     return_self~ : Bool,
-    attr~ : ApplyAttr,
-    loc~ : Location
+    loc~ : Location,
   )
   /// `expr as Trait`
   As(expr~ : Expr, trait_~ : TypeName, loc~ : Location)
@@ -503,22 +585,24 @@ pub(all) enum Expr {
     accessor~ : Accessor,
     field~ : Expr,
     augmented_by~ : Var?,
-    loc~ : Location
+    loc~ : Location,
   )
   /// `match e0 { p1 => e1; p2 => e2 }`
   Match(
     expr~ : Expr,
     cases~ : @list.List[Case],
     match_loc~ : Location,
-    loc~ : Location
+    loc~ : Location,
   )
-  /// `lexmatch using strategy { c1 => e1; c2 => e2 }`
-  LexMatch(
+  /// `lexmatch expr { c1 => e1; c2 => e2 }` when `streaming` is false,
+  /// or `lexscan expr { c1 => e1; c2 => e2 }` when it is true.
+  LexScan(
+    streaming~ : Bool,
     strategy~ : Label?,
     expr~ : Expr,
     match_loc~ : Location,
-    cases~ : @list.List[LexCase],
-    loc~ : Location
+    cases~ : @list.List[LexScanCase],
+    loc~ : Location,
   )
   /// `let mut binder : Type = expr`
   LetMut(
@@ -526,11 +610,13 @@ pub(all) enum Expr {
     ty~ : Type?,
     expr~ : Expr,
     body~ : Expr,
-    loc~ : Location
+    loc~ : Location,
   )
   /// `lhs |> rhs`
   /// The rhs is restricted to `f`, `f(args)`, `_.method(args)`, `Constructor`, or `Constructor(args)`.
   Pipe(lhs~ : Expr, rhs~ : Expr, loc~ : Location)
+  /// `lhs <| rhs`
+  RevPipe(lhs~ : Expr, rhs~ : Expr, loc~ : Location)
   /// `n = e` or `n += e`
   Assign(var_~ : Var, expr~ : Expr, augmented_by~ : Var?, loc~ : Location)
   /// `_`
@@ -540,6 +626,16 @@ pub(all) enum Expr {
   Return(return_value~ : Expr?, loc~ : Location)
   /// `raise expr`
   Raise(err_value~ : Expr, loc~ : Location)
+  Quantifier(
+    kind~ : PredicateQuantifierKind,
+    binder~ : Binder,
+    binder_ty~ : Type,
+    body~ : Expr,
+    loc~ : Location,
+  )
+  Implies(lhs~ : Expr, rhs~ : Expr, loc~ : Location)
+  ProofAssert(expr~ : Expr, loc~ : Location)
+  ProofLet(binder~ : Binder, expr~ : Expr, loc~ : Location)
   /// `()`
   /// If `faked` is true, it means it was inserted by the parser.
   Unit(loc~ : Location, faked~ : Bool)
@@ -547,14 +643,6 @@ pub(all) enum Expr {
   Break(arg~ : Expr?, label~ : Label?, loc~ : Location)
   /// `continue e1, e2, e3`
   Continue(args~ : @list.List[Expr], label~ : Label?, loc~ : Location)
-  /// `loop args { ps1 => e1; ps2 => e2 }`
-  Loop(
-    arg~ : Expr,
-    body~ : @list.List[Case],
-    label~ : Label?,
-    loop_loc~ : Location,
-    loc~ : Location
-  )
   /// `for binders; condition; continue_block { body } else { expr }`
   For(
     binders~ : @list.List[(Binder, Expr)],
@@ -562,52 +650,63 @@ pub(all) enum Expr {
     continue_block~ : @list.List[(Binder, Expr)],
     body~ : Expr,
     for_else~ : Expr?,
+    where_clause~ : WhereClause?,
     label~ : Label?,
-    loc~ : Location
+    loc~ : Location,
   )
-  /// `for b1,b2 in e1 { e2 }`
+  /// `for p1, p2 in e1; init; continue_block { e2 }`
   ForEach(
-    binders~ : @list.List[Binder?],
+    patterns~ : @list.List[Pattern],
     expr~ : Expr,
+    init~ : @list.List[(Binder, Expr)],
+    continue_block~ : @list.List[(Binder, Expr)],
     body~ : Expr,
     else_block~ : Expr?,
+    where_clause~ : WhereClause?,
     label~ : Label?,
-    loc~ : Location
+    loc~ : Location,
   )
   /// `try e0 catch { p1 => e1 } noraise { p2 => e2 }` or `e0 catch { p1 => e1 }`
   Try(
     body~ : Expr,
     catch_~ : @list.List[Case],
-    catch_all~ : Bool,
     try_else~ : @list.List[Case]?,
     has_try~ : Bool,
     try_loc~ : Location,
     catch_loc~ : Location,
     else_loc~ : Location,
-    loc~ : Location
+    loc~ : Location,
   )
-  /// `try! expr` or `try? expr`
+  /// `try! expr`
   TryOperator(
     body~ : Expr,
     kind~ : TryOperatorKind,
     try_loc~ : Location,
-    loc~ : Location
+    loc~ : Location,
   )
   /// `{ k1: e1, k2: e2 }`
   Map(elems~ : @list.List[MapExprElem], loc~ : Location)
   /// `(expr)` or `{expr}`
   Group(expr~ : Expr, group~ : Group, loc~ : Location)
+  /// `expr <+ template`
+  TemplateWriting(
+    expr~ : Expr,
+    template~ : Expr,
+    is_conditional~ : Bool,
+    loc~ : Location,
+  )
   /// generated by compiler
   StaticAssert(asserts~ : @list.List[StaticAssertion], body~ : Expr)
 }
 
 ///|
+#derive(Debug)
 pub(all) enum TryOperatorKind {
-  Question
   Exclamation
 }
 
 ///|
+#derive(Debug)
 pub(all) enum DotDotBinder {
   Underscore
   NoBinder
@@ -616,6 +715,7 @@ pub(all) enum DotDotBinder {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum ArrayPattern {
   Pattern(Pattern)
   StringSpread(str~ : StringLiteral, loc~ : Location)
@@ -624,12 +724,21 @@ pub(all) enum ArrayPattern {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum ArrayPatterns {
   Closed(@list.List[ArrayPattern])
   Open(@list.List[ArrayPattern], @list.List[ArrayPattern], DotDotBinder)
 }
 
 ///|
+#derive(Debug)
+pub(all) struct WhereClause {
+  fields : @list.List[FieldDef]
+  loc : Location
+}
+
+///|
+#derive(Debug)
 pub(all) struct FieldPat {
   label : Label
   pattern : Pattern
@@ -638,12 +747,14 @@ pub(all) struct FieldPat {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct ConstrPatArg {
   pat : Pattern
   kind : ArgumentKind
 }
 
 ///|
+#derive(Debug)
 pub(all) struct MapPatElem {
   key : Constant
   pat : Pattern
@@ -653,6 +764,7 @@ pub(all) struct MapPatElem {
 }
 
 ///|
+#derive(Debug)
 pub(all) enum Pattern {
   /// `pattern as binder`
   Alias(pat~ : Pattern, alias_~ : Binder, loc~ : Location)
@@ -668,8 +780,12 @@ pub(all) enum Pattern {
     constr~ : Constructor,
     args~ : @list.List[ConstrPatArg]?,
     is_open~ : Bool,
-    loc~ : Location
+    loc~ : Location,
   )
+  /// `T::_`
+  ConstrAny(type_name~ : TypeName, loc~ : Location)
+  /// `T::..`
+  ConstrUnknown(type_name~ : TypeName, loc~ : Location)
   /// `pat1 | pat2`
   Or(pat1~ : Pattern, pat2~ : Pattern, loc~ : Location)
   /// `(p1, p2, p3)`
@@ -682,10 +798,12 @@ pub(all) enum Pattern {
   Map(elems~ : @list.List[MapPatElem], is_closed~ : Bool, loc~ : Location)
   /// `p1..=p2` or `p1..<p2` 
   Range(lhs~ : Pattern, rhs~ : Pattern, kind~ : RangeKind, loc~ : Location)
+  /// `(pattern with name = expr, ...)`
+  With(pat~ : Pattern, bindings~ : @list.List[(Binder, Expr)], loc~ : Location)
   SpecialConstr(
     binder~ : Binder,
     args~ : @list.List[ConstrPatArg],
-    loc~ : Location
+    loc~ : Location,
   )
 }
 
@@ -693,15 +811,8 @@ pub(all) enum Pattern {
 pub type TestName = (StringLiteral, Location)?
 
 ///|
-pub(all) struct LocalTypeDecl {
-  tycon : String
-  tycon_loc : Location
-  components : TypeDesc
-  deriving : @list.List[DerivingDirective]
-}
-
-///|
 // checked!
+#derive(Debug)
 pub(all) struct DerivingDirective {
   type_name : TypeName
   args : @list.List[Argument]
@@ -709,6 +820,7 @@ pub(all) struct DerivingDirective {
 }
 
 ///|
+#derive(Debug)
 pub(all) struct TypeDecl {
   tycon : String
   tycon_loc : Location
@@ -719,61 +831,70 @@ pub(all) struct TypeDecl {
   type_vis : Visibility
   deriving : @list.List[DerivingDirective]
   loc : Location
+  is_declare : Bool
 }
 
 ///|
+#derive(Debug)
 pub(all) enum FuncStubs {
   Import(
     module_name~ : StringLiteral,
     func_name~ : StringLiteral,
-    language~ : StringLiteral?
+    language~ : StringLiteral?,
   )
   Embedded(language~ : StringLiteral?, code~ : EmbeddedCode)
 }
 
 ///|
+#derive(Debug)
 pub(all) enum EmbeddedCode {
   CodeString(StringLiteral)
   CodeMultilineString(@list.List[String])
 }
 
 ///|
+#derive(Debug)
 pub(all) enum DeclBody {
-  DeclBody(local_types~ : @list.List[LocalTypeDecl], expr~ : Expr)
+  DeclBody(expr~ : Expr)
   DeclStubs(FuncStubs)
+  DeclNone
 }
 
 ///|
+#derive(Debug)
 pub(all) struct FunDecl {
   type_name : TypeName?
   name : Binder
-  has_error : Location?
   is_async : Location?
   decl_params : Parameters?
   params_loc : Location
   quantifiers : @list.List[TypeVarBinder]
   return_type : Type?
   error_type : ErrorType
+  nocancel_ : Location?
   vis : Visibility
   attrs : @list.List[Attribute]
   mut doc : DocString
+  loc : Location
 }
 
 ///|
+#derive(Debug)
 pub(all) struct TraitMethodDecl {
   name : Binder
-  has_error : Location?
   is_async : Location?
   quantifiers : @list.List[TypeVarBinder]
   params : Parameters
   return_type : Type?
   error_type : ErrorType
+  nocancel_ : Location?
   has_default : Location?
   attrs : @list.List[Attribute]
   loc : Location
 }
 
 ///|
+#derive(Debug)
 pub(all) struct TraitDecl {
   name : Binder
   supers : @list.List[TypeVarConstraint]
@@ -782,9 +903,11 @@ pub(all) struct TraitDecl {
   loc : Location
   attrs : @list.List[Attribute]
   mut doc : DocString
+  is_declare : Bool
 }
 
 ///|
+#derive(Debug)
 pub(all) enum UsingKind {
   Value
   Type
@@ -792,35 +915,32 @@ pub(all) enum UsingKind {
 }
 
 ///|
+#derive(Debug)
+pub(all) struct ImportPackage {
+  path : StringLiteral
+  alias_ : String?
+  loc : Location
+}
+
+///|
+#derive(Debug)
 pub(all) enum Impl {
-  TopExpr(
-    expr~ : Expr,
-    is_main~ : Bool,
-    local_types~ : @list.List[LocalTypeDecl],
-    is_async~ : Location?,
-    loc~ : Location
-  )
+  TopExpr(expr~ : Expr, is_main~ : Bool, is_async~ : Location?, loc~ : Location)
   TopTest(
     expr~ : Expr,
     name~ : TestName,
     params~ : Parameters?,
-    local_types~ : @list.List[LocalTypeDecl],
     is_async~ : Location?,
     loc~ : Location,
     attrs~ : @list.List[Attribute],
-    mut doc~ : DocString
+    mut doc~ : DocString,
   )
   TopTypeDef(TypeDecl)
-  TopFuncDef(fun_decl~ : FunDecl, decl_body~ : DeclBody, loc~ : Location)
-  TopFuncAlias(
-    pkg~ : Label?,
-    type_name~ : Label?,
-    targets~ : @list.List[AliasTarget],
-    vis~ : Visibility,
-    attrs~ : @list.List[Attribute],
-    is_list~ : Bool,
-    mut doc~ : DocString,
-    loc~ : Location
+  TopFuncDef(
+    fun_decl~ : FunDecl,
+    decl_body~ : DeclBody,
+    where_clause~ : WhereClause?,
+    loc~ : Location,
   )
   TopLetDef(
     binder~ : Binder,
@@ -830,41 +950,25 @@ pub(all) enum Impl {
     is_constant~ : Bool,
     loc~ : Location,
     attrs~ : @list.List[Attribute],
-    mut doc~ : DocString
+    mut doc~ : DocString,
+    is_declare~ : Bool,
   )
   TopTrait(TraitDecl)
-  TopBatchTypeAlias(
-    pkg~ : Label?,
-    targets~ : @list.List[AliasTarget],
-    vis~ : Visibility,
-    loc~ : Location,
-    attrs~ : @list.List[Attribute],
-    is_list~ : Bool,
-    mut doc~ : DocString
-  )
-  TopBatchTraitAlias(
-    pkg~ : Label?,
-    targets~ : @list.List[AliasTarget],
-    vis~ : Visibility,
-    loc~ : Location,
-    attrs~ : @list.List[Attribute],
-    is_list~ : Bool,
-    mut doc~ : DocString
-  )
   TopImpl(
     self_ty~ : Type?,
     trait_~ : TypeName,
     method_name~ : Binder,
-    has_error~ : Location?,
     quantifiers~ : @list.List[TypeVarBinder],
+    method_quantifiers~ : @list.List[TypeVarBinder],
     params~ : Parameters,
     ret_ty~ : Type?,
     err_ty~ : ErrorType,
+    nocancel_~ : Location?,
     body~ : DeclBody,
     vis~ : Visibility,
     loc~ : Location,
     attrs~ : @list.List[Attribute],
-    mut doc~ : DocString
+    mut doc~ : DocString,
   )
   TopView(
     quantifiers~ : @list.List[TypeVarBinder],
@@ -879,7 +983,7 @@ pub(all) enum Impl {
     vis~ : Visibility,
     loc~ : Location,
     attrs~ : @list.List[Attribute],
-    mut doc~ : DocString
+    mut doc~ : DocString,
   )
   TopImplRelation(
     self_ty~ : Type,
@@ -888,7 +992,8 @@ pub(all) enum Impl {
     vis~ : Visibility,
     attrs~ : @list.List[Attribute],
     loc~ : Location,
-    mut doc~ : DocString
+    mut doc~ : DocString,
+    is_declare~ : Bool,
   )
   TopUsing(
     pkg~ : Label,
@@ -896,9 +1001,354 @@ pub(all) enum Impl {
     vis~ : Visibility,
     attrs~ : @list.List[Attribute],
     loc~ : Location,
-    mut doc~ : DocString
+    mut doc~ : DocString,
+  )
+  TopExtend(
+    type_name~ : TypeName,
+    trait_~ : TypeName,
+    names~ : @list.List[AliasTarget],
+    vis~ : Visibility,
+    attrs~ : @list.List[Attribute],
+    loc~ : Location,
+    mut doc~ : DocString,
+  )
+  TopImport(
+    kind~ : StringLiteral?,
+    packages~ : @list.List[ImportPackage],
+    loc~ : Location,
+    mut doc~ : DocString,
   )
 }
 
 ///|
 pub type Impls = @list.List[Impl]
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Accessor with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend AliasTarget with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Argument with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend ArgumentKind with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend ArrayPattern with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend ArrayPatterns with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Binder with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Case with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Constant with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend ConstrDecl with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend ConstrId with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend ConstrName with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend ConstrParam with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend ConstrPatArg with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Constructor with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend ConstructorExtraInfo with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend DeclBody with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend DerivingDirective with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend DotDotBinder with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend EmbeddedCode with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend ErrorType with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend ExceptionDecl with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Expr with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend FieldDecl with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend FieldDef with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend FieldName with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend FieldPat with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend FnKind with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend FunDecl with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Func with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend FuncStubs with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Group with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Hole with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Impl with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend ImportPackage with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend InterpElem with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Label with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend LexScanCase with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend LexScanCasePattern with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend ListComprehensionKind with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend LongIdent with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend MapExprElem with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend MapPatElem with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend MultilineStringElem with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Parameter with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Pattern with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend PredicateQuantifierKind with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend RangeKind with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend RegexPattern with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend SpreadableElem with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend StaticAssertion with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend TrailingMark with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend TraitDecl with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend TraitMethodDecl with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend TryOperatorKind with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Type with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend TypeDecl with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend TypeDeclBinder with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend TypeDesc with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend TypeName with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend TypeVarBinder with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend TypeVarConstraint with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend UsingKind with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Var with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend Visibility with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend WhereClause with Debug::{to_repr}

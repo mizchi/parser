@@ -1,201 +1,317 @@
-{
-  "type": "Program",
-  "body": [
-    {
-      "type": "Impl::TopFuncDef",
+[
+  {
+    "kind": "Impl::TopFuncDef",
+    "loc": null,
+    "children": {
       "fun_decl": {
-        "type": "FunDecl",
-        "type_name": null,
-        "name": {
-          "type": "Binder",
-          "name": "init",
-          "loc": null
-        },
-        "has_error": null,
-        "is_async": null,
-        "decl_params": null,
-        "params_loc": null,
-        "quantifiers": [],
-        "return_type": null,
-        "error_type": {
-          "type": "ErrorType::NoErrorType"
-        },
-        "vis": {
-          "type": "Visibility::Default"
-        },
-        "attrs": [],
-        "doc": ""
-      },
-      "decl_body": {
-        "type": "DeclBody::DeclBody",
-        "local_types": [],
-        "expr": {
-          "type": "Expr::Let",
-          "pattern": {
-            "type": "Pattern::Var",
-            "0": {
-              "type": "Binder",
-              "name": "min",
-              "loc": null
+        "kind": "FunDecl",
+        "loc": null,
+        "children": {
+          "type_name": null,
+          "name": {
+            "kind": "Binder",
+            "loc": null,
+            "children": {
+              "name": "init"
             }
           },
-          "expr": {
-            "type": "Expr::Constant",
-            "c": {
-              "type": "Constant::UInt",
-              "0": "0"
-            },
-            "loc": null
+          "has_error": null,
+          "is_async": null,
+          "decl_params": null,
+          "quantifiers": {
+            "kind": "FunDecl::QuantifierList",
+            "loc": null,
+            "children": []
           },
-          "body": {
-            "type": "Expr::Let",
-            "pattern": {
-              "type": "Pattern::Var",
-              "0": {
-                "type": "Binder",
-                "name": "max",
-                "loc": null
-              }
-            },
-            "expr": {
-              "type": "Expr::Constant",
-              "c": {
-                "type": "Constant::UInt",
-                "0": "4294967295"
-              },
-              "loc": null
-            },
-            "body": {
-              "type": "Expr::Let",
+          "return_type": null,
+          "error_type": {
+            "kind": "ErrorType::NoErrorType",
+            "loc": null,
+            "children": {}
+          },
+          "vis": {
+            "kind": "Visibility::Default",
+            "loc": null,
+            "children": {}
+          },
+          "attrs": {
+            "kind": "FunDecl::AttrList",
+            "loc": null,
+            "children": []
+          },
+          "doc": ""
+        }
+      },
+      "where_clause": null,
+      "decl_body": {
+        "kind": "DeclBody::DeclBody",
+        "loc": null,
+        "children": {
+          "expr": {
+            "kind": "Expr::Let",
+            "loc": null,
+            "children": {
               "pattern": {
-                "type": "Pattern::Var",
-                "0": {
-                  "type": "Binder",
-                  "name": "max",
-                  "loc": null
+                "kind": "Pattern::Var",
+                "loc": null,
+                "children": {
+                  "value": {
+                    "kind": "Binder",
+                    "loc": null,
+                    "children": {
+                      "name": "min"
+                    }
+                  }
                 }
               },
               "expr": {
-                "type": "Expr::Constant",
-                "c": {
-                  "type": "Constant::UInt",
-                  "0": "4_294_967_295"
-                },
-                "loc": null
+                "kind": "Expr::Constant",
+                "loc": null,
+                "children": {
+                  "constant": {
+                    "kind": "Constant::UInt",
+                    "loc": null,
+                    "children": {
+                      "value": "0"
+                    }
+                  }
+                }
               },
               "body": {
-                "type": "Expr::Let",
-                "pattern": {
-                  "type": "Pattern::Var",
-                  "0": {
-                    "type": "Binder",
-                    "name": "max",
-                    "loc": null
-                  }
-                },
-                "expr": {
-                  "type": "Expr::Constant",
-                  "c": {
-                    "type": "Constant::UInt",
-                    "0": "0xFFFFFFFF"
-                  },
-                  "loc": null
-                },
-                "body": {
-                  "type": "Expr::Let",
+                "kind": "Expr::Let",
+                "loc": null,
+                "children": {
                   "pattern": {
-                    "type": "Pattern::Var",
-                    "0": {
-                      "type": "Binder",
-                      "name": "min",
-                      "loc": null
+                    "kind": "Pattern::Var",
+                    "loc": null,
+                    "children": {
+                      "value": {
+                        "kind": "Binder",
+                        "loc": null,
+                        "children": {
+                          "name": "max"
+                        }
+                      }
                     }
                   },
                   "expr": {
-                    "type": "Expr::Constant",
-                    "c": {
-                      "type": "Constant::UInt64",
-                      "0": "0"
-                    },
-                    "loc": null
+                    "kind": "Expr::Constant",
+                    "loc": null,
+                    "children": {
+                      "constant": {
+                        "kind": "Constant::UInt",
+                        "loc": null,
+                        "children": {
+                          "value": "4294967295"
+                        }
+                      }
+                    }
                   },
                   "body": {
-                    "type": "Expr::Let",
-                    "pattern": {
-                      "type": "Pattern::Var",
-                      "0": {
-                        "type": "Binder",
-                        "name": "max",
-                        "loc": null
-                      }
-                    },
-                    "expr": {
-                      "type": "Expr::Constant",
-                      "c": {
-                        "type": "Constant::UInt64",
-                        "0": "18446744073709551615"
-                      },
-                      "loc": null
-                    },
-                    "body": {
-                      "type": "Expr::Let",
+                    "kind": "Expr::Let",
+                    "loc": null,
+                    "children": {
                       "pattern": {
-                        "type": "Pattern::Var",
-                        "0": {
-                          "type": "Binder",
-                          "name": "max",
-                          "loc": null
+                        "kind": "Pattern::Var",
+                        "loc": null,
+                        "children": {
+                          "value": {
+                            "kind": "Binder",
+                            "loc": null,
+                            "children": {
+                              "name": "max"
+                            }
+                          }
                         }
                       },
                       "expr": {
-                        "type": "Expr::Constant",
-                        "c": {
-                          "type": "Constant::UInt64",
-                          "0": "18_446_744_073_709_551_615"
-                        },
-                        "loc": null
+                        "kind": "Expr::Constant",
+                        "loc": null,
+                        "children": {
+                          "constant": {
+                            "kind": "Constant::UInt",
+                            "loc": null,
+                            "children": {
+                              "value": "4_294_967_295"
+                            }
+                          }
+                        }
                       },
                       "body": {
-                        "type": "Expr::Let",
-                        "pattern": {
-                          "type": "Pattern::Var",
-                          "0": {
-                            "type": "Binder",
-                            "name": "max",
-                            "loc": null
-                          }
-                        },
-                        "expr": {
-                          "type": "Expr::Constant",
-                          "c": {
-                            "type": "Constant::UInt64",
-                            "0": "0xFFFFFFFFFFFFFFFF"
+                        "kind": "Expr::Let",
+                        "loc": null,
+                        "children": {
+                          "pattern": {
+                            "kind": "Pattern::Var",
+                            "loc": null,
+                            "children": {
+                              "value": {
+                                "kind": "Binder",
+                                "loc": null,
+                                "children": {
+                                  "name": "max"
+                                }
+                              }
+                            }
                           },
-                          "loc": null
-                        },
-                        "body": {
-                          "type": "Expr::Unit",
-                          "loc": null,
-                          "faked": true
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "loc": null
-                  },
-                  "loc": null
-                },
-                "loc": null
-              },
-              "loc": null
-            },
-            "loc": null
-          },
-          "loc": null
+                          "expr": {
+                            "kind": "Expr::Constant",
+                            "loc": null,
+                            "children": {
+                              "constant": {
+                                "kind": "Constant::UInt",
+                                "loc": null,
+                                "children": {
+                                  "value": "0xFFFFFFFF"
+                                }
+                              }
+                            }
+                          },
+                          "body": {
+                            "kind": "Expr::Let",
+                            "loc": null,
+                            "children": {
+                              "pattern": {
+                                "kind": "Pattern::Var",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "Binder",
+                                    "loc": null,
+                                    "children": {
+                                      "name": "min"
+                                    }
+                                  }
+                                }
+                              },
+                              "expr": {
+                                "kind": "Expr::Constant",
+                                "loc": null,
+                                "children": {
+                                  "constant": {
+                                    "kind": "Constant::UInt64",
+                                    "loc": null,
+                                    "children": {
+                                      "value": "0"
+                                    }
+                                  }
+                                }
+                              },
+                              "body": {
+                                "kind": "Expr::Let",
+                                "loc": null,
+                                "children": {
+                                  "pattern": {
+                                    "kind": "Pattern::Var",
+                                    "loc": null,
+                                    "children": {
+                                      "value": {
+                                        "kind": "Binder",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "max"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "expr": {
+                                    "kind": "Expr::Constant",
+                                    "loc": null,
+                                    "children": {
+                                      "constant": {
+                                        "kind": "Constant::UInt64",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "18446744073709551615"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "body": {
+                                    "kind": "Expr::Let",
+                                    "loc": null,
+                                    "children": {
+                                      "pattern": {
+                                        "kind": "Pattern::Var",
+                                        "loc": null,
+                                        "children": {
+                                          "value": {
+                                            "kind": "Binder",
+                                            "loc": null,
+                                            "children": {
+                                              "name": "max"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "expr": {
+                                        "kind": "Expr::Constant",
+                                        "loc": null,
+                                        "children": {
+                                          "constant": {
+                                            "kind": "Constant::UInt64",
+                                            "loc": null,
+                                            "children": {
+                                              "value": "18_446_744_073_709_551_615"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "body": {
+                                        "kind": "Expr::Let",
+                                        "loc": null,
+                                        "children": {
+                                          "pattern": {
+                                            "kind": "Pattern::Var",
+                                            "loc": null,
+                                            "children": {
+                                              "value": {
+                                                "kind": "Binder",
+                                                "loc": null,
+                                                "children": {
+                                                  "name": "max"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "expr": {
+                                            "kind": "Expr::Constant",
+                                            "loc": null,
+                                            "children": {
+                                              "constant": {
+                                                "kind": "Constant::UInt64",
+                                                "loc": null,
+                                                "children": {
+                                                  "value": "0xFFFFFFFFFFFFFFFF"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "body": {
+                                            "kind": "Expr::Unit",
+                                            "loc": null,
+                                            "children": {
+                                              "faked": true
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
-      },
-      "loc": null
+      }
     }
-  ]
-}
+  }
+]

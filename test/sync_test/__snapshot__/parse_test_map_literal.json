@@ -1,274 +1,427 @@
-{
-  "type": "Program",
-  "body": [
-    {
-      "type": "Impl::TopFuncDef",
+[
+  {
+    "kind": "Impl::TopFuncDef",
+    "loc": null,
+    "children": {
       "fun_decl": {
-        "type": "FunDecl",
-        "type_name": null,
-        "name": {
-          "type": "Binder",
-          "name": "init",
-          "loc": null
-        },
-        "has_error": null,
-        "is_async": null,
-        "decl_params": null,
-        "params_loc": null,
-        "quantifiers": [],
-        "return_type": null,
-        "error_type": {
-          "type": "ErrorType::NoErrorType"
-        },
-        "vis": {
-          "type": "Visibility::Default"
-        },
-        "attrs": [],
-        "doc": ""
-      },
-      "decl_body": {
-        "type": "DeclBody::DeclBody",
-        "local_types": [],
-        "expr": {
-          "type": "Expr::Let",
-          "pattern": {
-            "type": "Pattern::Var",
-            "0": {
-              "type": "Binder",
-              "name": "record",
-              "loc": null
+        "kind": "FunDecl",
+        "loc": null,
+        "children": {
+          "type_name": null,
+          "name": {
+            "kind": "Binder",
+            "loc": null,
+            "children": {
+              "name": "init"
             }
           },
-          "expr": {
-            "type": "Expr::Map",
-            "elems": [],
-            "loc": null
+          "has_error": null,
+          "is_async": null,
+          "decl_params": null,
+          "quantifiers": {
+            "kind": "FunDecl::QuantifierList",
+            "loc": null,
+            "children": []
           },
-          "body": {
-            "type": "Expr::Let",
-            "pattern": {
-              "type": "Pattern::Var",
-              "0": {
-                "type": "Binder",
-                "name": "map",
-                "loc": null
-              }
-            },
-            "expr": {
-              "type": "Expr::Map",
-              "elems": [
-                {
-                  "type": "MapExprElem",
-                  "key": {
-                    "type": "Constant::String",
-                    "0": "1"
-                  },
-                  "expr": {
-                    "type": "Expr::Ident",
-                    "id": {
-                      "type": "Var",
-                      "name": {
-                        "type": "LongIdent::Ident",
-                        "0": "x"
-                      },
-                      "loc": null
-                    },
-                    "loc": null
-                  },
-                  "key_loc": null,
-                  "loc": null
-                },
-                {
-                  "type": "MapExprElem",
-                  "key": {
-                    "type": "Constant::String",
-                    "0": "2"
-                  },
-                  "expr": {
-                    "type": "Expr::Infix",
-                    "op": {
-                      "type": "Var",
-                      "name": {
-                        "type": "LongIdent::Ident",
-                        "0": "+"
-                      },
-                      "loc": null
-                    },
-                    "lhs": {
-                      "type": "Expr::Constant",
-                      "c": {
-                        "type": "Constant::Int",
-                        "0": "3"
-                      },
-                      "loc": null
-                    },
-                    "rhs": {
-                      "type": "Expr::Constant",
-                      "c": {
-                        "type": "Constant::Int",
-                        "0": "4"
-                      },
-                      "loc": null
-                    },
-                    "loc": null
-                  },
-                  "key_loc": null,
-                  "loc": null
-                }
-              ],
-              "loc": null
-            },
-            "body": {
-              "type": "Expr::Let",
-              "pattern": {
-                "type": "Pattern::Any",
-                "loc": null
-              },
-              "expr": {
-                "type": "Expr::Map",
-                "elems": [
-                  {
-                    "type": "MapExprElem",
-                    "key": {
-                      "type": "Constant::Bool",
-                      "0": true
-                    },
-                    "expr": {
-                      "type": "Expr::Ident",
-                      "id": {
-                        "type": "Var",
-                        "name": {
-                          "type": "LongIdent::Ident",
-                          "0": "x"
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "key_loc": null,
-                    "loc": null
-                  },
-                  {
-                    "type": "MapExprElem",
-                    "key": {
-                      "type": "Constant::Char",
-                      "0": "a"
-                    },
-                    "expr": {
-                      "type": "Expr::Ident",
-                      "id": {
-                        "type": "Var",
-                        "name": {
-                          "type": "LongIdent::Ident",
-                          "0": "y"
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "key_loc": null,
-                    "loc": null
-                  },
-                  {
-                    "type": "MapExprElem",
-                    "key": {
-                      "type": "Constant::Int64",
-                      "0": "1"
-                    },
-                    "expr": {
-                      "type": "Expr::Ident",
-                      "id": {
-                        "type": "Var",
-                        "name": {
-                          "type": "LongIdent::Ident",
-                          "0": "z"
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "key_loc": null,
-                    "loc": null
-                  },
-                  {
-                    "type": "MapExprElem",
-                    "key": {
-                      "type": "Constant::Int",
-                      "0": "4"
-                    },
-                    "expr": {
-                      "type": "Expr::Ident",
-                      "id": {
-                        "type": "Var",
-                        "name": {
-                          "type": "LongIdent::Ident",
-                          "0": "w"
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "key_loc": null,
-                    "loc": null
-                  },
-                  {
-                    "type": "MapExprElem",
-                    "key": {
-                      "type": "Constant::Double",
-                      "0": "1.0"
-                    },
-                    "expr": {
-                      "type": "Expr::Ident",
-                      "id": {
-                        "type": "Var",
-                        "name": {
-                          "type": "LongIdent::Ident",
-                          "0": "x"
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "key_loc": null,
-                    "loc": null
-                  },
-                  {
-                    "type": "MapExprElem",
-                    "key": {
-                      "type": "Constant::Double",
-                      "0": "-1.0"
-                    },
-                    "expr": {
-                      "type": "Expr::Ident",
-                      "id": {
-                        "type": "Var",
-                        "name": {
-                          "type": "LongIdent::Ident",
-                          "0": "y"
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "key_loc": null,
-                    "loc": null
-                  }
-                ],
-                "loc": null
-              },
-              "body": {
-                "type": "Expr::Unit",
-                "loc": null,
-                "faked": true
-              },
-              "loc": null
-            },
-            "loc": null
+          "return_type": null,
+          "error_type": {
+            "kind": "ErrorType::NoErrorType",
+            "loc": null,
+            "children": {}
           },
-          "loc": null
+          "vis": {
+            "kind": "Visibility::Default",
+            "loc": null,
+            "children": {}
+          },
+          "attrs": {
+            "kind": "FunDecl::AttrList",
+            "loc": null,
+            "children": []
+          },
+          "doc": ""
         }
       },
-      "loc": null
+      "where_clause": null,
+      "decl_body": {
+        "kind": "DeclBody::DeclBody",
+        "loc": null,
+        "children": {
+          "expr": {
+            "kind": "Expr::Let",
+            "loc": null,
+            "children": {
+              "pattern": {
+                "kind": "Pattern::Var",
+                "loc": null,
+                "children": {
+                  "value": {
+                    "kind": "Binder",
+                    "loc": null,
+                    "children": {
+                      "name": "record"
+                    }
+                  }
+                }
+              },
+              "expr": {
+                "kind": "Expr::Map",
+                "loc": null,
+                "children": {
+                  "elems": {
+                    "kind": "Expr::Map::ElemList",
+                    "loc": null,
+                    "children": []
+                  }
+                }
+              },
+              "body": {
+                "kind": "Expr::Let",
+                "loc": null,
+                "children": {
+                  "pattern": {
+                    "kind": "Pattern::Var",
+                    "loc": null,
+                    "children": {
+                      "value": {
+                        "kind": "Binder",
+                        "loc": null,
+                        "children": {
+                          "name": "map"
+                        }
+                      }
+                    }
+                  },
+                  "expr": {
+                    "kind": "Expr::Map",
+                    "loc": null,
+                    "children": {
+                      "elems": {
+                        "kind": "Expr::Map::ElemList",
+                        "loc": null,
+                        "children": [
+                          {
+                            "kind": "MapExprElem",
+                            "loc": null,
+                            "children": {
+                              "key": {
+                                "kind": "Constant::String",
+                                "loc": null,
+                                "children": {
+                                  "value": "1"
+                                }
+                              },
+                              "expr": {
+                                "kind": "Expr::Ident",
+                                "loc": null,
+                                "children": {
+                                  "id": {
+                                    "kind": "Var",
+                                    "loc": null,
+                                    "children": {
+                                      "name": {
+                                        "kind": "LongIdent::Ident",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "x"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "kind": "MapExprElem",
+                            "loc": null,
+                            "children": {
+                              "key": {
+                                "kind": "Constant::String",
+                                "loc": null,
+                                "children": {
+                                  "value": "2"
+                                }
+                              },
+                              "expr": {
+                                "kind": "Expr::Infix",
+                                "loc": null,
+                                "children": {
+                                  "op": {
+                                    "kind": "Var",
+                                    "loc": null,
+                                    "children": {
+                                      "name": {
+                                        "kind": "LongIdent::Ident",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "+"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "lhs": {
+                                    "kind": "Expr::Constant",
+                                    "loc": null,
+                                    "children": {
+                                      "constant": {
+                                        "kind": "Constant::Int",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "3"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "rhs": {
+                                    "kind": "Expr::Constant",
+                                    "loc": null,
+                                    "children": {
+                                      "constant": {
+                                        "kind": "Constant::Int",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "4"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "body": {
+                    "kind": "Expr::Let",
+                    "loc": null,
+                    "children": {
+                      "pattern": {
+                        "kind": "Pattern::Any",
+                        "loc": null,
+                        "children": {}
+                      },
+                      "expr": {
+                        "kind": "Expr::Map",
+                        "loc": null,
+                        "children": {
+                          "elems": {
+                            "kind": "Expr::Map::ElemList",
+                            "loc": null,
+                            "children": [
+                              {
+                                "kind": "MapExprElem",
+                                "loc": null,
+                                "children": {
+                                  "key": {
+                                    "kind": "Constant::Bool",
+                                    "loc": null,
+                                    "children": {
+                                      "value": true
+                                    }
+                                  },
+                                  "expr": {
+                                    "kind": "Expr::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "id": {
+                                        "kind": "Var",
+                                        "loc": null,
+                                        "children": {
+                                          "name": {
+                                            "kind": "LongIdent::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "value": "x"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "MapExprElem",
+                                "loc": null,
+                                "children": {
+                                  "key": {
+                                    "kind": "Constant::Char",
+                                    "loc": null,
+                                    "children": {
+                                      "value": "a"
+                                    }
+                                  },
+                                  "expr": {
+                                    "kind": "Expr::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "id": {
+                                        "kind": "Var",
+                                        "loc": null,
+                                        "children": {
+                                          "name": {
+                                            "kind": "LongIdent::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "value": "y"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "MapExprElem",
+                                "loc": null,
+                                "children": {
+                                  "key": {
+                                    "kind": "Constant::Int64",
+                                    "loc": null,
+                                    "children": {
+                                      "value": "1"
+                                    }
+                                  },
+                                  "expr": {
+                                    "kind": "Expr::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "id": {
+                                        "kind": "Var",
+                                        "loc": null,
+                                        "children": {
+                                          "name": {
+                                            "kind": "LongIdent::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "value": "z"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "MapExprElem",
+                                "loc": null,
+                                "children": {
+                                  "key": {
+                                    "kind": "Constant::Int",
+                                    "loc": null,
+                                    "children": {
+                                      "value": "4"
+                                    }
+                                  },
+                                  "expr": {
+                                    "kind": "Expr::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "id": {
+                                        "kind": "Var",
+                                        "loc": null,
+                                        "children": {
+                                          "name": {
+                                            "kind": "LongIdent::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "value": "w"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "MapExprElem",
+                                "loc": null,
+                                "children": {
+                                  "key": {
+                                    "kind": "Constant::Double",
+                                    "loc": null,
+                                    "children": {
+                                      "value": "1.0"
+                                    }
+                                  },
+                                  "expr": {
+                                    "kind": "Expr::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "id": {
+                                        "kind": "Var",
+                                        "loc": null,
+                                        "children": {
+                                          "name": {
+                                            "kind": "LongIdent::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "value": "x"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "kind": "MapExprElem",
+                                "loc": null,
+                                "children": {
+                                  "key": {
+                                    "kind": "Constant::Double",
+                                    "loc": null,
+                                    "children": {
+                                      "value": "-1.0"
+                                    }
+                                  },
+                                  "expr": {
+                                    "kind": "Expr::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "id": {
+                                        "kind": "Var",
+                                        "loc": null,
+                                        "children": {
+                                          "name": {
+                                            "kind": "LongIdent::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "value": "y"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "body": {
+                        "kind": "Expr::Unit",
+                        "loc": null,
+                        "children": {
+                          "faked": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
-  ]
-}
+  }
+]

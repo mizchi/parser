@@ -1,4 +1,5 @@
 ///|
+#derive(Debug)
 pub(all) struct DocString {
   /// The docstring content.
   content : @list.List[String]
@@ -7,7 +8,7 @@ pub(all) struct DocString {
 }
 
 ///|
-pub impl ToJson for DocString with to_json(self) {
+pub impl ToJson for DocString with fn to_json(self) {
   let mut docs = self.content
   let init_str = match docs {
     Empty => return ""
@@ -16,18 +17,28 @@ pub impl ToJson for DocString with to_json(self) {
       head
     }
   }
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   buf.write_string(init_str)
   for doc in docs {
     buf.write_string("\n")
     buf.write_string(doc)
-  } else {
+  } nobreak {
     Json::string(buf.to_string())
   }
 }
 
 ///|
 pub fn DocString::empty() -> DocString {
-  let dummy_pos = Position::{ lnum: 0, cnum: 0, bol: 0, fname: "" }
-  { content: @list.empty(), loc: { start: dummy_pos, end: dummy_pos } }
+  let dummy_pos = Position::{ lnum: 0, cnum: 0, bol: 0, fname: "", }
+  { content: List([]), loc: { start: dummy_pos, end: dummy_pos, }, }
 }
+
+///|
+#deprecated
+#doc(hidden)
+pub extend DocString with Debug::{to_repr}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend DocString with ToJson::{to_json}

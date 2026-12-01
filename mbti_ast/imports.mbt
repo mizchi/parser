@@ -1,5 +1,5 @@
 ///|
-using @basic {type Location}
+using @basic {type BasePos, type Location}
 
 ///|
 pub using @syntax {
@@ -15,7 +15,11 @@ pub using @syntax {
   type ConstrName,
   type ConstrParam,
   type Label,
+  type Parameter,
 }
 
 ///|
 pub type QualifiedIdent = @syntax.LongIdent
+
+///|
+pub type Attributes = @list.List[@attribute.Attribute]

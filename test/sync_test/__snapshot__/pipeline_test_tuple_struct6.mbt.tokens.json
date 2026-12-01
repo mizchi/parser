@@ -72,57 +72,57 @@
   {
     "token": [
       "UIDENT",
-      "Show"
-    ],
-    "loc": "2:26-2:30"
-  },
-  {
-    "token": "COMMA",
-    "loc": "2:30-2:31"
-  },
-  {
-    "token": [
-      "UIDENT",
       "Eq"
     ],
-    "loc": "2:32-2:34"
+    "loc": "2:27-2:29"
   },
   {
     "token": "COMMA",
-    "loc": "2:34-2:35"
+    "loc": "2:29-2:30"
   },
   {
     "token": [
       "UIDENT",
       "Hash"
     ],
-    "loc": "2:36-2:40"
+    "loc": "2:31-2:35"
   },
   {
     "token": "COMMA",
-    "loc": "2:40-2:41"
+    "loc": "2:35-2:36"
   },
   {
     "token": [
       "UIDENT",
       "Default"
     ],
-    "loc": "2:42-2:49"
+    "loc": "2:37-2:44"
+  },
+  {
+    "token": "COMMA",
+    "loc": "2:44-2:45"
+  },
+  {
+    "token": [
+      "UIDENT",
+      "Debug"
+    ],
+    "loc": "2:46-2:51"
   },
   {
     "token": "RPAREN",
-    "loc": "2:49-2:50"
+    "loc": "2:51-2:52"
   },
   {
     "token": [
       "SEMI",
       false
     ],
-    "loc": "2:50-2:50"
+    "loc": "2:52-2:52"
   },
   {
     "token": "NEWLINE",
-    "loc": "2:50-2:51"
+    "loc": "2:52-2:53"
   },
   {
     "token": "NEWLINE",
@@ -233,52 +233,41 @@
     "loc": "5:16-5:22"
   },
   {
-    "token": "COLONCOLON",
-    "loc": "5:22-5:24"
-  },
-  {
-    "token": [
-      "LIDENT",
-      "new"
-    ],
-    "loc": "5:24-5:27"
-  },
-  {
     "token": "LPAREN",
-    "loc": "5:27-5:28"
+    "loc": "5:22-5:23"
   },
   {
     "token": [
       "LIDENT",
       "seed"
     ],
-    "loc": "5:28-5:32"
+    "loc": "5:23-5:27"
   },
   {
     "token": "EQUAL",
-    "loc": "5:33-5:34"
+    "loc": "5:28-5:29"
   },
   {
     "token": [
       "INT",
       "42"
     ],
-    "loc": "5:35-5:37"
+    "loc": "5:30-5:32"
   },
   {
     "token": "RPAREN",
-    "loc": "5:37-5:38"
+    "loc": "5:32-5:33"
   },
   {
     "token": [
       "SEMI",
       false
     ],
-    "loc": "5:38-5:38"
+    "loc": "5:33-5:33"
   },
   {
     "token": "NEWLINE",
-    "loc": "5:38-5:39"
+    "loc": "5:33-5:34"
   },
   {
     "token": [
@@ -396,7 +385,7 @@
     "loc": "11:7-11:9"
   },
   {
-    "token": "EQUAL",
+    "token": "COLON",
     "loc": "11:10-11:11"
   },
   {
@@ -407,34 +396,45 @@
     "loc": "11:12-11:13"
   },
   {
+    "token": "EQUAL",
+    "loc": "11:14-11:15"
+  },
+  {
+    "token": [
+      "UIDENT",
+      "Default"
+    ],
+    "loc": "11:16-11:23"
+  },
+  {
     "token": "COLONCOLON",
-    "loc": "11:13-11:15"
+    "loc": "11:23-11:25"
   },
   {
     "token": [
       "LIDENT",
       "default"
     ],
-    "loc": "11:15-11:22"
+    "loc": "11:25-11:32"
   },
   {
     "token": "LPAREN",
-    "loc": "11:22-11:23"
+    "loc": "11:32-11:33"
   },
   {
     "token": "RPAREN",
-    "loc": "11:23-11:24"
+    "loc": "11:33-11:34"
   },
   {
     "token": [
       "SEMI",
       false
     ],
-    "loc": "11:24-11:24"
+    "loc": "11:34-11:34"
   },
   {
     "token": "NEWLINE",
-    "loc": "11:24-11:25"
+    "loc": "11:34-11:35"
   },
   {
     "token": "LET",
@@ -524,35 +524,35 @@
   {
     "token": [
       "LIDENT",
-      "println"
+      "debug"
     ],
-    "loc": "13:3-13:10"
+    "loc": "13:3-13:8"
   },
   {
     "token": "LPAREN",
-    "loc": "13:10-13:11"
+    "loc": "13:8-13:9"
   },
   {
     "token": [
       "LIDENT",
       "s2"
     ],
-    "loc": "13:11-13:13"
+    "loc": "13:9-13:11"
   },
   {
     "token": "RPAREN",
-    "loc": "13:13-13:14"
+    "loc": "13:11-13:12"
   },
   {
     "token": [
       "SEMI",
       false
     ],
-    "loc": "13:14-13:14"
+    "loc": "13:12-13:12"
   },
   {
     "token": "NEWLINE",
-    "loc": "13:14-13:15"
+    "loc": "13:12-13:13"
   },
   {
     "token": [
@@ -699,9 +699,20 @@
   {
     "token": [
       "LIDENT",
-      "println"
+      "debug"
     ],
-    "loc": "17:3-17:10"
+    "loc": "17:3-17:8"
+  },
+  {
+    "token": "LPAREN",
+    "loc": "17:8-17:9"
+  },
+  {
+    "token": [
+      "LIDENT",
+      "f"
+    ],
+    "loc": "17:9-17:10"
   },
   {
     "token": "LPAREN",
@@ -710,46 +721,46 @@
   {
     "token": [
       "LIDENT",
-      "f"
-    ],
-    "loc": "17:11-17:12"
-  },
-  {
-    "token": "LPAREN",
-    "loc": "17:12-17:13"
-  },
-  {
-    "token": [
-      "LIDENT",
       "s1"
     ],
-    "loc": "17:13-17:15"
+    "loc": "17:11-17:13"
   },
   {
     "token": "RPAREN",
-    "loc": "17:15-17:16"
+    "loc": "17:13-17:14"
   },
   {
     "token": "RPAREN",
-    "loc": "17:16-17:17"
+    "loc": "17:14-17:15"
   },
   {
     "token": [
       "SEMI",
       false
     ],
-    "loc": "17:17-17:17"
+    "loc": "17:15-17:15"
   },
   {
     "token": "NEWLINE",
-    "loc": "17:17-17:18"
+    "loc": "17:15-17:16"
   },
   {
     "token": [
       "LIDENT",
-      "println"
+      "debug"
     ],
-    "loc": "18:3-18:10"
+    "loc": "18:3-18:8"
+  },
+  {
+    "token": "LPAREN",
+    "loc": "18:8-18:9"
+  },
+  {
+    "token": [
+      "LIDENT",
+      "f"
+    ],
+    "loc": "18:9-18:10"
   },
   {
     "token": "LPAREN",
@@ -758,32 +769,21 @@
   {
     "token": [
       "LIDENT",
-      "f"
-    ],
-    "loc": "18:11-18:12"
-  },
-  {
-    "token": "LPAREN",
-    "loc": "18:12-18:13"
-  },
-  {
-    "token": [
-      "LIDENT",
       "s2"
     ],
-    "loc": "18:13-18:15"
+    "loc": "18:11-18:13"
   },
   {
     "token": "RPAREN",
-    "loc": "18:15-18:16"
+    "loc": "18:13-18:14"
   },
   {
     "token": "RPAREN",
-    "loc": "18:16-18:17"
+    "loc": "18:14-18:15"
   },
   {
     "token": "NEWLINE",
-    "loc": "18:17-18:18"
+    "loc": "18:15-18:16"
   },
   {
     "token": "RBRACE",

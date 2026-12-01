@@ -1,13 +1,11 @@
 ///|
 trait I {
-  obj_meth(Self) -> Int
+  #as_free_fn(obj_meth)
+  fn obj_meth(Self) -> Int
 }
 
 ///|
-typealias &I as Obj
-
-///|
-fnalias Obj::obj_meth
+type Obj = &I
 
 ///|
 struct MyInt(Int)

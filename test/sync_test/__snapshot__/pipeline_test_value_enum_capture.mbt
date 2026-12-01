@@ -4,11 +4,11 @@ enum E {
   A
   B(Int)
   C(Double, Double)
-} derive(Show)
+} derive(Debug)
 
 ///|
 fn make_capture(e : E, i : Int) -> () -> String {
-  () => e.to_string() + i.to_string()
+  () => Repr(e).to_string() + i.to_string()
 }
 
 ///|

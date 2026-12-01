@@ -1,4 +1,6 @@
-suberror StringError String derive(Show)
+suberror StringError {
+  StringError(String)
+} derive(Debug)
 
 fn f(x: Int) -> Int raise StringError {
   if x < 0 {
@@ -8,10 +10,10 @@ fn f(x: Int) -> Int raise StringError {
 }
 
 fn init {
-  let a = try? f(42)
-  println(a)
-  let b = try? f(-42)
-  println(b)
+  let a = to_result(() => f(42))
+  debug(a)
+  let b = to_result(() => f(-42))
+  debug(b)
 }
 
 fn g(x: Int) -> Option[Int] raise StringError {
@@ -21,3 +23,11 @@ fn g(x: Int) -> Option[Int] raise StringError {
   Some(x)
 }
 
+fn[T, E : Error] to_result(f : () -> T raise E) -> Result[T, E] {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
+}

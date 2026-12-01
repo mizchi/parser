@@ -22,9 +22,16 @@ impl[T : Show] Show for List[T] with output(self, logger) {
 }
 
 fn[T] List::from_array(arr: Array[T]) -> List[T] {
-  loop (arr.length() - 1, List::Nil) {
-    (0, acc) => List::Cons(arr[0], acc)
-    (i, acc) => continue (i - 1, List::Cons(arr[i], acc))
+  if arr.length() == 0 {
+    List::Nil
+  } else {
+    for i = arr.length() - 1, acc = List::Nil {
+      if i == 0 {
+        break List::Cons(arr[0], acc)
+      } else {
+        continue i - 1, List::Cons(arr[i], acc)
+      }
+    }
   }
 }
 
@@ -46,11 +53,14 @@ struct T {
 
 fn init {
   let xs = List::from_array([1, 2, 3, 4])
-  let ys = (try? map_with_error(xs, fn (x) {
+  let ys = try! map_with_error(xs, x => {
     if x < 5 { x + 1 } else { fail("too big") }
-  })).unwrap()
+  })
   println(ys)
-  let t = T::{ a: Failure("1"), b: fn (x) { if x < 5 { x - 1 } else { fail("42") } } }
-  let zs = (try? map_with_error(xs, t.b)).unwrap()
+  let t = T::{
+    a: Failure::Failure("1"),
+    b: x => if x < 5 { x - 1 } else { fail("42") },
+  }
+  let zs = try! map_with_error(xs, t.b)
   println(zs)
 }

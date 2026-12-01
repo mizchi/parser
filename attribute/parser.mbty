@@ -1,9 +1,9 @@
-%derive<Show> Token
+%derive<Debug> Token
 %derive<Eq> TokenKind
 %derive<Hash> TokenKind
 %derive<Compare> TokenKind
 %position<Position>
-%derive<Show> ParseError
+%derive<Debug> ParseError
 
 %start payloads
 
@@ -17,12 +17,15 @@
 %token<String> MULTILINE_STRING
 %token<InterpLiteral> MULTILINE_INTERP
 %token<InterpLiteral> INTERP
+%token<InterpLiteral> BYTES_INTERP
+%token<String> BYTES_REGEX_LITERAL
 %token<String> REGEX_LITERAL
 %token<InterpLiteral> REGEX_INTERP
 %token<(String, String?, String)> ATTRIBUTE
 %token<String> LIDENT
 %token<String> UIDENT
 %token<String> POST_LABEL
+%token<String> POST_LABEL_TRANSPARENT
 %token<Comment> COMMENT
 %token NEWLINE
 %token<String> INFIX1
@@ -30,6 +33,7 @@
 %token<String> INFIX3
 %token<String> INFIX4
 %token<String> AUGMENTED_ASSIGNMENT
+%token PLUS_EQUAL "+="
 %token EOF
 %token FALSE
 %token TRUE
@@ -51,10 +55,8 @@
 %token TRY "try"
 %token CATCH "catch"
 %token ASYNC "async"
-%token TYPEALIAS "typealias"
-%token TRAITALIAS "traitalias"
-%token FNALIAS "fnalias"
 %token EQUAL "="
+%token EQ_TILDE "=~"
 %token LPAREN "("
 %token RPAREN ")"
 %token COMMA ","
@@ -69,8 +71,11 @@
 %token COLON ":"
 %token<Bool> SEMI
 %token LBRACKET "["
+%token LBRACKET_BAR "[|"
 %token PLUS "+"
+%token STAR "*"
 %token RBRACKET "]"
+%token BAR_RBRACKET "|]"
 %token UNDERSCORE "_"
 %token BAR "|"
 %token LBRACE "{"
@@ -82,10 +87,16 @@
 %token<String> PACKAGE_NAME
 %token AS "as"
 %token PIPE "|>"
+%token PIPE_LEFT "<|"
+%token LT_PLUS "<+"
+%token LT_QUESTION "<?"
 %token ELSE "else"
 %token FN "fn"
 %token IF "if"
 %token LET "let"
+%token VAR "var"
+%token PROOF_ASSERT "proof_assert"
+%token PROOF_LET "proof_let"
 %token CONST "const"
 %token MATCH "match"
 %token USING "using"
@@ -97,24 +108,40 @@
 %token RETURN "return"
 %token DOTDOT ".."
 %token RANGE_INCLUSIVE "..="
+%token RANGE_LT_INCLUSIVE  "..<="
 %token RANGE_EXCLUSIVE "..<"
+%token RANGE_INCLUSIVE_REV ">=.."
+%token RANGE_EXCLUSIVE_REV ">.."
 %token ELLIPSIS "..."
 %token TEST "test"
 %token LOOP "loop"
 %token GUARD "guard"
+%token GUARD_EXCLAMATION "guard!"
 %token DEFER "defer"
+%token ERRDEFER "errdefer"
 %token FOR "for"
 %token IN "in"
 %token IS "is"
 %token SUBERROR "suberror"
 %token AND "and"
+%token FORALL "∀"
+%token EXISTS "∃"
+%token IMPLIES "→"
 %token LETREC "letrec"
 %token ENUMVIEW "enumview"
+%token EXTENUM "extenum"
+%token DECLARE         "declare"
 %token NORAISE "noraise"
+%token NOCANCEL "nocancel"
+%token NOBREAK         "nobreak"
+%token WHERE           "where"
 %token TRY_QUESTION    "try?"
 %token TRY_EXCLAMATION "try!"
 %token LEXMATCH        "lexmatch"
-%token LEXMATCH_QUESTION "lexmatch?"
+%token LEXSCAN "lexscan"
+%token EXTEND "extend"
+%token PACKAGE         "package"
+
 
 %right BARBAR
 %right AMPERAMPER
@@ -141,28 +168,45 @@
 
 %%
 
+lident_string -> String:
+  | LIDENT { $1 }
+  | "extend" { "extend" }
+
 payloads -> List[Prop]: 
-  | EOF { @list.empty() }
+  | EOF { List([]) }
   | properties { $1 }
 
 property -> Prop:
-  | name=LIDENT "=" expr   { Labeled(name, $3) }
+  | name=lident_string "=" expr   { Labeled(name, $3) }
   | expr                   { Expr($1) }
 
 expr -> Expr:
-  | name=LIDENT                                  { Ident({qual: None, name}) }
-  | qual=LIDENT name=DOT_LIDENT                  { Ident({qual: Some(qual), name}) }
-  | name=LIDENT props=properties                 { Apply({qual: None, name}, props) }
-  | qual=LIDENT name=DOT_LIDENT props=properties { Apply({qual: Some(qual), name}, props) }
-  | STRING                                       { String($1) }
-  | TRUE                                         { Bool(true) }
-  | FALSE                                        { Bool(false) }
+  | id=payload_id { Ident(id) }
+  | id=payload_id props=properties { Apply(id, props) }
+  | "[" elems=array_elements "]" { Array(elems) }
+  | STRING { String($1) }
+  | TRUE { Bool(true) }
+  | FALSE { Bool(false) }
+
+payload_id -> Id:
+  | name=lident_string { {qual: None, name} }
+  | name=UIDENT { {qual: None, name} }
+  | qual=lident_string name=DOT_LIDENT { {qual: Some(qual), name} }
+  | qual=PACKAGE_NAME name=DOT_LIDENT { {qual: Some(qual), name} }
+  | qual=PACKAGE_NAME name=DOT_UIDENT { {qual: Some(qual), name} }
+
+array_elements -> List[Expr]:
+  | { List([]) }
+  | elems=non_empty_array_elements { elems }
+
+non_empty_array_elements -> List[Expr]:
+  | expr { List([$1]) }
+  | x=expr "," xs=non_empty_array_elements { xs.prepend(x) }
 
 properties -> List[Prop]:
-  | "(" ")"                      { @list.empty() }
+  | "(" ")"                      { List([]) }
   | "(" non_empty_properties ")" { $2 }
 
 non_empty_properties -> List[Prop]:
-  | property { @list.from_array([$1]) }
-  | x=property "," xs=non_empty_properties{ xs.add(x) }
-
+  | property { List([$1]) }
+  | x=property "," xs=non_empty_properties{ xs.prepend(x) }

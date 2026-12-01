@@ -1,544 +1,875 @@
-{
-  "type": "Program",
-  "body": [
-    {
-      "type": "Impl::TopFuncDef",
+[
+  {
+    "kind": "Impl::TopFuncDef",
+    "loc": null,
+    "children": {
       "fun_decl": {
-        "type": "FunDecl",
-        "type_name": null,
-        "name": {
-          "type": "Binder",
-          "name": "init",
-          "loc": null
-        },
-        "has_error": null,
-        "is_async": null,
-        "decl_params": null,
-        "params_loc": null,
-        "quantifiers": [],
-        "return_type": null,
-        "error_type": {
-          "type": "ErrorType::NoErrorType"
-        },
-        "vis": {
-          "type": "Visibility::Default"
-        },
-        "attrs": [],
-        "doc": ""
-      },
-      "decl_body": {
-        "type": "DeclBody::DeclBody",
-        "local_types": [],
-        "expr": {
-          "type": "Expr::Sequence",
-          "exprs": [
-            {
-              "type": "Expr::Lexmatch",
-              "strategy": {
-                "type": "Label",
-                "name": "longest",
-                "loc": null
-              },
-              "expr": {
-                "type": "Expr::Ident",
-                "id": {
-                  "type": "Var",
-                  "name": {
-                    "type": "LongIdent::Ident",
-                    "0": "s"
-                  },
-                  "loc": null
-                },
-                "loc": null
-              },
-              "match_loc": null,
-              "cases": [
-                {
-                  "type": "LexCase",
-                  "pat": [
-                    {
-                      "type": "LexTopPattern::Pattern",
-                      "0": {
-                        "type": "LexPattern::Regex",
-                        "lit": "a",
-                        "loc": null
-                      }
-                    }
-                  ],
-                  "pat_loc": null,
-                  "body": {
-                    "type": "Expr::Unit",
-                    "loc": null,
-                    "faked": false
-                  }
-                },
-                {
-                  "type": "LexCase",
-                  "pat": [
-                    {
-                      "type": "LexTopPattern::Pattern",
-                      "0": {
-                        "type": "LexPattern::Regex",
-                        "lit": "a",
-                        "loc": null
-                      }
-                    },
-                    {
-                      "type": "LexTopPattern::Wildcard",
-                      "loc": null
-                    }
-                  ],
-                  "pat_loc": null,
-                  "body": {
-                    "type": "Expr::Unit",
-                    "loc": null,
-                    "faked": false
-                  }
-                },
-                {
-                  "type": "LexCase",
-                  "pat": [
-                    {
-                      "type": "LexTopPattern::Wildcard",
-                      "loc": null
-                    }
-                  ],
-                  "pat_loc": null,
-                  "body": {
-                    "type": "Expr::Unit",
-                    "loc": null,
-                    "faked": false
-                  }
-                }
-              ],
-              "loc": null
-            },
-            {
-              "type": "Expr::Lexmatch",
-              "strategy": null,
-              "expr": {
-                "type": "Expr::Ident",
-                "id": {
-                  "type": "Var",
-                  "name": {
-                    "type": "LongIdent::Ident",
-                    "0": "s"
-                  },
-                  "loc": null
-                },
-                "loc": null
-              },
-              "match_loc": null,
-              "cases": [
-                {
-                  "type": "LexCase",
-                  "pat": [
-                    {
-                      "type": "LexTopPattern::Pattern",
-                      "0": {
-                        "type": "LexPattern::Regex",
-                        "lit": "a",
-                        "loc": null
-                      }
-                    }
-                  ],
-                  "pat_loc": null,
-                  "body": {
-                    "type": "Expr::Unit",
-                    "loc": null,
-                    "faked": false
-                  }
-                },
-                {
-                  "type": "LexCase",
-                  "pat": [
-                    {
-                      "type": "LexTopPattern::Wildcard",
-                      "loc": null
-                    },
-                    {
-                      "type": "LexTopPattern::Pattern",
-                      "0": {
-                        "type": "LexPattern::Regex",
-                        "lit": "a",
-                        "loc": null
-                      }
-                    }
-                  ],
-                  "pat_loc": null,
-                  "body": {
-                    "type": "Expr::Unit",
-                    "loc": null,
-                    "faked": false
-                  }
-                },
-                {
-                  "type": "LexCase",
-                  "pat": [
-                    {
-                      "type": "LexTopPattern::Wildcard",
-                      "loc": null
-                    },
-                    {
-                      "type": "LexTopPattern::Pattern",
-                      "0": {
-                        "type": "LexPattern::Regex",
-                        "lit": "a",
-                        "loc": null
-                      }
-                    },
-                    {
-                      "type": "LexTopPattern::Wildcard",
-                      "loc": null
-                    }
-                  ],
-                  "pat_loc": null,
-                  "body": {
-                    "type": "Expr::Unit",
-                    "loc": null,
-                    "faked": false
-                  }
-                },
-                {
-                  "type": "LexCase",
-                  "pat": [
-                    {
-                      "type": "LexTopPattern::Wildcard",
-                      "loc": null
-                    }
-                  ],
-                  "pat_loc": null,
-                  "body": {
-                    "type": "Expr::Hole",
-                    "loc": null,
-                    "kind": {
-                      "type": "Hole::Todo"
-                    }
-                  }
-                }
-              ],
-              "loc": null
-            },
-            {
-              "type": "Expr::Lexmatch",
-              "strategy": null,
-              "expr": {
-                "type": "Expr::Ident",
-                "id": {
-                  "type": "Var",
-                  "name": {
-                    "type": "LongIdent::Ident",
-                    "0": "s"
-                  },
-                  "loc": null
-                },
-                "loc": null
-              },
-              "match_loc": null,
-              "cases": [
-                {
-                  "type": "LexCase",
-                  "pat": [
-                    {
-                      "type": "LexTopPattern::Pattern",
-                      "0": {
-                        "type": "LexPattern::Alias",
-                        "pat": {
-                          "type": "LexPattern::Regex",
-                          "lit": "a",
-                          "loc": null
-                        },
-                        "binder": {
-                          "type": "Binder",
-                          "name": "a",
-                          "loc": null
-                        },
-                        "loc": null
-                      }
-                    }
-                  ],
-                  "pat_loc": null,
-                  "body": {
-                    "type": "Expr::Unit",
-                    "loc": null,
-                    "faked": false
-                  }
-                },
-                {
-                  "type": "LexCase",
-                  "pat": [
-                    {
-                      "type": "LexTopPattern::Pattern",
-                      "0": {
-                        "type": "LexPattern::Sequence",
-                        "pats": [
-                          {
-                            "type": "LexPattern::Regex",
-                            "lit": "a",
-                            "loc": null
-                          },
-                          {
-                            "type": "LexPattern::Regex",
-                            "lit": "b",
-                            "loc": null
-                          }
-                        ],
-                        "loc": null
-                      }
-                    }
-                  ],
-                  "pat_loc": null,
-                  "body": {
-                    "type": "Expr::Unit",
-                    "loc": null,
-                    "faked": false
-                  }
-                },
-                {
-                  "type": "LexCase",
-                  "pat": [
-                    {
-                      "type": "LexTopPattern::Pattern",
-                      "0": {
-                        "type": "LexPattern::Sequence",
-                        "pats": [
-                          {
-                            "type": "LexPattern::Regex",
-                            "lit": "a",
-                            "loc": null
-                          },
-                          {
-                            "type": "LexPattern::Alias",
-                            "pat": {
-                              "type": "LexPattern::Regex",
-                              "lit": "b",
-                              "loc": null
-                            },
-                            "binder": {
-                              "type": "Binder",
-                              "name": "b",
-                              "loc": null
-                            },
-                            "loc": null
-                          }
-                        ],
-                        "loc": null
-                      }
-                    }
-                  ],
-                  "pat_loc": null,
-                  "body": {
-                    "type": "Expr::Unit",
-                    "loc": null,
-                    "faked": false
-                  }
-                },
-                {
-                  "type": "LexCase",
-                  "pat": [
-                    {
-                      "type": "LexTopPattern::Pattern",
-                      "0": {
-                        "type": "LexPattern::Sequence",
-                        "pats": [
-                          {
-                            "type": "LexPattern::Regex",
-                            "lit": "a",
-                            "loc": null
-                          },
-                          {
-                            "type": "LexPattern::Regex",
-                            "lit": "b",
-                            "loc": null
-                          }
-                        ],
-                        "loc": null
-                      }
-                    },
-                    {
-                      "type": "LexTopPattern::Binder",
-                      "0": {
-                        "type": "Binder",
-                        "name": "c",
-                        "loc": null
-                      }
-                    }
-                  ],
-                  "pat_loc": null,
-                  "body": {
-                    "type": "Expr::Unit",
-                    "loc": null,
-                    "faked": false
-                  }
-                },
-                {
-                  "type": "LexCase",
-                  "pat": [
-                    {
-                      "type": "LexTopPattern::Pattern",
-                      "0": {
-                        "type": "LexPattern::Sequence",
-                        "pats": [
-                          {
-                            "type": "LexPattern::Alias",
-                            "pat": {
-                              "type": "LexPattern::Regex",
-                              "lit": "a",
-                              "loc": null
-                            },
-                            "binder": {
-                              "type": "Binder",
-                              "name": "a",
-                              "loc": null
-                            },
-                            "loc": null
-                          },
-                          {
-                            "type": "LexPattern::Regex",
-                            "lit": "b",
-                            "loc": null
-                          }
-                        ],
-                        "loc": null
-                      }
-                    },
-                    {
-                      "type": "LexTopPattern::Binder",
-                      "0": {
-                        "type": "Binder",
-                        "name": "c",
-                        "loc": null
-                      }
-                    }
-                  ],
-                  "pat_loc": null,
-                  "body": {
-                    "type": "Expr::Unit",
-                    "loc": null,
-                    "faked": false
-                  }
-                },
-                {
-                  "type": "LexCase",
-                  "pat": [
-                    {
-                      "type": "LexTopPattern::Binder",
-                      "0": {
-                        "type": "Binder",
-                        "name": "s2",
-                        "loc": null
-                      }
-                    }
-                  ],
-                  "pat_loc": null,
-                  "body": {
-                    "type": "Expr::Unit",
-                    "loc": null,
-                    "faked": false
-                  }
-                }
-              ],
-              "loc": null
+        "kind": "FunDecl",
+        "loc": null,
+        "children": {
+          "type_name": null,
+          "name": {
+            "kind": "Binder",
+            "loc": null,
+            "children": {
+              "name": "init"
             }
-          ],
-          "last_expr": {
-            "type": "Expr::Lexmatch",
-            "strategy": {
-              "type": "Label",
-              "name": "xxx",
-              "loc": null
-            },
-            "expr": {
-              "type": "Expr::Ident",
-              "id": {
-                "type": "Var",
-                "name": {
-                  "type": "LongIdent::Ident",
-                  "0": "s"
-                },
-                "loc": null
-              },
-              "loc": null
-            },
-            "match_loc": null,
-            "cases": [
-              {
-                "type": "LexCase",
-                "pat": [
-                  {
-                    "type": "LexTopPattern::Pattern",
-                    "0": {
-                      "type": "LexPattern::Regex",
-                      "lit": "",
-                      "loc": null
-                    }
-                  },
-                  {
-                    "type": "LexTopPattern::Pattern",
-                    "0": {
-                      "type": "LexPattern::Regex",
-                      "lit": "",
-                      "loc": null
-                    }
-                  },
-                  {
-                    "type": "LexTopPattern::Pattern",
-                    "0": {
-                      "type": "LexPattern::Regex",
-                      "lit": "",
-                      "loc": null
-                    }
-                  }
-                ],
-                "pat_loc": null,
-                "body": {
-                  "type": "Expr::Unit",
-                  "loc": null,
-                  "faked": false
-                }
-              },
-              {
-                "type": "LexCase",
-                "pat": [
-                  {
-                    "type": "LexTopPattern::Binder",
-                    "0": {
-                      "type": "Binder",
-                      "name": "a",
-                      "loc": null
-                    }
-                  },
-                  {
-                    "type": "LexTopPattern::Binder",
-                    "0": {
-                      "type": "Binder",
-                      "name": "b",
-                      "loc": null
-                    }
-                  },
-                  {
-                    "type": "LexTopPattern::Binder",
-                    "0": {
-                      "type": "Binder",
-                      "name": "c",
-                      "loc": null
-                    }
-                  }
-                ],
-                "pat_loc": null,
-                "body": {
-                  "type": "Expr::Unit",
-                  "loc": null,
-                  "faked": false
-                }
-              }
-            ],
-            "loc": null
           },
-          "loc": null
+          "has_error": null,
+          "is_async": null,
+          "decl_params": null,
+          "quantifiers": {
+            "kind": "FunDecl::QuantifierList",
+            "loc": null,
+            "children": []
+          },
+          "return_type": null,
+          "error_type": {
+            "kind": "ErrorType::NoErrorType",
+            "loc": null,
+            "children": {}
+          },
+          "vis": {
+            "kind": "Visibility::Default",
+            "loc": null,
+            "children": {}
+          },
+          "attrs": {
+            "kind": "FunDecl::AttrList",
+            "loc": null,
+            "children": []
+          },
+          "doc": ""
         }
       },
-      "loc": null
+      "where_clause": null,
+      "decl_body": {
+        "kind": "DeclBody::DeclBody",
+        "loc": null,
+        "children": {
+          "expr": {
+            "kind": "Expr::Sequence",
+            "loc": null,
+            "children": {
+              "exprs": {
+                "kind": "Expr::Sequence::ExprList",
+                "loc": null,
+                "children": [
+                  {
+                    "kind": "Expr::Lexscan",
+                    "loc": null,
+                    "children": {
+                      "streaming": false,
+                      "strategy": {
+                        "kind": "Label",
+                        "loc": null,
+                        "children": {
+                          "name": "longest"
+                        }
+                      },
+                      "expr": {
+                        "kind": "Expr::Ident",
+                        "loc": null,
+                        "children": {
+                          "id": {
+                            "kind": "Var",
+                            "loc": null,
+                            "children": {
+                              "name": {
+                                "kind": "LongIdent::Ident",
+                                "loc": null,
+                                "children": {
+                                  "value": "s"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "cases": {
+                        "kind": "Expr::Lexscan::CaseList",
+                        "loc": null,
+                        "children": [
+                          {
+                            "kind": "LexscanCase",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "LexscanCasePattern::Pattern",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "RegexPattern::Literal",
+                                    "loc": null,
+                                    "children": {
+                                      "lit": "^a$"
+                                    }
+                                  }
+                                }
+                              },
+                              "bindings": {
+                                "kind": "LexscanCase::BindingList",
+                                "loc": null,
+                                "children": []
+                              },
+                              "body": {
+                                "kind": "Expr::Unit",
+                                "loc": null,
+                                "children": {
+                                  "faked": false
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "kind": "LexscanCase",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "LexscanCasePattern::Pattern",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "RegexPattern::Literal",
+                                    "loc": null,
+                                    "children": {
+                                      "lit": "^a"
+                                    }
+                                  }
+                                }
+                              },
+                              "bindings": {
+                                "kind": "LexscanCase::BindingList",
+                                "loc": null,
+                                "children": [
+                                  {
+                                    "kind": "LexscanCase::Binding",
+                                    "loc": null,
+                                    "children": {
+                                      "label": {
+                                        "kind": "Label",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "after"
+                                        }
+                                      },
+                                      "binder": {
+                                        "kind": "Binder",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "_"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              "body": {
+                                "kind": "Expr::Unit",
+                                "loc": null,
+                                "children": {
+                                  "faked": false
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "kind": "LexscanCase",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "LexscanCasePattern::Wildcard",
+                                "loc": null,
+                                "children": {}
+                              },
+                              "bindings": {
+                                "kind": "LexscanCase::BindingList",
+                                "loc": null,
+                                "children": []
+                              },
+                              "body": {
+                                "kind": "Expr::Unit",
+                                "loc": null,
+                                "children": {
+                                  "faked": false
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "Expr::Lexscan",
+                    "loc": null,
+                    "children": {
+                      "streaming": false,
+                      "strategy": null,
+                      "expr": {
+                        "kind": "Expr::Ident",
+                        "loc": null,
+                        "children": {
+                          "id": {
+                            "kind": "Var",
+                            "loc": null,
+                            "children": {
+                              "name": {
+                                "kind": "LongIdent::Ident",
+                                "loc": null,
+                                "children": {
+                                  "value": "s"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "cases": {
+                        "kind": "Expr::Lexscan::CaseList",
+                        "loc": null,
+                        "children": [
+                          {
+                            "kind": "LexscanCase",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "LexscanCasePattern::Pattern",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "RegexPattern::Literal",
+                                    "loc": null,
+                                    "children": {
+                                      "lit": "^a$"
+                                    }
+                                  }
+                                }
+                              },
+                              "bindings": {
+                                "kind": "LexscanCase::BindingList",
+                                "loc": null,
+                                "children": []
+                              },
+                              "body": {
+                                "kind": "Expr::Unit",
+                                "loc": null,
+                                "children": {
+                                  "faked": false
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "kind": "LexscanCase",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "LexscanCasePattern::Pattern",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "RegexPattern::Literal",
+                                    "loc": null,
+                                    "children": {
+                                      "lit": "a$"
+                                    }
+                                  }
+                                }
+                              },
+                              "bindings": {
+                                "kind": "LexscanCase::BindingList",
+                                "loc": null,
+                                "children": [
+                                  {
+                                    "kind": "LexscanCase::Binding",
+                                    "loc": null,
+                                    "children": {
+                                      "label": {
+                                        "kind": "Label",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "before"
+                                        }
+                                      },
+                                      "binder": {
+                                        "kind": "Binder",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "_"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              "body": {
+                                "kind": "Expr::Unit",
+                                "loc": null,
+                                "children": {
+                                  "faked": false
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "kind": "LexscanCase",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "LexscanCasePattern::Pattern",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "RegexPattern::Literal",
+                                    "loc": null,
+                                    "children": {
+                                      "lit": "a"
+                                    }
+                                  }
+                                }
+                              },
+                              "bindings": {
+                                "kind": "LexscanCase::BindingList",
+                                "loc": null,
+                                "children": [
+                                  {
+                                    "kind": "LexscanCase::Binding",
+                                    "loc": null,
+                                    "children": {
+                                      "label": {
+                                        "kind": "Label",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "before"
+                                        }
+                                      },
+                                      "binder": {
+                                        "kind": "Binder",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "_"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "kind": "LexscanCase::Binding",
+                                    "loc": null,
+                                    "children": {
+                                      "label": {
+                                        "kind": "Label",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "after"
+                                        }
+                                      },
+                                      "binder": {
+                                        "kind": "Binder",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "_"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              "body": {
+                                "kind": "Expr::Unit",
+                                "loc": null,
+                                "children": {
+                                  "faked": false
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "kind": "LexscanCase",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "LexscanCasePattern::Wildcard",
+                                "loc": null,
+                                "children": {}
+                              },
+                              "bindings": {
+                                "kind": "LexscanCase::BindingList",
+                                "loc": null,
+                                "children": []
+                              },
+                              "body": {
+                                "kind": "Expr::Unit",
+                                "loc": null,
+                                "children": {
+                                  "faked": false
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "Expr::Lexscan",
+                    "loc": null,
+                    "children": {
+                      "streaming": false,
+                      "strategy": null,
+                      "expr": {
+                        "kind": "Expr::Ident",
+                        "loc": null,
+                        "children": {
+                          "id": {
+                            "kind": "Var",
+                            "loc": null,
+                            "children": {
+                              "name": {
+                                "kind": "LongIdent::Ident",
+                                "loc": null,
+                                "children": {
+                                  "value": "s"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "cases": {
+                        "kind": "Expr::Lexscan::CaseList",
+                        "loc": null,
+                        "children": [
+                          {
+                            "kind": "LexscanCase",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "LexscanCasePattern::Pattern",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "RegexPattern::Alias",
+                                    "loc": null,
+                                    "children": {
+                                      "pat": {
+                                        "kind": "RegexPattern::Literal",
+                                        "loc": null,
+                                        "children": {
+                                          "lit": "^a$"
+                                        }
+                                      },
+                                      "binder": {
+                                        "kind": "Binder",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "a"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "bindings": {
+                                "kind": "LexscanCase::BindingList",
+                                "loc": null,
+                                "children": []
+                              },
+                              "body": {
+                                "kind": "Expr::Unit",
+                                "loc": null,
+                                "children": {
+                                  "faked": false
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "kind": "LexscanCase",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "LexscanCasePattern::Pattern",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "RegexPattern::Sequence",
+                                    "loc": null,
+                                    "children": {
+                                      "pat1": {
+                                        "kind": "RegexPattern::Literal",
+                                        "loc": null,
+                                        "children": {
+                                          "lit": "^a"
+                                        }
+                                      },
+                                      "pat2": {
+                                        "kind": "RegexPattern::Literal",
+                                        "loc": null,
+                                        "children": {
+                                          "lit": "b$"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "bindings": {
+                                "kind": "LexscanCase::BindingList",
+                                "loc": null,
+                                "children": []
+                              },
+                              "body": {
+                                "kind": "Expr::Unit",
+                                "loc": null,
+                                "children": {
+                                  "faked": false
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "kind": "LexscanCase",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "LexscanCasePattern::Pattern",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "RegexPattern::Sequence",
+                                    "loc": null,
+                                    "children": {
+                                      "pat1": {
+                                        "kind": "RegexPattern::Literal",
+                                        "loc": null,
+                                        "children": {
+                                          "lit": "^a"
+                                        }
+                                      },
+                                      "pat2": {
+                                        "kind": "RegexPattern::Alias",
+                                        "loc": null,
+                                        "children": {
+                                          "pat": {
+                                            "kind": "RegexPattern::Literal",
+                                            "loc": null,
+                                            "children": {
+                                              "lit": "b$"
+                                            }
+                                          },
+                                          "binder": {
+                                            "kind": "Binder",
+                                            "loc": null,
+                                            "children": {
+                                              "name": "b"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "bindings": {
+                                "kind": "LexscanCase::BindingList",
+                                "loc": null,
+                                "children": []
+                              },
+                              "body": {
+                                "kind": "Expr::Unit",
+                                "loc": null,
+                                "children": {
+                                  "faked": false
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "kind": "LexscanCase",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "LexscanCasePattern::Pattern",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "RegexPattern::Sequence",
+                                    "loc": null,
+                                    "children": {
+                                      "pat1": {
+                                        "kind": "RegexPattern::Literal",
+                                        "loc": null,
+                                        "children": {
+                                          "lit": "^a"
+                                        }
+                                      },
+                                      "pat2": {
+                                        "kind": "RegexPattern::Literal",
+                                        "loc": null,
+                                        "children": {
+                                          "lit": "b"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "bindings": {
+                                "kind": "LexscanCase::BindingList",
+                                "loc": null,
+                                "children": [
+                                  {
+                                    "kind": "LexscanCase::Binding",
+                                    "loc": null,
+                                    "children": {
+                                      "label": {
+                                        "kind": "Label",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "after"
+                                        }
+                                      },
+                                      "binder": {
+                                        "kind": "Binder",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "c"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              "body": {
+                                "kind": "Expr::Unit",
+                                "loc": null,
+                                "children": {
+                                  "faked": false
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "kind": "LexscanCase",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "LexscanCasePattern::Pattern",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "RegexPattern::Sequence",
+                                    "loc": null,
+                                    "children": {
+                                      "pat1": {
+                                        "kind": "RegexPattern::Alias",
+                                        "loc": null,
+                                        "children": {
+                                          "pat": {
+                                            "kind": "RegexPattern::Literal",
+                                            "loc": null,
+                                            "children": {
+                                              "lit": "^a"
+                                            }
+                                          },
+                                          "binder": {
+                                            "kind": "Binder",
+                                            "loc": null,
+                                            "children": {
+                                              "name": "a"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "pat2": {
+                                        "kind": "RegexPattern::Literal",
+                                        "loc": null,
+                                        "children": {
+                                          "lit": "b"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "bindings": {
+                                "kind": "LexscanCase::BindingList",
+                                "loc": null,
+                                "children": [
+                                  {
+                                    "kind": "LexscanCase::Binding",
+                                    "loc": null,
+                                    "children": {
+                                      "label": {
+                                        "kind": "Label",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "after"
+                                        }
+                                      },
+                                      "binder": {
+                                        "kind": "Binder",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "c"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              "body": {
+                                "kind": "Expr::Unit",
+                                "loc": null,
+                                "children": {
+                                  "faked": false
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "kind": "LexscanCase",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "LexscanCasePattern::Binder",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "Binder",
+                                    "loc": null,
+                                    "children": {
+                                      "name": "s2"
+                                    }
+                                  }
+                                }
+                              },
+                              "bindings": {
+                                "kind": "LexscanCase::BindingList",
+                                "loc": null,
+                                "children": []
+                              },
+                              "body": {
+                                "kind": "Expr::Unit",
+                                "loc": null,
+                                "children": {
+                                  "faked": false
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "last_expr": {
+                "kind": "Expr::Lexscan",
+                "loc": null,
+                "children": {
+                  "streaming": false,
+                  "strategy": {
+                    "kind": "Label",
+                    "loc": null,
+                    "children": {
+                      "name": "xxx"
+                    }
+                  },
+                  "expr": {
+                    "kind": "Expr::Ident",
+                    "loc": null,
+                    "children": {
+                      "id": {
+                        "kind": "Var",
+                        "loc": null,
+                        "children": {
+                          "name": {
+                            "kind": "LongIdent::Ident",
+                            "loc": null,
+                            "children": {
+                              "value": "s"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "cases": {
+                    "kind": "Expr::Lexscan::CaseList",
+                    "loc": null,
+                    "children": [
+                      {
+                        "kind": "LexscanCase",
+                        "loc": null,
+                        "children": {
+                          "pat": {
+                            "kind": "LexscanCasePattern::Pattern",
+                            "loc": null,
+                            "children": {
+                              "value": {
+                                "kind": "RegexPattern::Literal",
+                                "loc": null,
+                                "children": {
+                                  "lit": ""
+                                }
+                              }
+                            }
+                          },
+                          "bindings": {
+                            "kind": "LexscanCase::BindingList",
+                            "loc": null,
+                            "children": []
+                          },
+                          "body": {
+                            "kind": "Expr::Unit",
+                            "loc": null,
+                            "children": {
+                              "faked": false
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "kind": "LexscanCase",
+                        "loc": null,
+                        "children": {
+                          "pat": {
+                            "kind": "LexscanCasePattern::Binder",
+                            "loc": null,
+                            "children": {
+                              "value": {
+                                "kind": "Binder",
+                                "loc": null,
+                                "children": {
+                                  "name": "a"
+                                }
+                              }
+                            }
+                          },
+                          "bindings": {
+                            "kind": "LexscanCase::BindingList",
+                            "loc": null,
+                            "children": []
+                          },
+                          "body": {
+                            "kind": "Expr::Unit",
+                            "loc": null,
+                            "children": {
+                              "faked": false
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
-  ]
-}
+  }
+]

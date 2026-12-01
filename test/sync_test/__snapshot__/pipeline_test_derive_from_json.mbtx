@@ -1,0 +1,492 @@
+----
+import { "moonbitlang/core/json" }
+----
+///|
+#derive(ToJson, FromJson, Debug)
+struct A(Int)
+
+///|
+#derive(ToJson, FromJson, Debug)
+suberror E
+
+///|
+#derive(ToJson, FromJson, Debug)
+suberror EI {
+  EI(Int)
+}
+
+///|
+#derive(ToJson, FromJson, Debug)
+suberror ConnectionError {
+  BrokenPipe(Int, String)
+  ConnectionReset
+}
+
+///|
+#derive(ToJson, FromJson, Debug)
+struct S {
+  x : Int
+  y : (Int, Bool)
+  z : String
+}
+
+///|
+#derive(ToJson, FromJson, Debug)
+struct Nested1 {
+  x : Int
+  y : Int
+}
+
+///|
+#derive(ToJson, FromJson, Debug)
+struct Nested2 {
+  x : Nested1
+  y : Int
+}
+
+///|
+#derive(ToJson, FromJson, Debug)
+struct Nested3 {
+  x : Nested2
+  y : Int
+}
+
+///|
+#derive(ToJson, FromJson, Debug)
+enum ESmall {
+  C1
+}
+
+///|
+#derive(ToJson, FromJson, Debug)
+enum ESmall2 {
+  C1(Int, Bool)
+}
+
+///|
+#derive(ToJson, FromJson, Debug)
+enum EE {
+  C1
+  C2
+}
+
+///|
+#derive(ToJson, FromJson, Debug)
+enum EEE {
+  C1(Int, Bool)
+  C2(S)
+}
+
+///|
+#derive(ToJson, FromJson, Debug)
+struct T1[X] {
+  x : Nested3
+  y : EEE
+  z : EE
+  w : X
+  q : E
+  c : ConnectionError
+}
+
+///|
+#derive(ToJson, FromJson, Debug)
+struct NT[X](Array[X])
+
+///|
+#derive(ToJson, FromJson, Debug)
+enum E0 {
+  C0
+  C1(S)
+  C2(x~ : Int, String, y~ : Double)
+  C4(a~ : Bool, (Double, String))
+  C3((Int, Int))
+  C5(((Int, Int), Int), Int)
+}
+
+///|
+fn testErrEnum(j : Json) -> Result[ConnectionError, @json.JsonDecodeError] {
+  to_result(() => @json.from_json(j))
+}
+
+///|
+fn testE0(j : Json) -> Result[E0, @json.JsonDecodeError] {
+  to_result(() => @json.from_json(j))
+}
+
+///|
+fn testT1(j : Json) -> Result[T1[Array[Int]], @json.JsonDecodeError] {
+  to_result(() => @json.from_json(j))
+}
+
+///|
+fn testNT(j : Json) -> Result[NT[T1[Array[Int]]], @json.JsonDecodeError] {
+  to_result(() => @json.from_json(j))
+}
+
+///|
+fn testEE(j : Json) -> Result[EE, @json.JsonDecodeError] {
+  to_result(() => @json.from_json(j))
+}
+
+///|
+fn testS(j : Json) -> Result[S, @json.JsonDecodeError] {
+  // let serialized : S = @json.from_json!(j)
+  to_result(() => @json.from_json(j))
+}
+
+///|
+fn testEEE(j : Json) -> Result[EEE, @json.JsonDecodeError] {
+  to_result(() => @json.from_json(j))
+}
+
+///|
+fn testA(j : Json) -> Result[A, @json.JsonDecodeError] {
+  to_result(() => @json.from_json(j))
+}
+
+///|
+fn testE(j : Json) -> Result[E, @json.JsonDecodeError] {
+  to_result(() => @json.from_json(j))
+}
+
+///|
+fn testEI(j : Json) -> Result[EI, @json.JsonDecodeError] {
+  to_result(() => @json.from_json(j))
+}
+
+///|
+fn testNested(j : Json) -> Result[Nested3, @json.JsonDecodeError] {
+  to_result(() => @json.from_json(j))
+}
+
+///|
+fn init {
+  let ee = EE::C2
+  debug(testEE(@json.to_json(ee)))
+  let s = { x: 42, y: (42, true), z: "str" }
+  debug(testS(@json.to_json(s)))
+  let eee = EEE::C2(s)
+  debug(testEEE(@json.to_json(eee)))
+  let a = A(42)
+  debug(testA(@json.to_json(a)))
+  let e = E
+  debug(testE(@json.to_json(e)))
+  let ei = EI(42)
+  debug(testEI(@json.to_json(ei)))
+  let e0 = E0::C1(s)
+  debug(testE0(@json.to_json(e0)))
+  let e0 = E0::C5(((1, 2), 3), 4)
+  debug(testE0(@json.to_json(e0)))
+  let esmall = ESmall::C1
+  debug(testEE(@json.to_json(esmall)))
+  let esmall2 = ESmall2::C1(1, true)
+  debug(testEEE(@json.to_json(esmall2)))
+  let e0 = E0::C2(x=1, "str", y=2)
+  debug(testE0(@json.to_json(e0)))
+  let nested : Nested3 = { x: { x: { x: 42, y: 42 }, y: 42 }, y: 42 }
+  debug(testNested(@json.to_json(nested)))
+  let conErr = ConnectionError::BrokenPipe(42, "str")
+  debug(testErrEnum(@json.to_json(conErr)))
+  let t1 = { x: nested, y: eee, z: ee, w: [0], q: e, c: conErr }
+  debug(testT1(@json.to_json(t1)))
+  debug(testNT(@json.to_json(NT([t1]))))
+  println("Err:")
+  debug(testT1(@json.to_json(NT([t1]))))
+  debug(testNT(@json.to_json(t1)))
+  debug(testE0(@json.to_json(t1)))
+  debug(testS(@json.to_json(t1)))
+  debug(testEEE(@json.to_json(ee)))
+  debug(testE0(@json.to_json(ee)))
+  let nested : Nested2 = { x: { x: 42, y: 42 }, y: 42 }
+  debug(testNested(@json.to_json(nested)))
+  debug(testErrEnum(@json.to_json(ee)))
+}
+
+///|
+#derive(FromJson, Eq, Debug)
+struct StructWithOptionalFields {
+  number : Int
+  string : String
+  optional_number : Int?
+  nested_optional_number : Int??
+  optional_string : String?
+  nested_optional_string : String??
+  number2 : Int
+}
+
+///|
+fn init {
+  println("struct with optional fields:")
+  //
+  println("All fields present")
+  let expected = Result::Ok({
+    number: 42,
+    string: "str",
+    optional_number: Some(42),
+    nested_optional_number: Some(Some(42)),
+    optional_string: Some("str"),
+    nested_optional_string: Some(Some("str")),
+    number2: 42,
+  })
+  let input : Json = {
+    "number": 42,
+    "string": "str",
+    "optional_number": 42,
+    "nested_optional_number": [42],
+    "optional_string": "str",
+    "nested_optional_string": ["str"],
+    "number2": 42,
+  }
+  let s : Result[StructWithOptionalFields, _] = to_result(() => @json.from_json(input))
+  println("\{s == expected}, struct:\{Debug::to_repr(s)}")
+  //
+  println("Optional fields missing")
+  let expected = Result::Ok({
+    number: 42,
+    string: "str",
+    optional_number: None,
+    nested_optional_number: None,
+    optional_string: None,
+    nested_optional_string: None,
+    number2: 42,
+  })
+  let input : Json = { "number": 42, "string": "str", "number2": 42 }
+  let s : Result[StructWithOptionalFields, _] = to_result(() => @json.from_json(input))
+  println("\{s == expected}, struct:\{Debug::to_repr(s)}")
+  //
+  println("Some(None) for nested optional fields")
+  let expected = Result::Ok({
+    number: 42,
+    string: "str",
+    optional_number: Some(42),
+    nested_optional_number: Some(None),
+    optional_string: Some("str"),
+    nested_optional_string: Some(None),
+    number2: 42,
+  })
+  let input : Json = {
+    "number": 42,
+    "string": "str",
+    "optional_number": 42,
+    "nested_optional_number": Json::null(),
+    "optional_string": "str",
+    "nested_optional_string": Json::null(),
+    "number2": 42,
+  }
+  let s : Result[StructWithOptionalFields, _] = to_result(() => @json.from_json(input))
+  println("\{s == expected}, struct:\{Debug::to_repr(s)}")
+}
+
+// Field and variant renames
+
+///|
+#derive(FromJson(fields(a(rename="b"))), Debug)
+struct FieldRename {
+  a : Int
+}
+
+///|
+#derive(FromJson(cases(RenameMeToD1(rename="D1"))), Debug)
+enum VariantRename {
+  RenameMeToD1(Int)
+  C2(String)
+}
+
+///|
+#derive(FromJson(rename_fields="camelCase"), Debug)
+struct FieldRenameAllCamel {
+  my_field : Int
+}
+
+///|
+#derive(FromJson(rename_fields="SCREAMING_SNAKE_CASE"), Debug)
+struct FieldRenameAllScreamingSnake {
+  my_field : Int
+}
+
+///|
+#derive(FromJson(rename_cases="snake_case"), Debug)
+enum VariantRenameAllSnake {
+  MyVariant(Int)
+}
+
+///|
+fn init {
+  println("")
+  println("Field and variant renames")
+  let input : Json = { "b": 42 }
+  let s : Result[FieldRename, _] = to_result(() => @json.from_json(input))
+  debug(s)
+  let input : Json = ["D1", 42]
+  let s : Result[VariantRename, _] = to_result(() => @json.from_json(input))
+  debug(s)
+  let input : Json = { "myField": 42 }
+  let s : Result[FieldRenameAllCamel, _] = to_result(() => @json.from_json(input))
+  debug(s)
+  let input : Json = { "MY_FIELD": 42 }
+  let s : Result[FieldRenameAllScreamingSnake, _] = to_result(() => @json.from_json(input))
+  debug(s)
+  let input : Json = ["my_variant", 42]
+  let s : Result[VariantRenameAllSnake, _] = to_result(() => @json.from_json(input))
+  debug(s)
+}
+
+// ==== The new enum styling options ====
+
+///|
+#derive(FromJson(style="legacy"), Debug)
+enum NewStyleLegacy {
+  C1
+  C2(String)
+  C3(Int, Bool)
+}
+
+///|
+#derive(FromJson(style="flat"), Debug)
+enum NewStyleFlat {
+  C1
+  C2(String)
+  C3(Int, Bool)
+  C4(Int, x~ : Bool, Int, y~ : String)
+}
+
+///|
+fn init {
+  println("")
+  println("New enum style options")
+  //
+  println("Legacy style")
+  let input : Json = { "$tag": "C1" }
+  let s : Result[NewStyleLegacy, _] = to_result(() => @json.from_json(input))
+  debug(s)
+  let input : Json = { "$tag": "C2", "0": "str" }
+  let s : Result[NewStyleLegacy, _] = to_result(() => @json.from_json(input))
+  debug(s)
+  let input : Json = { "$tag": "C3", "0": 42, "1": true }
+  let s : Result[NewStyleLegacy, _] = to_result(() => @json.from_json(input))
+  debug(s)
+  //
+  println("Flat style")
+  let input : Json = "C1"
+  let s : Result[NewStyleFlat, _] = to_result(() => @json.from_json(input))
+  debug(s)
+  let input : Json = ["C2", "str"]
+  let s : Result[NewStyleFlat, _] = to_result(() => @json.from_json(input))
+  debug(s)
+  let input : Json = ["C3", 42, true]
+  let s : Result[NewStyleFlat, _] = to_result(() => @json.from_json(input))
+  debug(s)
+  let input : Json = ["C4", 42, 100, { "x": true, "y": "str" }]
+  let s : Result[NewStyleFlat, _] = to_result(() => @json.from_json(input))
+  debug(s)
+}
+
+///|
+enum Shadow_Builtin {
+  Some
+  None
+  Ok
+  Err
+  Null
+}
+
+// ==== Additional comprehensive tests ====
+
+///|
+#derive(FromJson, ToJson, Eq, Debug)
+struct TupleStruct(Int,String,Bool)
+
+///|
+#derive(FromJson, ToJson, Eq, Debug)
+struct EmptyStruct {}
+
+///|
+#derive(FromJson(style="flat"), ToJson(style="flat"), Eq, Debug)
+enum SingleVariantEnum {
+  OnlyVariant(Int, String)
+}
+
+///|
+#derive(FromJson(style="flat"), ToJson(style="flat"), Eq, Debug)
+enum MixedEnum {
+  NoArgs
+  OneArg(Int)
+  TwoArgs(String, Bool)
+  NamedArgs(x~ : Int, y~ : String)
+  MixedArgs(Int, y~ : String, Bool)
+}
+
+///|
+#derive(FromJson(style="flat"), ToJson(style="flat"), Eq, Debug)
+enum DeepNestedEnum {
+  Level1(Level2)
+}
+
+///|
+#derive(FromJson(style="flat"), ToJson(style="flat"), Eq, Debug)
+enum Level2 {
+  Level2Variant(Level3)
+}
+
+///|
+#derive(FromJson, ToJson, Eq, Debug)
+struct Level3 {
+  value : Int
+  nested : Level4?
+}
+
+///|
+#derive(FromJson(style="flat"), ToJson(style="flat"), Eq, Debug)
+enum Level4 {
+  FinalLevel(String)
+}
+
+///|
+#derive(FromJson, ToJson, Eq, Debug)
+struct GenericStruct[T, U] {
+  first : T
+  second : U
+  optional : T?
+}
+
+///|
+#derive(FromJson(style="flat"), ToJson(style="flat"), Eq, Debug)
+enum GenericEnum[T] {
+  Value(T)
+  Pair(T, T)
+}
+
+///|
+fn init {
+  println("")
+  println("=== Additional comprehensive tests ===")
+
+  // Test tuple structs
+  println("Tuple struct tests:")
+  let ts = TupleStruct(42, "hello", true)
+  let ts_json = @json.to_json(ts)
+  println("Original: \{Debug::to_repr(ts)}")
+  println("JSON: \{ts_json.stringify()}")
+  let ts_parsed : Result[TupleStruct, _] = to_result(() => @json.from_json(ts_json))
+  println("Round-trip: \{Debug::to_repr(ts_parsed)}")
+  println("Equal: \{ts_parsed == Result::Ok(ts)}")
+
+  // Test empty struct
+  println("Empty struct tests:")
+  let es = EmptyStruct::{  }
+  let es_json = @json.to_json(es)
+  println("Original: \{Debug::to_repr(es)}")
+  println("JSON: \{es_json.stringify()}")
+  let es_parsed : Result[EmptyStruct, _] = to_result(() => @json.from_json(es_json))
+  println("Round-trip: \{Debug::to_repr(es_parsed)}")
+  println("Equal: \{es_parsed == Result::Ok(es)}")
+}
+
+fn[T, E : Error] to_result(f : () -> T raise E) -> Result[T, E] {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
+}

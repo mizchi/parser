@@ -1,3 +1,5 @@
+//!build: -w -27
+
 ///|
 fn f(a : Int, b : Bool, c : String, d : Double) -> Int {
   println("f(\{a}, \{b}, \{c}, \{d})")
@@ -14,7 +16,7 @@ fn f_err(a : Int, b : Bool, c : String, d : Double) -> Int raise Error {
 }
 
 ///|
-async fn f_async(a : Int, b : Bool, c : String, d : Double) -> Int raise {
+fn f_async(a : Int, b : Bool, c : String, d : Double) -> Int raise {
   println("f(\{a}, \{b}, \{c}, \{d})")
   if false {
     fail("")
@@ -25,7 +27,7 @@ async fn f_async(a : Int, b : Bool, c : String, d : Double) -> Int raise {
 ///|
 enum Foo {
   C(Int, Bool, String, Double)
-} derive(Show)
+}
 
 ///|
 let obj : Foo = C(1, false, "hello", 3.14)
@@ -93,9 +95,11 @@ fn main {
   hof(false, Foo::C(1, _, "hello", 3.14)) |> println
 
   // used as higher-order function in check mode, for error and async
-  (try? hof_err(1, f_err(_, false, "hello", 3.14))) |> ignore
+  to_result(() => hof_err(1, f_err(_, false, "hello", 3.14))) |> ignore
   let _ = async fn() noraise {
-    (try? hof_async(1, f_async(_, false, "hello", 3.14))) |> ignore
+    to_result_async(async fn () raise {
+      hof_async(1, f_async(_, false, "hello", 3.14))
+    }) |> ignore
   }
 
   // dot application
@@ -103,4 +107,40 @@ fn main {
 
   // dot application x pipe
   obj |> _.g(true, "y")
+}
+
+impl Show for Foo with output(self, logger) {
+  match self {
+    C(v0, v1, v2, v3) => {
+      logger.write_string("C(")
+      Show::output(v0, logger)
+      logger.write_string(", ")
+      Show::output(v1, logger)
+      logger.write_string(", ")
+      Show::output(v2, logger)
+      logger.write_string(", ")
+      Show::output(v3, logger)
+      logger.write_string(")")
+    }
+  }
+}
+
+fn[T, E : Error] to_result(f : () -> T raise E) -> Result[T, E] {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
+}
+
+async fn[T, E : Error] to_result_async(
+  f : async () -> T raise E
+) -> Result[T, E] noraise {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
 }

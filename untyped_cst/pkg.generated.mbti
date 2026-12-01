@@ -1,0 +1,48 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitlang/parser/untyped_cst"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/list",
+  "moonbitlang/lexer/basic",
+  "moonbitlang/lexer/tokens",
+  "moonbitlang/moon_config",
+  "moonbitlang/parser/syntax",
+  "moonbitlang/parser/untyped_cst/node",
+}
+
+// Values
+pub fn parse_expression(String, name? : String, enable_metavar? : Bool) -> ParseResult
+
+pub fn parse_mbtx(String, name? : String, enable_metavar? : Bool) -> MbtxParseResult
+
+pub fn parse_structure(String, name? : String, enable_metavar? : Bool) -> ParseResult
+
+// Errors
+
+// Types and methods
+pub struct MbtxParseResult {
+  header : @moon_config.ParseResult?
+  body : ParseResult
+  diagnostics : Array[@basic.Report]
+}
+
+#derive(@debug.Debug)
+pub struct ParseResult {
+  root : @node.CstNode
+  diagnostics : ReadOnlyArray[@basic.Report]
+  docstrings : ReadOnlyArray[@list.List[(@basic.Location, @tokens.Comment)]]
+}
+pub fn ParseResult::diagnostics_view(Self) -> ArrayView[@basic.Report]
+pub fn ParseResult::root(Self) -> @node.CstNode
+pub fn ParseResult::to_expr(Self) -> (@syntax.Expr?, Array[@basic.Report])
+pub fn ParseResult::to_impls(Self) -> (@list.List[@syntax.Impl], Array[@basic.Report])
+
+// Type aliases
+pub using @node {type CstNode}
+
+pub using @node {type NodeKind}
+
+pub using @node {type NodePayload}
+
+// Traits

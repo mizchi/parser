@@ -9,11 +9,13 @@ fn T::new() -> T raise {
 
 pub(open) trait Any {}
 
+impl Any for T
+
 struct Test {
   f : () -> &Any raise
 }
 
 fn main {
-  let _ : Test = { f: fn() { T::new() } }
+  let _ : Test = { f: () => T::new() }
 
 }

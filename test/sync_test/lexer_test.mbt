@@ -16,7 +16,17 @@ test "lexing pipeline_test_err_try_exclamation3" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_monofy_reorder_subtop" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_async_join2" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_async_stack_safety" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -81,7 +91,22 @@ test "lexing parse_test_fnalias" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_enum_invalid_constructor_token" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_loop_invariant" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_js_unwanted_undefined" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_typing_coverage" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -96,7 +121,7 @@ test "lexing pipeline_test_stringview_literal" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_local_type" (t : @test.Test) {
+test "lexing pipeline_test_errdefer" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -121,6 +146,16 @@ test "lexing pipeline_test_guard1" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_bytes_interp_template_writing" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_newtype_phantom" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_uint64_pattern_match" (t : @test.Test) {
   lexer_test(t)
 }
@@ -132,6 +167,11 @@ test "lexing pipeline_test_constant_error_constructor" (t : @test.Test) {
 
 ///|
 test "lexing parse_test_path_pattern_test" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_labelled_block_transparent" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -206,6 +246,11 @@ test "lexing parse_test_arrow_fn_error" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_run_with_declaration4" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_bad_interp" (t : @test.Test) {
   lexer_test(t)
 }
@@ -226,12 +271,22 @@ test "lexing pipeline_test_constant_folding" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_value_enum_ref_capture" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_array_spread_set" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing pipeline_test_tuple_struct" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_const_fold_integers" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -276,11 +331,6 @@ test "lexing pipeline_test_mutable_join" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_iter_side_effect" (t : @test.Test) {
-  lexer_test(t)
-}
-
-///|
 test "lexing pipeline_test_async_nested" (t : @test.Test) {
   lexer_test(t)
 }
@@ -291,12 +341,12 @@ test "lexing pipeline_test_label_loop_foreach2" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_chinese_ident" (t : @test.Test) {
+test "lexing parse_test_extern_fn_quantifier" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
-test "lexing pipeline_test_local_newtype_derive" (t : @test.Test) {
+test "lexing pipeline_test_chinese_ident" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -311,7 +361,17 @@ test "lexing pipeline_test_async_trait" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_match_case_start_post_label" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_package" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_nocancel" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -347,6 +407,11 @@ test "lexing pipeline_test_bad_bytes_sub_string" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_match_array_shortcut" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_with_pattern_as" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -406,6 +471,11 @@ test "lexing pipeline_test_int32_bitwise" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_string_interp_lambda" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_json_pattern" (t : @test.Test) {
   lexer_test(t)
 }
@@ -416,12 +486,22 @@ test "lexing parse_test_gitlab_issue_1612" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_derive_to_json" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_coroutine_cancel" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing pipeline_test_err_try_exclamation2" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_bytesview_length_bind" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -442,6 +522,11 @@ test "lexing pipeline_test_obj_in_arr" (t : @test.Test) {
 
 ///|
 test "lexing parse_test_while_else" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_typing_coverage_hof" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -496,7 +581,22 @@ test "lexing pipeline_test_stub_optional" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_return_in_async_suspend" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_intrinsic_callback3" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_foreach_with_init" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_struct_constructor" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -511,6 +611,11 @@ test "lexing pipeline_test_return_in_action" (t : @test.Test) {
 }
 
 ///|
+test "lexing format_test_where_clause" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_arrow_fn" (t : @test.Test) {
   lexer_test(t)
 }
@@ -521,12 +626,17 @@ test "lexing pipeline_test_js_break_mismatch" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_bytes_regex_value" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_arrayview_in_array" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
-test "lexing pipeline_test_local_type_enum" (t : @test.Test) {
+test "lexing pipeline_test_error_poly_raise" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -546,7 +656,17 @@ test "lexing pipeline_test_test_main" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_typing_coverage_records" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_tuples" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_valtype_single_elem_option" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -571,6 +691,11 @@ test "lexing pipeline_test_valstruct_error" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_nobreak" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_trait" (t : @test.Test) {
   lexer_test(t)
 }
@@ -582,6 +707,11 @@ test "lexing pipeline_test_map_expr" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_bytesview_in_array" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_trait_obj_pattern" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -641,7 +771,17 @@ test "lexing pipeline_test_github_16" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_nested_valtype_layout" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_value_enum_global" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_locals_contify" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -686,12 +826,17 @@ test "lexing pipeline_test_fn_arguments" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_nullable_block" (t : @test.Test) {
+test "lexing pipeline_test_match_arraylike_view_rest" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
-test "lexing pipeline_test_codepoint_at" (t : @test.Test) {
+test "lexing format_test_or_alias_pattern" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_nullable_block" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -726,6 +871,11 @@ test "lexing pipeline_test_lift_local_fn3" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_loop_nobreak" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_lexmatch_unix_path" (t : @test.Test) {
   lexer_test(t)
 }
@@ -741,7 +891,24 @@ test "lexing pipeline_test_super_trait3" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_struct_field_equal_error" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_pattern_guard_line_break" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_error_handle12" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_lexmatch_pattern_sequence_semicolon_and_regex" (
+  t : @test.Test,
+) {
   lexer_test(t)
 }
 
@@ -766,7 +933,17 @@ test "lexing pipeline_test_cps_tail" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_invalid_expr_in_condition_let" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_empty_record" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_pipe_arrow_parse" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -777,11 +954,6 @@ test "lexing pipeline_test_closure8" (t : @test.Test) {
 
 ///|
 test "lexing parse_test_error_recovery_record_creation" (t : @test.Test) {
-  lexer_test(t)
-}
-
-///|
-test "lexing pipeline_test_derive_to_json" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -811,6 +983,11 @@ test "lexing pipeline_test_labeld_arg3" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_err_guard_exclamation" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_only_tag_enum_as" (t : @test.Test) {
   lexer_test(t)
 }
@@ -822,11 +999,6 @@ test "lexing pipeline_test_unicode_test" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_let_pat" (t : @test.Test) {
-  lexer_test(t)
-}
-
-///|
-test "lexing parse_test_newtype" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -851,6 +1023,11 @@ test "lexing pipeline_test_match_using_regex_wordcount" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_lexmatch_first_guard" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_deep_object" (t : @test.Test) {
   lexer_test(t)
 }
@@ -867,6 +1044,11 @@ test "lexing pipeline_test_fabs" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_match_binding" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_labelled_block" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -906,6 +1088,11 @@ test "lexing pipeline_test_option5" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_brace_group_loc" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_int64_unsigned_op" (t : @test.Test) {
   lexer_test(t)
 }
@@ -936,6 +1123,11 @@ test "lexing pipeline_test_vec_match" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_typing_coverage_errors" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_closure5" (t : @test.Test) {
   lexer_test(t)
 }
@@ -946,12 +1138,22 @@ test "lexing parse_test_operator_bitwise_xor" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_local_struct_tuple" (t : @test.Test) {
+test "lexing parse_test_match_case_start_augmented_assignment" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_view_intrinsics" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing pipeline_test_try_result_type" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_impl_poly_prim" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -976,7 +1178,17 @@ test "lexing pipeline_test_pattern_test" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_nested_valtype_deep" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_int64_bitwise" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_bytes_range_equal" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1011,7 +1223,12 @@ test "lexing pipeline_test_constr_propagate_mut" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_local_type2" (t : @test.Test) {
+test "lexing pipeline_test_newtype_rec_funcref_erasure" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_if_with_no_else_in_spread" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1021,7 +1238,7 @@ test "lexing pipeline_test_label" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_derive_from_json" (t : @test.Test) {
+test "lexing parse_test_match_case_action_unexpected_start" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1032,6 +1249,11 @@ test "lexing pipeline_test_label_alias" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_explicit_method" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_pipe_arrow_fn" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1056,6 +1278,11 @@ test "lexing pipeline_test_bigint" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_labelled_while_expr" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_record_update_codegen" (t : @test.Test) {
   lexer_test(t)
 }
@@ -1076,11 +1303,6 @@ test "lexing pipeline_test_option" (t : @test.Test) {
 }
 
 ///|
-test "lexing parse_test_local_types2" (t : @test.Test) {
-  lexer_test(t)
-}
-
-///|
 test "lexing pipeline_test_promoted_default_impl" (t : @test.Test) {
   lexer_test(t)
 }
@@ -1097,6 +1319,11 @@ test "lexing pipeline_test_constr_field_poly" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_capture_js_builtin_string" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_async_as_break_arg" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1131,6 +1358,16 @@ test "lexing pipeline_test_super_trait" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_utf_conversion" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_bytesview_as_arrayview" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_invalid_trait_def" (t : @test.Test) {
   lexer_test(t)
 }
@@ -1156,7 +1393,7 @@ test "lexing pipeline_test_contify_ty_args" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_local_type4" (t : @test.Test) {
+test "lexing pipeline_test_run_with_declaration2" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1166,7 +1403,17 @@ test "lexing pipeline_test_004" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_local_type6" (t : @test.Test) {
+test "lexing pipeline_test_value_enum_cast2" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_arrayview_make_bind" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_statements_error_recover" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1177,6 +1424,11 @@ test "lexing pipeline_test_value_enum_object" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_record_infer" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_inline_arg_order" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1207,6 +1459,11 @@ test "lexing pipeline_test_multi_arg" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_impure" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_drop_specialization_joinlet" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1246,6 +1503,11 @@ test "lexing pipeline_test_match_valtype_tuple_struct" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_discard_valtype" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_tuple_struct_interface" (t : @test.Test) {
   lexer_test(t)
 }
@@ -1257,6 +1519,16 @@ test "lexing pipeline_test_lexmatch_rest_bug" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_let_unit" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_test_map" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_regex_literal_simple_constant" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1306,6 +1578,11 @@ test "lexing parse_test_if_match_recovery" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_try_unexpected_body_tokens" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_relaxed_for" (t : @test.Test) {
   lexer_test(t)
 }
@@ -1317,6 +1594,16 @@ test "lexing pipeline_test_first_class_unit" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_trait_obj_in_array" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_guard_exclamation" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_with_pattern" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1341,7 +1628,7 @@ test "lexing pipeline_test_error_handle2" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_match_using_regex" (t : @test.Test) {
+test "lexing pipeline_test_tail_labelled_block" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1371,7 +1658,17 @@ test "lexing pipeline_test_error_handle3" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_lexscan_block" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_optional_arg3" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_newtype_boxed_enum_anchor" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1421,7 +1718,7 @@ test "lexing pipeline_test_001" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_local_type3" (t : @test.Test) {
+test "lexing parse_test_extend" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1436,7 +1733,19 @@ test "lexing pipeline_test_constr_field2" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_wasm_gc_array_layout_bool_then_arrayview" (
+  t : @test.Test,
+) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_tuple" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing format_test_enumview" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1481,6 +1790,16 @@ test "lexing pipeline_test_tuple_struct_pipe" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_constr_any_pattern" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_invalid_expr_in_condition_letrec" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_bits_pattern" (t : @test.Test) {
   lexer_test(t)
 }
@@ -1491,12 +1810,12 @@ test "lexing pipeline_test_sub_trait_method_clash" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_newtype_array" (t : @test.Test) {
+test "lexing pipeline_test_regex_literal_expr" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
-test "lexing pipeline_test_local_type5" (t : @test.Test) {
+test "lexing pipeline_test_newtype_array" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1505,10 +1824,15 @@ test "lexing pipeline_test_bool_compare" (t : @test.Test) {
   lexer_test(t)
 }
 
-// FIXME:
-// test "lexing pipeline_test_multiline_string_interp" (t : @test.Test) {
-//   lexer_test(t)
-// }
+///|
+test "lexing pipeline_test_multiline_string_interp" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_iter_literal" (t : @test.Test) {
+  lexer_test(t)
+}
 
 ///|
 test "lexing parse_test_unicode_test" (t : @test.Test) {
@@ -1546,6 +1870,11 @@ test "lexing pipeline_test_error_poly_iter" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_stale_fuse_rc_info" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_num" (t : @test.Test) {
   lexer_test(t)
 }
@@ -1557,6 +1886,11 @@ test "lexing pipeline_test_overload_char_escape_sequences" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_array_int16" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_iter_literal" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1596,7 +1930,17 @@ test "lexing pipeline_test_newtype3" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_regex_match_expr" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_option7" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_struct_constructor" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1612,6 +1956,11 @@ test "lexing pipeline_test_object_as_object" (t : @test.Test) {
 
 ///|
 test "lexing parse_test_pub_test1" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_error_to_repr" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1640,10 +1989,15 @@ test "lexing parse_test_tuple_multiline_str" (t : @test.Test) {
   lexer_test(t)
 }
 
-// FIXME:
-// test "lexing parse_test_escape" (t : @test.Test) {
-//   lexer_test(t)
-// }
+///|
+test "lexing parse_test_escape" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_declare_keyword" (t : @test.Test) {
+  lexer_test(t)
+}
 
 ///|
 test "lexing pipeline_test_intrinsic_call_back" (t : @test.Test) {
@@ -1667,6 +2021,11 @@ test "lexing pipeline_test_readonlyarray" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_shadow_builtin_pkg" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_inline_nested_error_ctx" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1711,12 +2070,32 @@ test "lexing parse_test_using" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_newtype_rec_funcref_nullable" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_pop_string_option" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_specialize_local_fn" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
+test "lexing pipeline_test_typing_coverage_traits" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_local_docs" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_where_clause" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1816,6 +2195,11 @@ test "lexing pipeline_test_err_bound_check" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_v128" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_contify_handle_error" (t : @test.Test) {
   lexer_test(t)
 }
@@ -1881,6 +2265,11 @@ test "lexing pipeline_test_test2" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_try_expr_catch_bang" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_augmented" (t : @test.Test) {
   lexer_test(t)
 }
@@ -1902,6 +2291,11 @@ test "lexing parse_test_no_trailing_newline_let" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_enum_repr" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_convert_constant_inline" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1931,6 +2325,11 @@ test "lexing pipeline_test_struct_layout" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_with_pattern_nested" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_error_type_variable" (t : @test.Test) {
   lexer_test(t)
 }
@@ -1942,6 +2341,16 @@ test "lexing pipeline_test_array2" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_poly_record" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_contify_return4" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_invalid_left_value_in_assignment" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1961,6 +2370,11 @@ test "lexing pipeline_test_fixedarray_intrinsic" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_trailing_semi_in_for_header" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_disambiguation" (t : @test.Test) {
   lexer_test(t)
 }
@@ -1972,11 +2386,6 @@ test "lexing pipeline_test_match_bytes" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_not" (t : @test.Test) {
-  lexer_test(t)
-}
-
-///|
-test "lexing pipeline_test_any_to_string" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -1996,7 +2405,22 @@ test "lexing pipeline_test_switch_int64" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_with_pattern" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_closure6" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_lexmatch_no_regex" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_valtype_single_elem_fields" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2156,7 +2580,22 @@ test "lexing pipeline_test_err_try_exclamation" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_stmt_fn_uident_name" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_paren_constraint_pattern" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_mcore_inline_mut" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_nested_valtype_error_funcref" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2171,7 +2610,17 @@ test "lexing pipeline_test_const_bytes" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_underscore_type_in_signature" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_io_primitives" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_bitstring_bytesview_loop_unbox" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2181,12 +2630,12 @@ test "lexing parse_test_parse_float32_literal" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_hello" (t : @test.Test) {
+test "lexing pipeline_test_tuple_struct_pipe2" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
-test "lexing parse_test_fnname_bang" (t : @test.Test) {
+test "lexing pipeline_test_hello" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2197,6 +2646,11 @@ test "lexing pipeline_test_error_codegen" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_first_class_trait_method" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_brace_pattern_unknown_kind_unexpected" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2221,6 +2675,11 @@ test "lexing pipeline_test_pipe" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_regex_constant_ref" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_rec_meth" (t : @test.Test) {
   lexer_test(t)
 }
@@ -2241,6 +2700,11 @@ test "lexing pipeline_test_partial_type" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_pattern_guard_unexpected_start" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_map_pattern2" (t : @test.Test) {
   lexer_test(t)
 }
@@ -2251,12 +2715,34 @@ test "lexing pipeline_test_contify_bug" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_invalid_expr_in_condition_try_operators" (
+  t : @test.Test,
+) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_extenum" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_get_opt_is_shadow" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_async_nested_fn" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing pipeline_test_array" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_fun_binder_coloncolon" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2286,17 +2772,17 @@ test "lexing pipeline_test_source_map_non_stop" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_fixedarray_make_with_blit" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_record_pat_pun" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing parse_test_local_attrs" (t : @test.Test) {
-  lexer_test(t)
-}
-
-///|
-test "lexing pipeline_test_intrinsics" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2331,6 +2817,11 @@ test "lexing pipeline_test_seq_range_if" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_labelled_block" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_oop" (t : @test.Test) {
   lexer_test(t)
 }
@@ -2352,11 +2843,6 @@ test "lexing pipeline_test_recursive_capture2" (t : @test.Test) {
 
 ///|
 test "lexing parse_test_no_trailing_newline_enum" (t : @test.Test) {
-  lexer_test(t)
-}
-
-///|
-test "lexing parse_test_constr_unit" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2401,6 +2887,11 @@ test "lexing parse_test_missing_pattern_in_case_clause_error" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_typing_coverage_optional_guard" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_float_record" (t : @test.Test) {
   lexer_test(t)
 }
@@ -2412,6 +2903,16 @@ test "lexing parse_test_struct_spread" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_readonlyarray2" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_invalid_expr_in_condition_loop" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_get_opt_is" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2431,7 +2932,17 @@ test "lexing parse_test_uminus" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_regex_match_expr" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_record_update_typing" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_post_label_unexpected_stmt" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2447,6 +2958,11 @@ test "lexing pipeline_test_error_tail" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_cascade" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_valtype_err_double" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2467,6 +2983,11 @@ test "lexing pipeline_test_literal_array" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_map_pattern" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_value_enum_physical_equal" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2501,11 +3022,6 @@ test "lexing pipeline_test_annotation_node" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_local_type_derive" (t : @test.Test) {
-  lexer_test(t)
-}
-
-///|
 test "lexing pipeline_test_HAMT" (t : @test.Test) {
   lexer_test(t)
 }
@@ -2526,12 +3042,22 @@ test "lexing parse_test_async_test" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_typing_coverage_fnalias" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_err_array_get" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing pipeline_test_array_copy2" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_constr_any_pattern" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2561,6 +3087,11 @@ test "lexing pipeline_test_assoc_array" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_lexscan" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_letrec_well_known2" (t : @test.Test) {
   lexer_test(t)
 }
@@ -2577,6 +3108,11 @@ test "lexing pipeline_test_recursive_capture" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_fn_alias_test" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_rc_cycle" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2656,6 +3192,11 @@ test "lexing pipeline_test_tmp" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_error_poly_tail_rec" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_return_in_join" (t : @test.Test) {
   lexer_test(t)
 }
@@ -2671,17 +3212,32 @@ test "lexing parse_test_match_match" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_invalid_regex_match_expr" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_newtype_circle_alias" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
-test "lexing pipeline_test_local_type_in_foreign_impl" (t : @test.Test) {
+test "lexing parse_test_bytes_regex_literal_interp" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing parse_test_pattern_guard" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing format_test_extend" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_layout_table_pressure" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2716,6 +3272,21 @@ test "lexing pipeline_test_trait_method_builtin_type" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_impl_stub_without_for" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_list_comprehension" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_bytesview_mtype" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_let" (t : @test.Test) {
   lexer_test(t)
 }
@@ -2731,12 +3302,27 @@ test "lexing pipeline_test_closure_example" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_loopify_corner_case" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_list_comprehension" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_smart_switch_constant" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing pipeline_test_valtype_self_ref1" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_trait_poly_method" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2762,6 +3348,16 @@ test "lexing parse_test_not_syntax" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_guard" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_catch_noraise" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_with_pat_rec" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2811,6 +3407,11 @@ test "lexing parse_test_fun_binder" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_lexscan_string_scanner" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_autoloc" (t : @test.Test) {
   lexer_test(t)
 }
@@ -2831,7 +3432,17 @@ test "lexing parse_test_type_exclamation" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_tail_lexscan" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_cfg_test_main_init" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_postfix_catch_all" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2876,6 +3487,11 @@ test "lexing pipeline_test_string_literal" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_typing_coverage_aliases" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_return" (t : @test.Test) {
   lexer_test(t)
 }
@@ -2901,6 +3517,11 @@ test "lexing pipeline_test_array_item_rc" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_regex_intrinsics" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_curry_fn_test" (t : @test.Test) {
   lexer_test(t)
 }
@@ -2912,6 +3533,11 @@ test "lexing pipeline_test_long_type_args" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_hello_world" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_match_case_start_fn_stmt" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2946,6 +3572,11 @@ test "lexing pipeline_test_strings" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_with_pattern_precedence" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_topo_sort_default_arg" (t : @test.Test) {
   lexer_test(t)
 }
@@ -2957,6 +3588,11 @@ test "lexing pipeline_test_trait_obj2" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_tuple_struct6" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_string_interp_boundary_scanning" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -2981,6 +3617,11 @@ test "lexing pipeline_test_arrayview_empty_array" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_foreach_pattern" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_recand" (t : @test.Test) {
   lexer_test(t)
 }
@@ -2996,7 +3637,17 @@ test "lexing parse_test_guard_error" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_extenum" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_test_lift_data" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_bytes_regex_literal" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3021,12 +3672,17 @@ test "lexing pipeline_test_unsafe_bytes_get" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_pub_attr_invalid" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_cascade" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
-test "lexing parse_test_local_types3" (t : @test.Test) {
+test "lexing parse_test_bad_fn_binder_token" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3061,12 +3717,22 @@ test "lexing pipeline_test_interp" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_defer_effect" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_match_byte" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing pipeline_test_error_to_string" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_newtype_phantom_empty_record" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3087,6 +3753,11 @@ test "lexing pipeline_test_palindrome_string" (t : @test.Test) {
 
 ///|
 test "lexing parse_test_no_trailing_newline_ffi2" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_bool_field_from_float_compare" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3191,7 +3862,17 @@ test "lexing pipeline_test_contify_return_tail" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_tuple_let_destruct" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_leak_check_with_main" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_conditional_template_writing_invalid" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3212,6 +3893,16 @@ test "lexing pipeline_test_local_fn_in_loop" (t : @test.Test) {
 
 ///|
 test "lexing parse_test_pub_test4" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_logic" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_iter_by_default_places" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3241,6 +3932,11 @@ test "lexing pipeline_test_match_string" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_enum_constructor_visibility_error" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_async_for" (t : @test.Test) {
   lexer_test(t)
 }
@@ -3252,6 +3948,11 @@ test "lexing pipeline_test_match_using_regex_calc" (t : @test.Test) {
 
 ///|
 test "lexing parse_test_uint_literal" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_bitstring_in_tuple" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3272,6 +3973,16 @@ test "lexing pipeline_test_008" (t : @test.Test) {
 
 ///|
 test "lexing parse_test_brace_grouped_ident" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_pattern_guard_binding" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_contify_local_error_raising" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3311,12 +4022,27 @@ test "lexing parse_test_try_simple" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_js_comp_perf" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_bytesview_as_object" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
+test "lexing pipeline_test_mul_wide" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_attribute" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_impl_missing_for_or_with" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3341,6 +4067,11 @@ test "lexing pipeline_test_newtype_interface" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_field_effect_drop" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_multiline_string_literals" (t : @test.Test) {
   lexer_test(t)
 }
@@ -3352,6 +4083,11 @@ test "lexing pipeline_test_method1" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_mutable_alias" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_run_with_declaration" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3377,6 +4113,11 @@ test "lexing pipeline_test_if_optimize" (t : @test.Test) {
 
 ///|
 test "lexing parse_test_get_slice" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_mixed_pipe" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3416,6 +4157,11 @@ test "lexing pipeline_test_args_loc2" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_value_enum_ref_basic" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_array_copy" (t : @test.Test) {
   lexer_test(t)
 }
@@ -3435,10 +4181,10 @@ test "lexing pipeline_test_value_enum_align" (t : @test.Test) {
   lexer_test(t)
 }
 
-// FIXME:
-// test "lexing pipeline_test_output_escape" (t : @test.Test) {
-//   lexer_test(t)
-// }
+///|
+test "lexing pipeline_test_output_escape" (t : @test.Test) {
+  lexer_test(t)
+}
 
 ///|
 test "lexing pipeline_test_bytes_write_uint64" (t : @test.Test) {
@@ -3461,6 +4207,11 @@ test "lexing pipeline_test_inline_error_handle" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_call_func_ref" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_args_loc" (t : @test.Test) {
   lexer_test(t)
 }
@@ -3471,12 +4222,22 @@ test "lexing pipeline_test_fake_circle" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_string_or_pattern_fastpath" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_global_in_object" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing pipeline_test_let_js_string" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_string_range_equal" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3492,6 +4253,11 @@ test "lexing pipeline_test_derive2" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_arrayview_loop" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_lexscan_async" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3551,12 +4317,42 @@ test "lexing pipeline_test_char_op" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_wasm_gc_array_layout_bool_then_char" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_valtype_string_option_plus_uint64" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_bytes_regex_automaton" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_capture_mutual_recursion" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_match_bytesview2" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing parse_test_invalid_expr_in_condition" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing format_test_attribute2" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_err_main_with_raise" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3606,7 +4402,17 @@ test "lexing pipeline_test_docstring" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_sequence_unit" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_bytesview_in_struct" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_value_enum_ref_array" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3621,12 +4427,22 @@ test "lexing pipeline_test_compare_unsigned" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_with_pattern_side_effect" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_pub_test0" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing pipeline_test_trait_obj_simple" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_regex_constant_ref" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3642,6 +4458,16 @@ test "lexing pipeline_test_handle_error_upcast" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_global" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_extend_soft_keyword" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_conditional_template_writing" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3662,6 +4488,11 @@ test "lexing pipeline_test_error_handle" (t : @test.Test) {
 
 ///|
 test "lexing parse_test_grouped_impls_error" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_map_expr_negative_keys_and_error" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3716,6 +4547,11 @@ test "lexing pipeline_test_int_primitive" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_map_literal_invalid_key" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_lexmatch" (t : @test.Test) {
   lexer_test(t)
 }
@@ -3766,12 +4602,22 @@ test "lexing pipeline_test_is_lexmatch" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_iter_string" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_err_string" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing pipeline_test_split_loop_param" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_newtype_phantom_tag_enum" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3801,7 +4647,17 @@ test "lexing pipeline_test_if_branches_as" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_pkg_constructor_pattern_args" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_inline_attr" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_view_taking_intrinsics" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3817,6 +4673,11 @@ test "lexing pipeline_test_char_to_string" (t : @test.Test) {
 
 ///|
 test "lexing parse_test_relaxed_for" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_typing_coverage_generic_methods" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3856,6 +4717,11 @@ test "lexing pipeline_test_eval_order2" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_interp_const" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_print_float" (t : @test.Test) {
   lexer_test(t)
 }
@@ -3866,7 +4732,17 @@ test "lexing pipeline_test_try_catch" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_constr_unknown_pattern" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_error_to_json_generic" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_nested_valtype_wide_prefix" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3896,12 +4772,12 @@ test "lexing pipeline_test_predef_method" (t : @test.Test) {
 }
 
 ///|
-test "lexing parse_test_docstring2" (t : @test.Test) {
+test "lexing parse_test_ffi_multiline_stub" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
-test "lexing pipeline_test_local_type_name" (t : @test.Test) {
+test "lexing parse_test_docstring2" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -3961,6 +4837,21 @@ test "lexing pipeline_test_array_byte_set_null" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_nested_loop_bare_break" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_newtype_rec_funcref" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_letrec_async_fn" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_tuple_struct_inner" (t : @test.Test) {
   lexer_test(t)
 }
@@ -4001,7 +4892,17 @@ test "lexing parse_test_invalid_type" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_lexscan" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_match_string2" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_argument_label_optional" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4046,7 +4947,22 @@ test "lexing parse_test_while" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_ignore_aggregate_param" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_labelled_constr" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing format_test_block_line_doc" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_for_loop_unexpected_token" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4072,6 +4988,21 @@ test "lexing pipeline_test_partial_match" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_overloaded_string" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_option_func2" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_bytes_interp_template_writing" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_old_syntax_error_type_variants" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4141,17 +5072,7 @@ test "lexing parse_test_derive_arguments" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_local_empty_struct" (t : @test.Test) {
-  lexer_test(t)
-}
-
-///|
 test "lexing pipeline_test_circle_with_node" (t : @test.Test) {
-  lexer_test(t)
-}
-
-///|
-test "lexing parse_test_local_types" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4171,6 +5092,11 @@ test "lexing pipeline_test_dfa_state_test" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_unsafe_cycle_free_type_arg" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_noraise_asi" (t : @test.Test) {
   lexer_test(t)
 }
@@ -4182,6 +5108,11 @@ test "lexing pipeline_test_method_on_object2" (t : @test.Test) {
 
 ///|
 test "lexing parse_test_impl" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_bytes_regex_match" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4206,6 +5137,11 @@ test "lexing pipeline_test_newtype" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_valtype_single_elem_rec" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_empty_map" (t : @test.Test) {
   lexer_test(t)
 }
@@ -4217,6 +5153,11 @@ test "lexing pipeline_test_show" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_error_type_while" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_derive_debug" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4286,7 +5227,27 @@ test "lexing pipeline_test_loopify_return2" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_templated_writing_lambda_async" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_switch_wrap_ok" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_type_decl_underscore_param" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_derive_from_json" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_foreach_trailing_comma" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4297,6 +5258,11 @@ test "lexing pipeline_test_vector2" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_disorder" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_templated_writing_lambda" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4316,6 +5282,11 @@ test "lexing pipeline_test_int_of_error_test1" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_with_pattern_overloading" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_adt" (t : @test.Test) {
   lexer_test(t)
 }
@@ -4326,12 +5297,47 @@ test "lexing pipeline_test_hello2" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_trait_method_async_and_errors" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_bytes_interp_standalone" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_with_pattern_expr_default" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_while_is" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing pipeline_test_variant" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_list_comprehension_iter" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_value_enum_ref_struct" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_guard_exclamation" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_value_enum_cast" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4351,7 +5357,17 @@ test "lexing pipeline_test_functional_loop2" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_invalid_parameter_name" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_large_struct" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_async_short_circuit" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4416,11 +5432,6 @@ test "lexing pipeline_test_stackallow_joinpoint" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_local_type_default" (t : @test.Test) {
-  lexer_test(t)
-}
-
-///|
 test "lexing pipeline_test_uint_bitwise" (t : @test.Test) {
   lexer_test(t)
 }
@@ -4441,7 +5452,17 @@ test "lexing pipeline_test_dead" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_combine_generic" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_error_handle5" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_lexscan_non_streaming" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4452,6 +5473,16 @@ test "lexing pipeline_test_bitstring_mixed" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_missing_struct_field" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_map_pattern_more_coverage" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_templated_writing" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4501,6 +5532,11 @@ test "lexing pipeline_test_ext_method_override" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_wasm_gc_array_layout_int_then_bool" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_tuple_struct_decl" (t : @test.Test) {
   lexer_test(t)
 }
@@ -4541,6 +5577,11 @@ test "lexing parse_test_is_expr" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_coloncolon_expr_error" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_for" (t : @test.Test) {
   lexer_test(t)
 }
@@ -4566,12 +5607,22 @@ test "lexing parse_test_map_literal_with_bytes" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_for_is_binder_in_update" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_trait_method_param_name" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing pipeline_test_err_use_core" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_using_invalid_item" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4611,6 +5662,11 @@ test "lexing pipeline_test_floats" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_value_enum_variant_type" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_tuple_struct_of_func" (t : @test.Test) {
   lexer_test(t)
 }
@@ -4626,7 +5682,12 @@ test "lexing pipeline_test_006" (t : @test.Test) {
 }
 
 ///|
-test "lexing parse_test_local_types_error" (t : @test.Test) {
+test "lexing parse_test_break_with_post_label" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_option_func" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4641,6 +5702,11 @@ test "lexing pipeline_test_capture4" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_run_with_declaration3" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_letrec_err" (t : @test.Test) {
   lexer_test(t)
 }
@@ -4651,12 +5717,32 @@ test "lexing pipeline_test_multiline_string_literals" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_raise_underscore_error_type" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_pipe_arrow_error_recover" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_arith" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing parse_test_try_question" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_record_field_equal_after_pun" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_test_block_params" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4691,7 +5777,27 @@ test "lexing parse_test_qual_ident_type" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_code_units_view" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_proof_nodes" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_reverse_pipe_error" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_match_stringview" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing format_test_pattern_guard_comment" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4706,12 +5812,22 @@ test "lexing pipeline_test_bool" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_array_pattern_dotdot_variants" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_uint64" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
 test "lexing pipeline_test_const_label" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_call_rec" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4726,7 +5842,17 @@ test "lexing pipeline_test_is_expr" (t : @test.Test) {
 }
 
 ///|
-test "lexing pipeline_test_match_regex_utf8_bug" (t : @test.Test) {
+test "lexing parse_test_brace_pattern_record_kind_unexpected" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_foreach_pat" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_lexscan_retain" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4737,6 +5863,16 @@ test "lexing parse_test_import" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_lambad_annot" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_old_maybe_error_return_syntax" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_int16_option_repr" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4762,6 +5898,11 @@ test "lexing parse_test_foreign_constr" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_string_spread" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_try_catch_no_error" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4801,7 +5942,22 @@ test "lexing pipeline_test_nested_loop" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_array_unsafe_eval_order" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_bytesview_in_glob_and_mut" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_non_exhaustive_enum" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_invalid_expr_in_condition_while" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4812,6 +5968,11 @@ test "lexing pipeline_test_pattern_guard_evil" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_boxed_u64_object" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_default_arg_effect" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4836,12 +5997,27 @@ test "lexing pipeline_test_inline_globals" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_reverse_pipe" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_recursive_ltype" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
+test "lexing pipeline_test_lexmatch_fastpath" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_tail_catch" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_negative_numeric_patterns" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4866,6 +6042,11 @@ test "lexing pipeline_test_int64_op" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_with_pattern_error" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_constr_field4" (t : @test.Test) {
   lexer_test(t)
 }
@@ -4877,6 +6058,11 @@ test "lexing pipeline_test_guard_is" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_007" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_bytes_make_nonzero" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4906,6 +6092,21 @@ test "lexing parse_test_for" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_try_with_while_and_for_body_error" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_fn_missing_params_expr" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_conditional_template_writing_ambiguous" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_alias_bug" (t : @test.Test) {
   lexer_test(t)
 }
@@ -4921,12 +6122,29 @@ test "lexing pipeline_test_inline_raise" (t : @test.Test) {
 }
 
 ///|
+test "lexing pipeline_test_constr_propagate_no_payload_mut_enum" (
+  t : @test.Test,
+) {
+  lexer_test(t)
+}
+
+///|
 test "lexing parse_test_return" (t : @test.Test) {
   lexer_test(t)
 }
 
 ///|
+test "lexing parse_test_error_type_question" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_optional_arg4" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_array_bool" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -4971,6 +6189,11 @@ test "lexing pipeline_test_obj_self_is_null" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_constr_any_pattern_args" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_option_return_test" (t : @test.Test) {
   lexer_test(t)
 }
@@ -4987,6 +6210,16 @@ test "lexing parse_test_package4" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_uninit_array" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_raise_lident_error_type" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing parse_test_lexmatch_regex_literals" (t : @test.Test) {
   lexer_test(t)
 }
 
@@ -5016,6 +6249,16 @@ test "lexing pipeline_test_alias_to_object_type" (t : @test.Test) {
 }
 
 ///|
+test "lexing parse_test_minus_invalid_simple_pattern" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_newtype_rec_generic_wrapper" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
 test "lexing pipeline_test_empty_file" (t : @test.Test) {
   lexer_test(t)
 }
@@ -5032,5 +6275,10 @@ test "lexing pipeline_test_issue915" (t : @test.Test) {
 
 ///|
 test "lexing pipeline_test_bytesview_set_null" (t : @test.Test) {
+  lexer_test(t)
+}
+
+///|
+test "lexing pipeline_test_nocancel" (t : @test.Test) {
   lexer_test(t)
 }

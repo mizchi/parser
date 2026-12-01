@@ -1,17 +1,17 @@
 ///|
 priv enum Mode {
   Normal
-  Panic(fail_at~ : TokenKind, sync_at~ : Int, loc~ : Location)
+  Panic(fail_at~ : TokenKind, sync_at~ : Int32, loc~ : Location)
 }
 
 ///|
-let dummy_pos : Position = { fname: "", lnum: 0, bol: 0, cnum: 0 }
+let dummy_pos : Position = { fname: "", lnum: 0, bol: 0, cnum: 0, }
 
 ///|
 /// suppress the `fail_at is unused` warning
 test {
   match
-    Panic(fail_at=TK_AMPER, sync_at=1, loc={ start: dummy_pos, end: dummy_pos }) {
+    Panic(fail_at=TK_AMPER, sync_at=1, loc={ start: dummy_pos, end: dummy_pos, }) {
     Normal => ()
     Panic(fail_at~, ..) => fail_at |> ignore
   }
@@ -21,7 +21,7 @@ test {
 priv struct State {
   tokens : Array[Triple]
   diagnostics : Array[Report]
-  mut next : Int
+  mut next : Int32
   syncs : Array[TokenKind]
   mut mode : Mode
   mut parsed_position : Position
@@ -42,7 +42,7 @@ priv struct State {
 // }
 
 ///|
-fn inidex_of_token_kind(xs : Array[TokenKind], kind : TokenKind) -> Int? {
+fn inidex_of_token_kind(xs : Array[TokenKind], kind : TokenKind) -> Int32? {
   let mut i = xs.length() - 1
   while i >= 0 {
     if xs[i] == kind {
@@ -58,7 +58,7 @@ fn inidex_of_token_kind(xs : Array[TokenKind], kind : TokenKind) -> Int? {
 /// 
 /// peek(nth=0) returns the next not consumed token
 /// peek(nth=1) returns the next token after the next not consumed token
-fn State::peek(state : Self, nth? : Int = 0) -> Triple {
+fn State::peek(state : Self, nth~ : Int32 = 0) -> Triple {
   let mut ofs = 0
   let mut step = 0
   while state.tokens.get(state.next + ofs) is Some((token, _, _) as triple) {
@@ -75,7 +75,7 @@ fn State::peek(state : Self, nth? : Int = 0) -> Triple {
         }
     }
   }
-  guard state.tokens.last() is Some((_, last_spos, last_epos))
+  guard! state.tokens.last() is Some((_, last_spos, last_epos))
   return (EOF, last_spos, last_epos)
 }
 
@@ -97,34 +97,39 @@ fn State::consume(state : Self) -> Triple {
 }
 
 ///|
-fn State::peek_token(state : Self, nth? : Int = 0) -> Token {
+fn State::peek_token(state : Self, nth~ : Int32 = 0) -> Token {
   state.peek(nth~).0
 }
 
 ///|
-fn State::peek_kind(state : Self, nth? : Int = 0) -> TokenKind {
+fn State::peek_kind(state : Self, nth~ : Int32 = 0) -> TokenKind {
   state.peek(nth~).0.kind()
 }
 
 ///|
-fn State::peek_spos(state : Self, nth? : Int = 0) -> Position {
+fn State::peek_spos(state : Self, nth~ : Int32 = 0) -> Position {
   state.peek(nth~).1
 }
 
 ///|
-fn State::peek_epos(state : Self, nth? : Int = 0) -> Position {
+fn State::peek_epos(state : Self, nth~ : Int32 = 0) -> Position {
   state.peek(nth~).2
 }
 
 ///|
 fn State::loc_start_with(state : Self, start : Position) -> Location {
-  { start, end: state.parsed_position }
+  { start, end: state.parsed_position, }
+}
+
+///|
+fn State::empty_loc(state : Self) -> Location {
+  { start: state.parsed_position, end: state.parsed_position, }
 }
 
 ///|
 fn State::peek_location(state : Self) -> Location {
   let (_, start, end) = state.peek()
-  { start, end }
+  { start, end, }
 }
 
 ///|
@@ -151,24 +156,21 @@ fn State::panic(state : Self) -> Location {
       let prev_end = state.previous_triple().2
       let (failed_at, first_start, _) = state.peek()
       let mut skipped = 0
-      for {
+      for ;; {
         let last_end = state.previous_triple().2
         let (next_token, next_start, _) = state.peek()
-        match inidex_of_token_kind(state.syncs, next_token.kind()) {
-          Some(index) => {
-            let loc : Location = if skipped > 0 {
-              { start: first_start, end: last_end }
-            } else {
-              state.parsed_position = next_start
-              { start: prev_end, end: next_start }
-            }
-            state.mode = Panic(fail_at=failed_at.kind(), sync_at=index, loc~)
-            return loc
+        if inidex_of_token_kind(state.syncs, next_token.kind()) is Some(index) {
+          let loc : Location = if skipped > 0 {
+            { start: first_start, end: last_end, }
+          } else {
+            state.parsed_position = next_start
+            { start: prev_end, end: next_start, }
           }
-          None => {
-            state.skip()
-            skipped += 1
-          }
+          state.mode = Panic(fail_at=failed_at.kind(), sync_at=index, loc~)
+          return loc
+        } else {
+          state.skip()
+          skipped += 1
         }
       }
       panic()
@@ -200,7 +202,7 @@ fn State::report_failed_to_parse(
     _ =>
       "Unexpected token \{found.to_expect_string()}, you may expect \{expected}."
   }
-  state.diagnostics.push({ loc, msg })
+  state.diagnostics.push({ loc, msg, })
 }
 
 ///|
@@ -234,16 +236,14 @@ fn State::push_sync(state : Self, sync : TokenKind) -> Unit {
 
 ///|
 fn State::pop_sync(state : Self, sync : TokenKind) -> Unit {
-  match state.syncs.pop() {
-    Some(x) => {
-      guard x == sync
-      match state.mode {
-        Panic(sync_at~, ..) if sync_at == state.syncs.length() =>
-          state.recover()
-        _ => ()
-      }
+  if state.syncs.pop() is Some(x) {
+    guard! x == sync
+    match state.mode {
+      Panic(sync_at~, ..) if sync_at == state.syncs.length() => state.recover()
+      _ => ()
     }
-    None => abort("Cannot pop sync token, no sync token is available.")
+  } else {
+    abort("Cannot pop sync token, no sync token is available.")
   }
 }
 
@@ -278,7 +278,7 @@ fn State::expect_token(state : Self, expected : TokenKind) -> Unit {
         state.skip()
       } else {
         state.panic() |> ignore
-        state.report_unexpected(tok, [expected], { start, end })
+        state.report_unexpected(tok, [expected], { start, end, })
       }
     }
     Panic(_) => ()
@@ -295,6 +295,10 @@ fn State::expect_lident(state : Self, context~ : String) -> String {
           state.skip()
           name
         }
+        EXTEND => {
+          state.skip()
+          "extend"
+        }
         UIDENT(name) => {
           let loc = state.peek_location()
           state.skip()
@@ -306,7 +310,32 @@ fn State::expect_lident(state : Self, context~ : String) -> String {
         }
         other => {
           let loc = state.peek_location()
-          state.report_unexpected(other, [TK_LIDENT], loc)
+          state.report_unexpected(other, [TK_LIDENT, TK_EXTEND], loc)
+          state.panic() |> ignore
+          ""
+        }
+      }
+  }
+}
+
+///|
+fn State::expect_luident(state : Self, context~ : String) -> String {
+  ignore(context)
+  match state.mode {
+    Panic(_) => ""
+    Normal =>
+      match state.peek_token() {
+        LIDENT(name) | UIDENT(name) => {
+          state.skip()
+          name
+        }
+        EXTEND => {
+          state.skip()
+          "extend"
+        }
+        other => {
+          let loc = state.peek_location()
+          state.report_unexpected(other, [TK_LIDENT, TK_EXTEND, TK_UIDENT], loc)
           state.panic() |> ignore
           ""
         }
@@ -354,16 +383,13 @@ fn[A] State::expect(
     Panic(_) => default
     Normal => {
       let (tok, start, end) = self.peek()
-      match f(tok) {
-        Some(result) => {
-          self.skip()
-          result
-        }
-        None => {
-          self.panic() |> ignore
-          self.report_unexpected(tok, [expected], { start, end })
-          default
-        }
+      if f(tok) is Some(result) {
+        self.skip()
+        result
+      } else {
+        self.panic() |> ignore
+        self.report_unexpected(tok, [expected], { start, end, })
+        default
       }
     }
   }
@@ -371,9 +397,11 @@ fn[A] State::expect(
 
 ///|
 fn State::expect_string(self : Self) -> String {
-  self.expect(TK_STRING, default="", tok => match tok {
-    STRING(s) => Some(s)
-    _ => None
+  self.expect(TK_STRING, default="", tok => {
+    match tok {
+      STRING(s) => Some(s)
+      _ => None
+    }
   })
 }
 
@@ -444,18 +472,22 @@ fn State::expect_dot_uident(self : Self, context~ : String) -> String {
 }
 
 ///|
-fn State::expect_dot_int(self : Self) -> Int {
-  self.expect(TK_PACKAGE_NAME, default=0, tok => match tok {
-    DOT_INT(s) => Some(s)
-    _ => None
+fn State::expect_dot_int(self : Self) -> Int32 {
+  self.expect(TK_PACKAGE_NAME, default=0, tok => {
+    match tok {
+      DOT_INT(s) => Some(s)
+      _ => None
+    }
   })
 }
 
 ///|
 fn State::expect_int(self : Self) -> String {
-  self.expect(TK_INT, default="", tok => match tok {
-    INT(s) => Some(s)
-    _ => None
+  self.expect(TK_INT, default="", tok => {
+    match tok {
+      INT(s) => Some(s)
+      _ => None
+    }
   })
 }
 
@@ -488,7 +520,7 @@ fn[A] State::sepby(
       if first_set.contains(self.peek_kind()) {
         let result = [f(self)]
         while self.peek_kind() == delim {
-          self..pop_sync(delim)..expect_token(delim)..push_sync(delim)
+          self..pop_sync(delim)..expect_token(delim).push_sync(delim)
           result.push(f(self))
         }
         self.pop_sync(delim)
@@ -516,7 +548,7 @@ fn[A] State::sepby1(
       self.push_sync(delim)
       let result = [f(self)]
       while self.peek_kind() == delim {
-        self..pop_sync(delim)..expect_token(delim)..push_sync(delim)
+        self..pop_sync(delim)..expect_token(delim).push_sync(delim)
         result.push(f(self))
       }
       self.pop_sync(delim)
@@ -535,9 +567,9 @@ fn[A] State::surround(
   match self.mode {
     Panic(_) => f(self)
     Normal => {
-      self..expect_token(left)..push_sync(right)
+      self..expect_token(left).push_sync(right)
       let result = f(self)
-      self..pop_sync(right)..expect_token(right)
+      self..pop_sync(right).expect_token(right)
       result
     }
   }
@@ -575,7 +607,7 @@ fn[A] State::with_follow(
 /// This version requires at least one element.
 fn[A] State::series1_with_follow(
   self : Self,
-  invalid_delims? : Array[TokenKind] = [],
+  invalid_delims~ : Array[TokenKind] = [],
   delim~ : TokenKind,
   follow_set~ : Array[TokenKind],
   f : (State) -> A,
@@ -591,7 +623,7 @@ fn[A] State::series1_with_follow(
 
   self.push_syncs(follow_set)
   let acc = [expect_element()]
-  for {
+  for ;; {
     match self.mode {
       Panic(_) => break
       Normal =>
@@ -610,9 +642,10 @@ fn[A] State::series1_with_follow(
           }
         } else if invalid_delims.contains(self.peek_kind()) {
           // error recovery: consume the wrong delimiter and element
+          let tok = self.peek_token()
           self.report_error({
             loc: self.peek_location(),
-            msg: "Expecting a newline or `;` here, but encountered \{delim.to_expect_string()}.",
+            msg: "Expecting a newline or `;` here, but encountered \{tok.to_expect_string()}.",
           })
           self.skip()
           // if the next token is not in the follow set, consume an element
@@ -649,9 +682,9 @@ fn[A] State::series1_with_follow(
 /// with a trailing delimiter, and followed by a set of tokens (not consumed).
 fn[A] State::series_with_follow(
   self : Self,
-  invalid_delims? : Array[TokenKind] = [],
+  invalid_delims~ : Array[TokenKind] = [],
   delim~ : TokenKind,
-  follow_set? : Array[TokenKind] = [],
+  follow_set~ : Array[TokenKind] = [],
   f : (State) -> A,
 ) -> (Array[A], Bool) {
   fn try_recover_to_delim() {
@@ -671,7 +704,7 @@ fn[A] State::series_with_follow(
     Normal => {
       let result = []
       self.push_syncs(follow_set)
-      for {
+      for ;; {
         match self.mode {
           Panic(_) => ()
           Normal if follow_set.contains(self.peek_kind()) => ()
@@ -687,12 +720,13 @@ fn[A] State::series_with_follow(
                 continue
               }
               Normal if invalid_delims.contains(self.peek_kind()) => {
+                let tok = self.peek_token()
                 self
                 ..report_error({
                   loc: self.peek_location(),
-                  msg: "Expecting a newline or `;` here, but encountered \{delim.to_expect_string()}.",
+                  msg: "Expecting a newline or `;` here, but encountered \{tok.to_expect_string()}.",
                 })
-                ..skip()
+                .skip()
                 continue
               }
               Normal => {
@@ -717,7 +751,7 @@ fn[A] State::series_with_follow(
 /// (which are not consumed).
 fn[A] State::surround_series(
   self : Self,
-  invalid_delims? : Array[TokenKind] = [],
+  invalid_delims~ : Array[TokenKind] = [],
   left~ : TokenKind,
   right~ : TokenKind,
   delim~ : TokenKind,
@@ -726,11 +760,8 @@ fn[A] State::surround_series(
   match self.mode {
     Panic(_) => []
     Normal =>
-      self.surround(left~, right~, state => state.series_with_follow(
-          invalid_delims~,
-          delim~,
-          follow_set=[right],
-          f,
-        ).0) // TODO(moonfmt): bad case
+      self.surround(left~, right~, state => {
+        state.series_with_follow(invalid_delims~, delim~, follow_set=[right], f).0
+      }) // TODO(moonfmt): bad case
   }
 }

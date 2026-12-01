@@ -1,11 +1,20 @@
+//!build: -w -20-27
+
 ///|
 fn test_firstmatch() -> Unit raise {
   assert_eq(
     lexmatch "ab" {
-      ("a|ab" as t, _) => Some(t)
+      (re"^(a|ab)" as t, after=_) => Some(t)
       _ => None
     },
     Some("a"),
+  )
+  assert_eq(
+    lexmatch "ba" {
+      (re"^a", after=_) => true
+      _ => false
+    },
+    false,
   )
 }
 
@@ -13,7 +22,7 @@ fn test_firstmatch() -> Unit raise {
 fn test_search() -> Unit raise {
   assert_eq(
     lexmatch "xxxxxyxxxx" {
-      (before, "y", _) => Some(before.length())
+      (re"y", before=before, after=_) => Some(before.length())
       _ => None
     },
     Some(5),
@@ -23,9 +32,9 @@ fn test_search() -> Unit raise {
 fn test_multicases_firstmatch() -> Unit raise {
   fn f(x : String) -> Int {
     lexmatch x {
-      (_, "a", _) => 1
-      (_, "b", _) => 2
-      (_, "c", _) => 3
+      (re"a", before=_, after=_) => 1
+      (re"b", before=_, after=_) => 2
+      (re"c", before=_, after=_) => 3
       _ => -1
     }
   }
@@ -38,7 +47,11 @@ fn test_multicases_firstmatch() -> Unit raise {
 fn test_nested_captures() -> Unit raise {
   assert_eq(
     lexmatch "abcd" {
-      (before, (("b" as b) ("c" as c)) as bc, after) => Some((before, b, c, bc, after))
+      (
+        ((re"b" as b) + (re"c" as c)) as bc,
+        before=before,
+        after=after,
+      ) => Some((before, b, c, bc, after))
       _ => None
     },
     Some(("a", 'b', 'c', "bc", "d")),
@@ -48,7 +61,7 @@ fn test_nested_captures() -> Unit raise {
 fn test_quantifier() -> Unit raise {
   fn f(x : String) -> Int? {
     lexmatch x {
-      (("a{2,4}" as a) "b", _) => Some(a.length())
+      ((re"^a{2,4}" as a) + re"b", after=_) => Some(a.length())
       _ => None
     }
   }
@@ -57,12 +70,13 @@ fn test_quantifier() -> Unit raise {
     Some(3),
   )
   assert_eq(f("ab"), None)
+  assert_eq(f("baaab"), None)
 }
 
 fn test_non_greedy_quantifier() -> Unit raise {
   fn f(x : String) -> StringView? {
     lexmatch x {
-      (("(a|b)*?" as x) "b", _) => Some(x)
+      ((re"^(a|b)*?" as x) + re"b", after=_) => Some(x)
       _ => None
     }
   }
@@ -75,7 +89,7 @@ fn test_non_greedy_quantifier() -> Unit raise {
 fn test_simple_assertions() -> Unit raise {
   fn f(x : String) -> Bool {
     lexmatch x {
-      (_, "a|^b", _) => true
+      (re"a|^b", before=_, after=_) => true
       _ => false
     }
   }
@@ -84,8 +98,29 @@ fn test_simple_assertions() -> Unit raise {
   assert_eq(f("bxx"), true)
 }
 
+fn test_catchall_binder() -> Unit raise {
+  let input = "123"
+  let rest = lexmatch input {
+    re"^[a-z]+$" => ""[:]
+    rest => rest
+  }
+  assert_true(physical_equal(rest.data(), input))
+  assert_eq(rest.start_offset(), 0)
+  assert_eq(rest.length(), 3)
+}
+
 ///|
-fn init {
+fn test_emoji() -> Unit raise {
+  lexmatch "😋😋" {
+    ((re"^." as u) + (re".$" as v)) => {
+      assert_eq(u, '😋')
+      assert_eq(v, '😋')
+    }
+    _ => fail("mismatch")
+  }
+}
+///|
+fn main {
   println("test_firstmatch: \{try? test_firstmatch()}")
   println("test_search: \{try? test_search()}")
   println("test_multicases_firstmatch: \{try? test_multicases_firstmatch()}")
@@ -93,4 +128,7 @@ fn init {
   println("test_quantifier: \{try? test_quantifier()}")
   println("test_non_greedy_quantifier: \{try? test_non_greedy_quantifier()}")
   println("test_simple_assertions: \{try? test_simple_assertions()}")
+  println("test_catchall_binder: \{try? test_catchall_binder()}")
+  // non bmp lexmatch
+  println("testemoji:\{try? test_emoji()}")  
 }

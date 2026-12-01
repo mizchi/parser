@@ -1,245 +1,407 @@
-{
-  "type": "Program",
-  "body": [
-    {
-      "type": "Impl::TopTest",
+[
+  {
+    "kind": "Impl::TopTest",
+    "loc": null,
+    "children": {
       "expr": {
-        "type": "Expr::Pipe",
-        "lhs": {
-          "type": "Expr::Constraint",
-          "expr": {
-            "type": "Expr::Ident",
-            "id": {
-              "type": "Var",
-              "name": {
-                "type": "LongIdent::Ident",
-                "0": "x"
+        "kind": "Expr::Pipe",
+        "loc": null,
+        "children": {
+          "lhs": {
+            "kind": "Expr::Constraint",
+            "loc": null,
+            "children": {
+              "expr": {
+                "kind": "Expr::Ident",
+                "loc": null,
+                "children": {
+                  "id": {
+                    "kind": "Var",
+                    "loc": null,
+                    "children": {
+                      "name": {
+                        "kind": "LongIdent::Ident",
+                        "loc": null,
+                        "children": {
+                          "value": "x"
+                        }
+                      }
+                    }
+                  }
+                }
               },
-              "loc": null
-            },
-            "loc": null
+              "ty": {
+                "kind": "Type::Name",
+                "loc": null,
+                "children": {
+                  "constr_id": {
+                    "kind": "ConstrId",
+                    "loc": null,
+                    "children": {
+                      "id": {
+                        "kind": "LongIdent::Dot",
+                        "loc": null,
+                        "children": {
+                          "pkg": "test",
+                          "id": "Test"
+                        }
+                      }
+                    }
+                  },
+                  "tys": {
+                    "kind": "Type::Name::TypeList",
+                    "loc": null,
+                    "children": []
+                  }
+                }
+              }
+            }
           },
-          "ty": {
-            "type": "Type::Name",
-            "constr_id": {
-              "type": "ConstrId",
+          "rhs": {
+            "kind": "Expr::Ident",
+            "loc": null,
+            "children": {
               "id": {
-                "type": "LongIdent::Dot",
-                "pkg": "test",
-                "id": "T"
-              },
-              "loc": null
-            },
-            "tys": [],
-            "loc": null
-          },
-          "loc": null
-        },
-        "rhs": {
-          "type": "Expr::Ident",
-          "id": {
-            "type": "Var",
-            "name": {
-              "type": "LongIdent::Ident",
-              "0": "ignore"
-            },
-            "loc": null
-          },
-          "loc": null
-        },
-        "loc": null
+                "kind": "Var",
+                "loc": null,
+                "children": {
+                  "name": {
+                    "kind": "LongIdent::Ident",
+                    "loc": null,
+                    "children": {
+                      "value": "ignore"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "name": null,
-      "params": [
-        {
-          "type": "Parameter::Positional",
-          "binder": {
-            "type": "Binder",
-            "name": "x",
-            "loc": null
-          },
-          "ty": {
-            "type": "Type::Name",
-            "constr_id": {
-              "type": "ConstrId",
-              "id": {
-                "type": "LongIdent::Dot",
-                "pkg": "test",
-                "id": "T"
+      "params": {
+        "kind": "Impl::TopTest::ParamList",
+        "loc": null,
+        "children": [
+          {
+            "kind": "Parameter::Positional",
+            "loc": null,
+            "children": {
+              "binder": {
+                "kind": "Binder",
+                "loc": null,
+                "children": {
+                  "name": "x"
+                }
               },
-              "loc": null
-            },
-            "tys": [],
-            "loc": null
+              "ty": {
+                "kind": "Type::Name",
+                "loc": null,
+                "children": {
+                  "constr_id": {
+                    "kind": "ConstrId",
+                    "loc": null,
+                    "children": {
+                      "id": {
+                        "kind": "LongIdent::Dot",
+                        "loc": null,
+                        "children": {
+                          "pkg": "test",
+                          "id": "Test"
+                        }
+                      }
+                    }
+                  },
+                  "tys": {
+                    "kind": "Type::Name::TypeList",
+                    "loc": null,
+                    "children": []
+                  }
+                }
+              }
+            }
           }
-        }
-      ],
-      "local_types": [],
-      "is_async": null,
-      "loc": null,
-      "attrs": [],
-      "doc": ""
-    },
-    {
-      "type": "Impl::TopTest",
-      "expr": {
-        "type": "Expr::Pipe",
-        "lhs": {
-          "type": "Expr::Constraint",
-          "expr": {
-            "type": "Expr::Ident",
-            "id": {
-              "type": "Var",
-              "name": {
-                "type": "LongIdent::Ident",
-                "0": "x"
-              },
-              "loc": null
-            },
-            "loc": null
-          },
-          "ty": {
-            "type": "Type::Name",
-            "constr_id": {
-              "type": "ConstrId",
-              "id": {
-                "type": "LongIdent::Dot",
-                "pkg": "test",
-                "id": "T"
-              },
-              "loc": null
-            },
-            "tys": [],
-            "loc": null
-          },
-          "loc": null
-        },
-        "rhs": {
-          "type": "Expr::Ident",
-          "id": {
-            "type": "Var",
-            "name": {
-              "type": "LongIdent::Ident",
-              "0": "ignore"
-            },
-            "loc": null
-          },
-          "loc": null
-        },
-        "loc": null
+        ]
       },
-      "name": null,
-      "params": [
-        {
-          "type": "Parameter::Positional",
-          "binder": {
-            "type": "Binder",
-            "name": "x",
-            "loc": null
-          },
-          "ty": {
-            "type": "Type::Name",
-            "constr_id": {
-              "type": "ConstrId",
-              "id": {
-                "type": "LongIdent::Dot",
-                "pkg": "moonbitlang/core/test",
-                "id": "T"
-              },
-              "loc": null
-            },
-            "tys": [],
-            "loc": null
-          }
-        }
-      ],
-      "local_types": [],
       "is_async": null,
-      "loc": null,
-      "attrs": [],
-      "doc": ""
-    },
-    {
-      "type": "Impl::TopTest",
-      "expr": {
-        "type": "Expr::Pipe",
-        "lhs": {
-          "type": "Expr::Constraint",
-          "expr": {
-            "type": "Expr::Ident",
-            "id": {
-              "type": "Var",
-              "name": {
-                "type": "LongIdent::Ident",
-                "0": "x"
-              },
-              "loc": null
-            },
-            "loc": null
-          },
-          "ty": {
-            "type": "Type::Name",
-            "constr_id": {
-              "type": "ConstrId",
-              "id": {
-                "type": "LongIdent::Dot",
-                "pkg": "test",
-                "id": "T"
-              },
-              "loc": null
-            },
-            "tys": [],
-            "loc": null
-          },
-          "loc": null
-        },
-        "rhs": {
-          "type": "Expr::Ident",
-          "id": {
-            "type": "Var",
-            "name": {
-              "type": "LongIdent::Ident",
-              "0": "ignore"
-            },
-            "loc": null
-          },
-          "loc": null
-        },
-        "loc": null
+      "attrs": {
+        "kind": "Impl::TopTest::AttrList",
+        "loc": null,
+        "children": []
       },
-      "name": {
-        "v": "a test with parameter",
-        "loc": null
-      },
-      "params": [
-        {
-          "type": "Parameter::Positional",
-          "binder": {
-            "type": "Binder",
-            "name": "x",
-            "loc": null
-          },
-          "ty": {
-            "type": "Type::Name",
-            "constr_id": {
-              "type": "ConstrId",
-              "id": {
-                "type": "LongIdent::Dot",
-                "pkg": "test",
-                "id": "T"
-              },
-              "loc": null
-            },
-            "tys": [],
-            "loc": null
-          }
-        }
-      ],
-      "local_types": [],
-      "is_async": null,
-      "loc": null,
-      "attrs": [],
       "doc": ""
     }
-  ]
-}
+  },
+  {
+    "kind": "Impl::TopTest",
+    "loc": null,
+    "children": {
+      "expr": {
+        "kind": "Expr::Pipe",
+        "loc": null,
+        "children": {
+          "lhs": {
+            "kind": "Expr::Constraint",
+            "loc": null,
+            "children": {
+              "expr": {
+                "kind": "Expr::Ident",
+                "loc": null,
+                "children": {
+                  "id": {
+                    "kind": "Var",
+                    "loc": null,
+                    "children": {
+                      "name": {
+                        "kind": "LongIdent::Ident",
+                        "loc": null,
+                        "children": {
+                          "value": "x"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "ty": {
+                "kind": "Type::Name",
+                "loc": null,
+                "children": {
+                  "constr_id": {
+                    "kind": "ConstrId",
+                    "loc": null,
+                    "children": {
+                      "id": {
+                        "kind": "LongIdent::Dot",
+                        "loc": null,
+                        "children": {
+                          "pkg": "test",
+                          "id": "Test"
+                        }
+                      }
+                    }
+                  },
+                  "tys": {
+                    "kind": "Type::Name::TypeList",
+                    "loc": null,
+                    "children": []
+                  }
+                }
+              }
+            }
+          },
+          "rhs": {
+            "kind": "Expr::Ident",
+            "loc": null,
+            "children": {
+              "id": {
+                "kind": "Var",
+                "loc": null,
+                "children": {
+                  "name": {
+                    "kind": "LongIdent::Ident",
+                    "loc": null,
+                    "children": {
+                      "value": "ignore"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "name": null,
+      "params": {
+        "kind": "Impl::TopTest::ParamList",
+        "loc": null,
+        "children": [
+          {
+            "kind": "Parameter::Positional",
+            "loc": null,
+            "children": {
+              "binder": {
+                "kind": "Binder",
+                "loc": null,
+                "children": {
+                  "name": "x"
+                }
+              },
+              "ty": {
+                "kind": "Type::Name",
+                "loc": null,
+                "children": {
+                  "constr_id": {
+                    "kind": "ConstrId",
+                    "loc": null,
+                    "children": {
+                      "id": {
+                        "kind": "LongIdent::Dot",
+                        "loc": null,
+                        "children": {
+                          "pkg": "moonbitlang/core/test",
+                          "id": "Test"
+                        }
+                      }
+                    }
+                  },
+                  "tys": {
+                    "kind": "Type::Name::TypeList",
+                    "loc": null,
+                    "children": []
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "is_async": null,
+      "attrs": {
+        "kind": "Impl::TopTest::AttrList",
+        "loc": null,
+        "children": []
+      },
+      "doc": ""
+    }
+  },
+  {
+    "kind": "Impl::TopTest",
+    "loc": null,
+    "children": {
+      "expr": {
+        "kind": "Expr::Pipe",
+        "loc": null,
+        "children": {
+          "lhs": {
+            "kind": "Expr::Constraint",
+            "loc": null,
+            "children": {
+              "expr": {
+                "kind": "Expr::Ident",
+                "loc": null,
+                "children": {
+                  "id": {
+                    "kind": "Var",
+                    "loc": null,
+                    "children": {
+                      "name": {
+                        "kind": "LongIdent::Ident",
+                        "loc": null,
+                        "children": {
+                          "value": "x"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "ty": {
+                "kind": "Type::Name",
+                "loc": null,
+                "children": {
+                  "constr_id": {
+                    "kind": "ConstrId",
+                    "loc": null,
+                    "children": {
+                      "id": {
+                        "kind": "LongIdent::Dot",
+                        "loc": null,
+                        "children": {
+                          "pkg": "test",
+                          "id": "Test"
+                        }
+                      }
+                    }
+                  },
+                  "tys": {
+                    "kind": "Type::Name::TypeList",
+                    "loc": null,
+                    "children": []
+                  }
+                }
+              }
+            }
+          },
+          "rhs": {
+            "kind": "Expr::Ident",
+            "loc": null,
+            "children": {
+              "id": {
+                "kind": "Var",
+                "loc": null,
+                "children": {
+                  "name": {
+                    "kind": "LongIdent::Ident",
+                    "loc": null,
+                    "children": {
+                      "value": "ignore"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "name": {
+        "kind": "TestName",
+        "loc": null,
+        "children": {
+          "value": "a test with parameter"
+        }
+      },
+      "params": {
+        "kind": "Impl::TopTest::ParamList",
+        "loc": null,
+        "children": [
+          {
+            "kind": "Parameter::Positional",
+            "loc": null,
+            "children": {
+              "binder": {
+                "kind": "Binder",
+                "loc": null,
+                "children": {
+                  "name": "x"
+                }
+              },
+              "ty": {
+                "kind": "Type::Name",
+                "loc": null,
+                "children": {
+                  "constr_id": {
+                    "kind": "ConstrId",
+                    "loc": null,
+                    "children": {
+                      "id": {
+                        "kind": "LongIdent::Dot",
+                        "loc": null,
+                        "children": {
+                          "pkg": "test",
+                          "id": "Test"
+                        }
+                      }
+                    }
+                  },
+                  "tys": {
+                    "kind": "Type::Name::TypeList",
+                    "loc": null,
+                    "children": []
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "is_async": null,
+      "attrs": {
+        "kind": "Impl::TopTest::AttrList",
+        "loc": null,
+        "children": []
+      },
+      "doc": ""
+    }
+  }
+]

@@ -1,8 +1,8 @@
-async fn[T] suspend(f : ((T) -> Unit) -> Unit) -> T noraise = "%async.suspend"
+async fn[T] suspend(f : ((T) -> Unit) -> Unit) -> T noraise + nocancel = "%async.suspend"
 fn run_async(f : async () -> Unit noraise) -> Unit = "%async.run"
 
 trait Stream {
-  async next(Self) -> Char? noraise
+  async fn next(Self) -> Char? noraise
 }
 
 struct Input {
@@ -19,7 +19,7 @@ impl Stream for Input with next(self) {
   })
 }
 
-suberror NoConsumer derive(Show)
+suberror NoConsumer
 
 fn Input::feed_char(self : Input, chr : Char) -> Unit raise {
   match self.consumer {
@@ -53,27 +53,29 @@ suberror Err {
   Unmatched_Left
   Unexpected_Right
   Invalid_Char(Char)
-} derive(Show)
+}
 
 async fn[S : Stream] is_balanced_poly(s : S) -> Unit raise Err {
-  loop (0, s.next()) {
-    (0, None)      => ()
-    (n, None)      => raise Unmatched_Left
-    (n, Some('(')) => continue (n + 1, s.next())
-    (0, Some(')')) => raise Unexpected_Right
-    (n, Some(')')) => continue (n - 1, s.next())
-    (_, Some(c))   => raise Invalid_Char(c)
+  for n = 0, next = s.next() {
+    match (n, next) {
+      (0, None)      => break
+      (n, None)      => raise Unmatched_Left
+      (n, Some('(')) => continue n + 1, s.next()
+      (0, Some(')')) => raise Unexpected_Right
+      (n, Some(')')) => continue n - 1, s.next()
+      (_, Some(c))   => raise Invalid_Char(c)
+    }
   }
 }
 
 fn run_poly(input_sequence : Array[String]) -> Unit {
   let input = Input::new()
-  run_async(fn () {
+  run_async(() => {
     try {
       is_balanced_poly(input)
     } catch {
       err => println(err)
-    } else {
+    } noraise {
       _ => println("is balanced")
     }
   })
@@ -85,7 +87,7 @@ fn run_poly(input_sequence : Array[String]) -> Unit {
     input.terminate()
   } catch {
     err => println("sender received error: \{err}")
-  } else {
+  } noraise {
     _ => println("input closed succesfully")
   }
 }
@@ -101,24 +103,26 @@ fn init {
 
 // check if the parethesis in a stream is balanced
 async fn is_balanced_obj(s : &Stream) -> Unit raise Err {
-  loop (0, s.next()) {
-    (0, None     ) => ()
-    (n, None     ) => raise Unmatched_Left
-    (n, Some('(')) => continue (n + 1, s.next())
-    (0, Some(')')) => raise Unexpected_Right
-    (n, Some(')')) => continue (n - 1, s.next())
-    (_, Some(c)  ) => raise Invalid_Char(c)
+  for n = 0, next = s.next() {
+    match (n, next) {
+      (0, None     ) => break
+      (n, None     ) => raise Unmatched_Left
+      (n, Some('(')) => continue n + 1, s.next()
+      (0, Some(')')) => raise Unexpected_Right
+      (n, Some(')')) => continue n - 1, s.next()
+      (_, Some(c)  ) => raise Invalid_Char(c)
+    }
   }
 }
 
 fn run_obj(input_sequence : Array[String]) -> Unit {
   let input = Input::new()
-  run_async(fn () {
+  run_async(() => {
     try {
       is_balanced_obj(input)
     } catch {
       err => println(err)
-    } else {
+    } noraise {
       _ => println("is balanced")
     }
   })
@@ -130,7 +134,7 @@ fn run_obj(input_sequence : Array[String]) -> Unit {
     input.terminate()
   } catch {
     err => println("sender received error: \{err}")
-  } else {
+  } noraise {
     _ => println("input closed succesfully")
   }
 }
@@ -142,4 +146,20 @@ fn init {
   run_obj([ "(((", ")(()", "))" ])
   println("===")
   run_obj([ "(()", "))()", "()" ])
+}
+
+impl Show for NoConsumer with output(self, logger) {
+  logger.write_string("NoConsumer")
+}
+
+impl Show for Err with output(self, logger) {
+  match self {
+    Unmatched_Left => logger.write_string("Unmatched_Left")
+    Unexpected_Right => logger.write_string("Unexpected_Right")
+    Invalid_Char(v0) => {
+      logger.write_string("Invalid_Char(")
+      Show::output(v0, logger)
+      logger.write_string(")")
+    }
+  }
 }

@@ -4,10 +4,12 @@ enum E {
   A
   B(Int)
   C(Double, Double)
-} derive(Show)
+} derive(Debug)
 
 ///|
-suberror X Int derive(Show)
+suberror X {
+  X(Int)
+} derive(Debug)
 
 ///|
 fn f(i : Int) -> E raise X {
@@ -24,8 +26,17 @@ fn f(i : Int) -> E raise X {
 
 ///|
 fn main {
-  println(try? f(5))
-  println(try? f(15))
-  println(try? f(25))
-  println(try? f(35))
+  debug(to_result(() => f(5)))
+  debug(to_result(() => f(15)))
+  debug(to_result(() => f(25)))
+  debug(to_result(() => f(35)))
+}
+
+fn[T, E : Error] to_result(f : () -> T raise E) -> Result[T, E] {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
 }

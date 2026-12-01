@@ -1,5 +1,5 @@
 trait I {
-  f(Self, x~ : Int, opt? : Int) -> Unit = _
+  fn f(Self, x~ : Int, opt? : Int) -> Unit = _
 }
 
 impl I with f(_self, x~, opt? = x + 1) {
@@ -11,7 +11,7 @@ struct T2 (Int)
 
 impl I for T1 with f(_self, x~, opt?) {
   ignore(x)
-  println(opt)
+  debug(opt)
 }
 
 impl I for T2

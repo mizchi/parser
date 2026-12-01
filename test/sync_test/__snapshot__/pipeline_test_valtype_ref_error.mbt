@@ -5,10 +5,12 @@ struct S {
   b : Bytes
   c : Int64?
   d : Bool
-} derive(Show)
+} derive(Debug)
 
 ///|
-suberror E Int derive(Show)
+suberror E {
+  E(Int)
+} derive(Debug)
 
 ///|
 fn make_s(i : Int) -> S raise E {
@@ -26,6 +28,15 @@ fn make_s(i : Int) -> S raise E {
 
 ///|
 fn main {
-  println(try? make_s(-1))
-  println(try? make_s(5))
+  debug(to_result(() => make_s(-1)))
+  debug(to_result(() => make_s(5)))
+}
+
+fn[T, E : Error] to_result(f : () -> T raise E) -> Result[T, E] {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
 }

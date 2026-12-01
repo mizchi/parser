@@ -1,4 +1,6 @@
-async fn[T] callcc(cb : ((T) -> Unit) -> Unit) -> T noraise = "%async.suspend"
+//!build: -w -20
+
+async fn[T] callcc(cb : ((T) -> Unit) -> Unit) -> T noraise + nocancel = "%async.suspend"
 fn run_async(f : async () -> Unit noraise) -> Unit = "%async.run"
 
 struct Generator[Elem] {
@@ -9,7 +11,7 @@ struct Generator[Elem] {
 fn[Elem] Generator::spawn(f : async (Generator[Elem]) -> Unit noraise) -> Generator[Elem] {
   let gen = { value: None, next: panic }
   gen.next = fn () {
-    run_async(fn () {
+    run_async(() => {
       f(gen)
       gen.value = None
       // [code] will probably capture [coro] itself, forming a cycle,
@@ -36,19 +38,11 @@ fn[Elem] Generator::next(self : Generator[Elem]) -> Elem? {
 }
 
 fn[Elem] Generator::iter(self : Generator[Elem]) -> Iter[Elem] {
-  Iter::new(fn (yield_) {
-    loop self.next() {
-      None => IterContinue
-      Some(v) => {
-        if yield_(v) == IterEnd { return IterEnd }
-        continue self.next()
-      }
-    }
-  })
+  Iter::new(() => self.next())
 }
 
 fn init {
-  let gen = Generator::spawn(fn (self) {
+  let gen = Generator::spawn(self => {
     for i = 0; i < 10; i = i + 1 {
       self.produce_value(i)
     }

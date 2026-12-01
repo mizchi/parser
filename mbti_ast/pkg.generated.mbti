@@ -1,81 +1,90 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonbitlang/parser/mbti_ast"
 
-import(
-  "moonbitlang/core/list"
-  "moonbitlang/parser/basic"
-  "moonbitlang/parser/syntax"
-)
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitlang/core/list",
+  "moonbitlang/lexer/basic",
+  "moonbitlang/parser/attribute",
+  "moonbitlang/parser/syntax",
+}
 
 // Values
 
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub(all) enum AliasSig {
-  TypeAlias(name~ : Name, type_params~ : @list.List[TypeParamNoConstraints], type_~ : @syntax.Type, vis~ : @syntax.Visibility)
-  TraitAlias(name~ : Name, trait_name~ : QualifiedName, vis~ : @syntax.Visibility)
-  FnAlias(name~ : Name, type_name~ : QualifiedName, loc~ : @basic.Location)
+  TypeAlias(name~ : Name, type_params~ : @list.List[TypeParamNoConstraints], type_~ : @syntax.Type, vis~ : @syntax.Visibility, attrs~ : @list.List[@attribute.Attribute])
+  Using(pkg~ : Name, target~ : Name, name~ : Name?, kind~ : @syntax.UsingKind, attrs~ : @list.List[@attribute.Attribute])
+  FuncAlias(name~ : Name, type_name~ : Name, attrs~ : @list.List[@attribute.Attribute])
 }
-pub impl ToJson for AliasSig
 
+#derive(@debug.Debug)
 pub(all) struct ConstSig {
   name : Name
   type_ : @syntax.Type
   value : @syntax.Constant
+  attrs : @list.List[@attribute.Attribute]
 }
-pub impl ToJson for ConstSig
 
+#derive(@debug.Debug)
 pub(all) struct FuncSig {
-  attr : @list.List[(String, String?, String)]
-  type_name : Name?
+  attrs : @list.List[@attribute.Attribute]
+  type_name : MethodSelfType?
   name : Name
-  params : @list.List[Parameter]
+  params : @list.List[@syntax.Parameter]
   return_ : (@syntax.Type, @syntax.ErrorType)
+  nocancel_ : @basic.Location?
   type_params : @list.List[TypeParamWithConstraints]
+  is_async : @basic.Location?
 }
-pub impl ToJson for FuncSig
 
-pub(all) enum ImplSig {
-  Trait(type_params~ : @list.List[TypeParamWithConstraints], type_~ : @syntax.Type, trait_name~ : QualifiedName)
-  DefaultImpl(trait_name~ : Name, method_name~ : Name)
+#derive(@debug.Debug)
+pub(all) struct ImplSig {
+  type_params : @list.List[TypeParamWithConstraints]
+  type_ : @syntax.Type
+  trait_name : QualifiedName
+  attrs : @list.List[@attribute.Attribute]
 }
-pub impl ToJson for ImplSig
 
+#derive(@debug.Debug)
 pub(all) struct Mbti {
   package_name : String
   imports : @list.List[PackageImport]
   sigs : @list.List[(Sig, @basic.Location)]
+  loc : @basic.Location
+  base_pos : @basic.BasePos
 }
-pub impl ToJson for Mbti
 
+#derive(@debug.Debug)
+pub(all) struct MethodSelfType {
+  name : @syntax.LongIdent
+  is_object : Bool
+  loc : @basic.Location
+}
+
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct Name {
   name : String
   loc : @basic.Location
 }
-pub impl ToJson for Name
 
+#derive(@debug.Debug)
 pub(all) struct PackageImport {
   name : String
   alias_ : String?
 }
-pub impl ToJson for PackageImport
 
-pub(all) enum Parameter {
-  Positional(@syntax.Type)
-  Labelled(@syntax.Label, @syntax.Type)
-  Autofill(@syntax.Label, @syntax.Type)
-  OptionalDefault(@syntax.Label, @syntax.Type)
-  OptionalOption(@syntax.Label, @syntax.Type)
-}
-pub impl ToJson for Parameter
-
+#derive(@debug.Debug)
 pub(all) struct QualifiedName {
   name : @syntax.LongIdent
   loc : @basic.Location
 }
-pub impl ToJson for QualifiedName
 
+#derive(@debug.Debug)
 pub(all) enum Sig {
   Func(FuncSig)
   Type(TypeSig)
@@ -85,57 +94,74 @@ pub(all) enum Sig {
   Const(ConstSig)
   Value(ValueSig)
 }
-pub impl ToJson for Sig
+pub fn Sig::attrs(Self) -> @list.List[@attribute.Attribute]
 
-pub(all) enum TraitMethodParameter {
-  Positional(@syntax.Type)
-  Labelled(@syntax.Label, @syntax.Type)
-}
-pub impl ToJson for TraitMethodParameter
-
+#derive(@debug.Debug)
 pub(all) struct TraitMethodSig {
   name : Name
-  params : @list.List[TraitMethodParameter]
+  type_params : @list.List[TypeParamWithConstraints]
+  params : @list.List[@syntax.Parameter]
+  is_async : @basic.Location?
   has_default : Bool
   return_ : (@syntax.Type, @syntax.ErrorType)
+  nocancel_ : @basic.Location?
+  attrs : @list.List[@attribute.Attribute]
 }
-pub impl ToJson for TraitMethodSig
 
+#derive(@debug.Debug)
 pub(all) struct TraitSig {
   name : Name
   super_traits : @list.List[QualifiedName]
   methods : @list.List[TraitMethodSig]
   vis : @syntax.Visibility
+  attrs : @list.List[@attribute.Attribute]
 }
-pub impl ToJson for TraitSig
 
+#derive(@debug.Debug)
+pub(all) enum TypeDefinition {
+  Abstract
+  Newtype(@syntax.Type)
+  TupleStruct(@list.List[@syntax.Type])
+  Error(@syntax.ExceptionDecl)
+  ExtensibleEnum(@list.List[@syntax.ConstrDecl])
+  ExtendEnum(target~ : QualifiedName, constructors~ : @list.List[@syntax.ConstrDecl])
+  Variant(@list.List[@syntax.ConstrDecl])
+  Record(fields~ : @list.List[@syntax.FieldDecl])
+  Alias(@syntax.Type)
+}
+
+#derive(@debug.Debug)
 pub(all) enum TypeParamNoConstraints {
   Name(Name)
   Underscore(@basic.Location)
 }
-pub impl ToJson for TypeParamNoConstraints
 
+#derive(@debug.Debug)
 pub(all) struct TypeParamWithConstraints {
   name : Name
   constraints : @list.List[QualifiedName]
 }
-pub impl ToJson for TypeParamWithConstraints
 
+#derive(@debug.Debug)
 pub(all) struct TypeSig {
   name : Name
   type_params : @list.List[TypeParamNoConstraints]
-  components : @syntax.TypeDesc
+  components : TypeDefinition
   vis : @syntax.Visibility
+  attrs : @list.List[@attribute.Attribute]
+  derives : @list.List[QualifiedName]
 }
-pub impl ToJson for TypeSig
 
+#derive(@debug.Debug)
 pub(all) struct ValueSig {
   name : Name
   type_ : @syntax.Type
+  attrs : @list.List[@attribute.Attribute]
 }
-pub impl ToJson for ValueSig
 
 // Type aliases
+pub type Attributes = @list.List[@attribute.Attribute]
+
 pub using @syntax {type Constant}
 
 pub using @syntax {type ConstrDecl}
@@ -154,6 +180,8 @@ pub using @syntax {type FieldName}
 
 pub using @syntax {type Label}
 
+pub using @syntax {type Parameter}
+
 pub using @syntax {type LongIdent as QualifiedIdent}
 
 pub using @syntax {type Type}
@@ -163,4 +191,3 @@ pub using @syntax {type TypeDesc}
 pub using @syntax {type Visibility}
 
 // Traits
-

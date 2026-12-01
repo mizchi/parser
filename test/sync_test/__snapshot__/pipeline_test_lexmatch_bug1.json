@@ -1,312 +1,518 @@
-{
-  "type": "Program",
-  "body": [
-    {
-      "type": "Impl::TopFuncDef",
+[
+  {
+    "kind": "Impl::TopFuncDef",
+    "loc": null,
+    "children": {
       "fun_decl": {
-        "type": "FunDecl",
-        "type_name": null,
-        "name": {
-          "type": "Binder",
-          "name": "init",
-          "loc": null
-        },
-        "has_error": null,
-        "is_async": null,
-        "decl_params": null,
-        "params_loc": null,
-        "quantifiers": [],
-        "return_type": null,
-        "error_type": {
-          "type": "ErrorType::NoErrorType"
-        },
-        "vis": {
-          "type": "Visibility::Default"
-        },
-        "attrs": [],
-        "doc": ""
-      },
-      "decl_body": {
-        "type": "DeclBody::DeclBody",
-        "local_types": [],
-        "expr": {
-          "type": "Expr::Let",
-          "pattern": {
-            "type": "Pattern::Any",
-            "loc": null
-          },
-          "expr": {
-            "type": "Expr::Lexmatch",
-            "strategy": {
-              "type": "Label",
-              "name": "longest",
-              "loc": null
-            },
-            "expr": {
-              "type": "Expr::Constant",
-              "c": {
-                "type": "Constant::String",
-                "0": ""
-              },
-              "loc": null
-            },
-            "match_loc": null,
-            "cases": [
-              {
-                "type": "LexCase",
-                "pat": [
-                  {
-                    "type": "LexTopPattern::Pattern",
-                    "0": {
-                      "type": "LexPattern::Sequence",
-                      "pats": [
-                        {
-                          "type": "LexPattern::Alias",
-                          "pat": {
-                            "type": "LexPattern::Regex",
-                            "lit": "[0-9]{2}",
-                            "loc": null
-                          },
-                          "binder": {
-                            "type": "Binder",
-                            "name": "_hour_str",
-                            "loc": null
-                          },
-                          "loc": null
-                        },
-                        {
-                          "type": "LexPattern::Regex",
-                          "lit": ":",
-                          "loc": null
-                        },
-                        {
-                          "type": "LexPattern::Alias",
-                          "pat": {
-                            "type": "LexPattern::Regex",
-                            "lit": "[0-9]{2}",
-                            "loc": null
-                          },
-                          "binder": {
-                            "type": "Binder",
-                            "name": "_minute_str",
-                            "loc": null
-                          },
-                          "loc": null
-                        }
-                      ],
-                      "loc": null
-                    }
-                  }
-                ],
-                "pat_loc": null,
-                "body": {
-                  "type": "Expr::Constant",
-                  "c": {
-                    "type": "Constant::Int",
-                    "0": "1"
-                  },
-                  "loc": null
-                }
-              },
-              {
-                "type": "LexCase",
-                "pat": [
-                  {
-                    "type": "LexTopPattern::Pattern",
-                    "0": {
-                      "type": "LexPattern::Sequence",
-                      "pats": [
-                        {
-                          "type": "LexPattern::Alias",
-                          "pat": {
-                            "type": "LexPattern::Regex",
-                            "lit": "[0-9]{2}",
-                            "loc": null
-                          },
-                          "binder": {
-                            "type": "Binder",
-                            "name": "_hour_str",
-                            "loc": null
-                          },
-                          "loc": null
-                        },
-                        {
-                          "type": "LexPattern::Regex",
-                          "lit": ":",
-                          "loc": null
-                        },
-                        {
-                          "type": "LexPattern::Alias",
-                          "pat": {
-                            "type": "LexPattern::Regex",
-                            "lit": "[0-9]{2}",
-                            "loc": null
-                          },
-                          "binder": {
-                            "type": "Binder",
-                            "name": "_minute_str",
-                            "loc": null
-                          },
-                          "loc": null
-                        },
-                        {
-                          "type": "LexPattern::Regex",
-                          "lit": ":",
-                          "loc": null
-                        },
-                        {
-                          "type": "LexPattern::Alias",
-                          "pat": {
-                            "type": "LexPattern::Regex",
-                            "lit": "[0-9]{2}",
-                            "loc": null
-                          },
-                          "binder": {
-                            "type": "Binder",
-                            "name": "_second_str",
-                            "loc": null
-                          },
-                          "loc": null
-                        }
-                      ],
-                      "loc": null
-                    }
-                  }
-                ],
-                "pat_loc": null,
-                "body": {
-                  "type": "Expr::Constant",
-                  "c": {
-                    "type": "Constant::Int",
-                    "0": "2"
-                  },
-                  "loc": null
-                }
-              },
-              {
-                "type": "LexCase",
-                "pat": [
-                  {
-                    "type": "LexTopPattern::Pattern",
-                    "0": {
-                      "type": "LexPattern::Sequence",
-                      "pats": [
-                        {
-                          "type": "LexPattern::Alias",
-                          "pat": {
-                            "type": "LexPattern::Regex",
-                            "lit": "[0-9]{2}",
-                            "loc": null
-                          },
-                          "binder": {
-                            "type": "Binder",
-                            "name": "_hour_str",
-                            "loc": null
-                          },
-                          "loc": null
-                        },
-                        {
-                          "type": "LexPattern::Regex",
-                          "lit": ":",
-                          "loc": null
-                        },
-                        {
-                          "type": "LexPattern::Alias",
-                          "pat": {
-                            "type": "LexPattern::Regex",
-                            "lit": "[0-9]{2}",
-                            "loc": null
-                          },
-                          "binder": {
-                            "type": "Binder",
-                            "name": "_minute_str",
-                            "loc": null
-                          },
-                          "loc": null
-                        },
-                        {
-                          "type": "LexPattern::Regex",
-                          "lit": ":",
-                          "loc": null
-                        },
-                        {
-                          "type": "LexPattern::Alias",
-                          "pat": {
-                            "type": "LexPattern::Regex",
-                            "lit": "[0-9]{2}",
-                            "loc": null
-                          },
-                          "binder": {
-                            "type": "Binder",
-                            "name": "_second_str",
-                            "loc": null
-                          },
-                          "loc": null
-                        },
-                        {
-                          "type": "LexPattern::Regex",
-                          "lit": ".",
-                          "loc": null
-                        },
-                        {
-                          "type": "LexPattern::Alias",
-                          "pat": {
-                            "type": "LexPattern::Regex",
-                            "lit": "[0-9]{1,9}",
-                            "loc": null
-                          },
-                          "binder": {
-                            "type": "Binder",
-                            "name": "_nanosecond_str",
-                            "loc": null
-                          },
-                          "loc": null
-                        }
-                      ],
-                      "loc": null
-                    }
-                  }
-                ],
-                "pat_loc": null,
-                "body": {
-                  "type": "Expr::Constant",
-                  "c": {
-                    "type": "Constant::Int",
-                    "0": "3"
-                  },
-                  "loc": null
-                }
-              },
-              {
-                "type": "LexCase",
-                "pat": [
-                  {
-                    "type": "LexTopPattern::Wildcard",
-                    "loc": null
-                  }
-                ],
-                "pat_loc": null,
-                "body": {
-                  "type": "Expr::Constant",
-                  "c": {
-                    "type": "Constant::Int",
-                    "0": "4"
-                  },
-                  "loc": null
-                }
-              }
-            ],
-            "loc": null
-          },
-          "body": {
-            "type": "Expr::Unit",
+        "kind": "FunDecl",
+        "loc": null,
+        "children": {
+          "type_name": null,
+          "name": {
+            "kind": "Binder",
             "loc": null,
-            "faked": true
+            "children": {
+              "name": "init"
+            }
           },
-          "loc": null
+          "has_error": null,
+          "is_async": null,
+          "decl_params": null,
+          "quantifiers": {
+            "kind": "FunDecl::QuantifierList",
+            "loc": null,
+            "children": []
+          },
+          "return_type": null,
+          "error_type": {
+            "kind": "ErrorType::NoErrorType",
+            "loc": null,
+            "children": {}
+          },
+          "vis": {
+            "kind": "Visibility::Default",
+            "loc": null,
+            "children": {}
+          },
+          "attrs": {
+            "kind": "FunDecl::AttrList",
+            "loc": null,
+            "children": []
+          },
+          "doc": ""
         }
       },
-      "loc": null
+      "where_clause": null,
+      "decl_body": {
+        "kind": "DeclBody::DeclBody",
+        "loc": null,
+        "children": {
+          "expr": {
+            "kind": "Expr::Let",
+            "loc": null,
+            "children": {
+              "pattern": {
+                "kind": "Pattern::Any",
+                "loc": null,
+                "children": {}
+              },
+              "expr": {
+                "kind": "Expr::Lexscan",
+                "loc": null,
+                "children": {
+                  "streaming": false,
+                  "strategy": {
+                    "kind": "Label",
+                    "loc": null,
+                    "children": {
+                      "name": "longest"
+                    }
+                  },
+                  "expr": {
+                    "kind": "Expr::Constant",
+                    "loc": null,
+                    "children": {
+                      "constant": {
+                        "kind": "Constant::String",
+                        "loc": null,
+                        "children": {
+                          "value": ""
+                        }
+                      }
+                    }
+                  },
+                  "cases": {
+                    "kind": "Expr::Lexscan::CaseList",
+                    "loc": null,
+                    "children": [
+                      {
+                        "kind": "LexscanCase",
+                        "loc": null,
+                        "children": {
+                          "pat": {
+                            "kind": "LexscanCasePattern::Pattern",
+                            "loc": null,
+                            "children": {
+                              "value": {
+                                "kind": "RegexPattern::Sequence",
+                                "loc": null,
+                                "children": {
+                                  "pat1": {
+                                    "kind": "RegexPattern::Sequence",
+                                    "loc": null,
+                                    "children": {
+                                      "pat1": {
+                                        "kind": "RegexPattern::Alias",
+                                        "loc": null,
+                                        "children": {
+                                          "pat": {
+                                            "kind": "RegexPattern::Literal",
+                                            "loc": null,
+                                            "children": {
+                                              "lit": "^[0-9]{2}"
+                                            }
+                                          },
+                                          "binder": {
+                                            "kind": "Binder",
+                                            "loc": null,
+                                            "children": {
+                                              "name": "_hour_str"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "pat2": {
+                                        "kind": "RegexPattern::Literal",
+                                        "loc": null,
+                                        "children": {
+                                          "lit": ":"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "pat2": {
+                                    "kind": "RegexPattern::Alias",
+                                    "loc": null,
+                                    "children": {
+                                      "pat": {
+                                        "kind": "RegexPattern::Literal",
+                                        "loc": null,
+                                        "children": {
+                                          "lit": "[0-9]{2}$"
+                                        }
+                                      },
+                                      "binder": {
+                                        "kind": "Binder",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "_minute_str"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "bindings": {
+                            "kind": "LexscanCase::BindingList",
+                            "loc": null,
+                            "children": []
+                          },
+                          "body": {
+                            "kind": "Expr::Constant",
+                            "loc": null,
+                            "children": {
+                              "constant": {
+                                "kind": "Constant::Int",
+                                "loc": null,
+                                "children": {
+                                  "value": "1"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "kind": "LexscanCase",
+                        "loc": null,
+                        "children": {
+                          "pat": {
+                            "kind": "LexscanCasePattern::Pattern",
+                            "loc": null,
+                            "children": {
+                              "value": {
+                                "kind": "RegexPattern::Sequence",
+                                "loc": null,
+                                "children": {
+                                  "pat1": {
+                                    "kind": "RegexPattern::Sequence",
+                                    "loc": null,
+                                    "children": {
+                                      "pat1": {
+                                        "kind": "RegexPattern::Sequence",
+                                        "loc": null,
+                                        "children": {
+                                          "pat1": {
+                                            "kind": "RegexPattern::Sequence",
+                                            "loc": null,
+                                            "children": {
+                                              "pat1": {
+                                                "kind": "RegexPattern::Alias",
+                                                "loc": null,
+                                                "children": {
+                                                  "pat": {
+                                                    "kind": "RegexPattern::Literal",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "lit": "^[0-9]{2}"
+                                                    }
+                                                  },
+                                                  "binder": {
+                                                    "kind": "Binder",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "name": "_hour_str"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "pat2": {
+                                                "kind": "RegexPattern::Literal",
+                                                "loc": null,
+                                                "children": {
+                                                  "lit": ":"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "pat2": {
+                                            "kind": "RegexPattern::Alias",
+                                            "loc": null,
+                                            "children": {
+                                              "pat": {
+                                                "kind": "RegexPattern::Literal",
+                                                "loc": null,
+                                                "children": {
+                                                  "lit": "[0-9]{2}"
+                                                }
+                                              },
+                                              "binder": {
+                                                "kind": "Binder",
+                                                "loc": null,
+                                                "children": {
+                                                  "name": "_minute_str"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "pat2": {
+                                        "kind": "RegexPattern::Literal",
+                                        "loc": null,
+                                        "children": {
+                                          "lit": ":"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "pat2": {
+                                    "kind": "RegexPattern::Alias",
+                                    "loc": null,
+                                    "children": {
+                                      "pat": {
+                                        "kind": "RegexPattern::Literal",
+                                        "loc": null,
+                                        "children": {
+                                          "lit": "[0-9]{2}$"
+                                        }
+                                      },
+                                      "binder": {
+                                        "kind": "Binder",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "_second_str"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "bindings": {
+                            "kind": "LexscanCase::BindingList",
+                            "loc": null,
+                            "children": []
+                          },
+                          "body": {
+                            "kind": "Expr::Constant",
+                            "loc": null,
+                            "children": {
+                              "constant": {
+                                "kind": "Constant::Int",
+                                "loc": null,
+                                "children": {
+                                  "value": "2"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "kind": "LexscanCase",
+                        "loc": null,
+                        "children": {
+                          "pat": {
+                            "kind": "LexscanCasePattern::Pattern",
+                            "loc": null,
+                            "children": {
+                              "value": {
+                                "kind": "RegexPattern::Sequence",
+                                "loc": null,
+                                "children": {
+                                  "pat1": {
+                                    "kind": "RegexPattern::Sequence",
+                                    "loc": null,
+                                    "children": {
+                                      "pat1": {
+                                        "kind": "RegexPattern::Sequence",
+                                        "loc": null,
+                                        "children": {
+                                          "pat1": {
+                                            "kind": "RegexPattern::Sequence",
+                                            "loc": null,
+                                            "children": {
+                                              "pat1": {
+                                                "kind": "RegexPattern::Sequence",
+                                                "loc": null,
+                                                "children": {
+                                                  "pat1": {
+                                                    "kind": "RegexPattern::Sequence",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "pat1": {
+                                                        "kind": "RegexPattern::Alias",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "pat": {
+                                                            "kind": "RegexPattern::Literal",
+                                                            "loc": null,
+                                                            "children": {
+                                                              "lit": "^[0-9]{2}"
+                                                            }
+                                                          },
+                                                          "binder": {
+                                                            "kind": "Binder",
+                                                            "loc": null,
+                                                            "children": {
+                                                              "name": "_hour_str"
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      "pat2": {
+                                                        "kind": "RegexPattern::Literal",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "lit": ":"
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "pat2": {
+                                                    "kind": "RegexPattern::Alias",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "pat": {
+                                                        "kind": "RegexPattern::Literal",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "lit": "[0-9]{2}"
+                                                        }
+                                                      },
+                                                      "binder": {
+                                                        "kind": "Binder",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "name": "_minute_str"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "pat2": {
+                                                "kind": "RegexPattern::Literal",
+                                                "loc": null,
+                                                "children": {
+                                                  "lit": ":"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "pat2": {
+                                            "kind": "RegexPattern::Alias",
+                                            "loc": null,
+                                            "children": {
+                                              "pat": {
+                                                "kind": "RegexPattern::Literal",
+                                                "loc": null,
+                                                "children": {
+                                                  "lit": "[0-9]{2}"
+                                                }
+                                              },
+                                              "binder": {
+                                                "kind": "Binder",
+                                                "loc": null,
+                                                "children": {
+                                                  "name": "_second_str"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "pat2": {
+                                        "kind": "RegexPattern::Literal",
+                                        "loc": null,
+                                        "children": {
+                                          "lit": "\\."
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "pat2": {
+                                    "kind": "RegexPattern::Alias",
+                                    "loc": null,
+                                    "children": {
+                                      "pat": {
+                                        "kind": "RegexPattern::Literal",
+                                        "loc": null,
+                                        "children": {
+                                          "lit": "[0-9]{1,9}$"
+                                        }
+                                      },
+                                      "binder": {
+                                        "kind": "Binder",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "_nanosecond_str"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "bindings": {
+                            "kind": "LexscanCase::BindingList",
+                            "loc": null,
+                            "children": []
+                          },
+                          "body": {
+                            "kind": "Expr::Constant",
+                            "loc": null,
+                            "children": {
+                              "constant": {
+                                "kind": "Constant::Int",
+                                "loc": null,
+                                "children": {
+                                  "value": "3"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "kind": "LexscanCase",
+                        "loc": null,
+                        "children": {
+                          "pat": {
+                            "kind": "LexscanCasePattern::Wildcard",
+                            "loc": null,
+                            "children": {}
+                          },
+                          "bindings": {
+                            "kind": "LexscanCase::BindingList",
+                            "loc": null,
+                            "children": []
+                          },
+                          "body": {
+                            "kind": "Expr::Constant",
+                            "loc": null,
+                            "children": {
+                              "constant": {
+                                "kind": "Constant::Int",
+                                "loc": null,
+                                "children": {
+                                  "value": "4"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "body": {
+                "kind": "Expr::Unit",
+                "loc": null,
+                "children": {
+                  "faked": true
+                }
+              }
+            }
+          }
+        }
+      }
     }
-  ]
-}
+  }
+]

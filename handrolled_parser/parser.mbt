@@ -9,21 +9,10 @@ fn State::peek_spos_with_parsed(
   self : Self,
   parsed~ : @syntax.Expr?,
 ) -> Position {
-  match parsed {
-    None => self.peek_spos()
-    Some(e) => e.loc().start
-  }
-}
-
-///|
-fn State::parse_optional_bang(self : Self) -> Location? {
-  match self.peek_token() {
-    EXCLAMATION => {
-      let loc = self.peek_location()
-      self.skip()
-      Some(loc)
-    }
-    _ => None
+  if parsed is Some(e) {
+    e.loc().start
+  } else {
+    self.peek_spos()
   }
 }
 
@@ -35,12 +24,12 @@ fn State::parse_attributes(self : Self) -> List[Attribute] {
     result.push(Attribute::new(loc~, content))
     self.skip()
   }
-  @list.from_array(result)
+  List(result)
 }
 
 ///|
 fn State::parse_toplevel(self : Self) -> Impls {
-  guard self.mode is Normal else { @list.new() }
+  guard self.mode is Normal else { List([]) }
   let result = []
   self.push_sync(TK_EOF)
   while self.mode is Normal && !(self.peek_token() is EOF) {
@@ -54,9 +43,9 @@ fn State::parse_toplevel(self : Self) -> Impls {
           self.panic() |> ignore
           let loc = self.peek_location()
           let report : Report = if first_impl_.contains(other.kind()) {
-            { loc, msg: "Missing newline here." }
+            { loc, msg: "Missing newline here.", }
           } else {
-            { loc, msg: "Unexpected token here." }
+            { loc, msg: "Unexpected token here.", }
           }
           self.report_error(report)
         }
@@ -65,7 +54,7 @@ fn State::parse_toplevel(self : Self) -> Impls {
     self.pop_syncs(first_impl_)
   }
   self.pop_sync(TK_EOF)
-  @list.from_array(result)
+  List(result)
 }
 
 ///|
@@ -80,6 +69,10 @@ fn State::parse_qual_lident(
     LIDENT(id) => {
       self.skip()
       Ident(name=id)
+    }
+    EXTEND => {
+      self.skip()
+      Ident(name="extend")
     }
     UIDENT(_) => {
       // error recovery
@@ -101,12 +94,46 @@ fn State::parse_qual_lident(
 }
 
 ///|
-fn State::parse_qual_luident(self : Self) -> @syntax.LongIdent {
+fn State::parse_qual_uident(self : Self) -> @syntax.LongIdent {
   guard self.mode is Normal else { @syntax.LongIdent::dummy() }
   match self.peek_token() {
-    LIDENT(id) | UIDENT(id) => {
+    UIDENT(id) => {
       self.skip()
       Ident(name=id)
+    }
+    PACKAGE_NAME(pkg) => {
+      self.skip()
+      let id = self.expect_dot_uident(context="qualified upper identifier")
+      Dot(pkg~, id~)
+    }
+    other => {
+      let loc = self.peek_location()
+      self.report_unexpected(other, [TK_UIDENT, TK_PACKAGE_NAME], loc)
+      self.panic() |> ignore
+      @syntax.LongIdent::dummy()
+    }
+  }
+}
+
+///|
+fn State::parse_qual_type_ident(
+  self : Self,
+  context~ : String,
+) -> @syntax.LongIdent {
+  guard self.mode is Normal else { @syntax.LongIdent::dummy() }
+  match self.peek_token() {
+    UIDENT(id) => {
+      self.skip()
+      Ident(name=id)
+    }
+    LIDENT(id) => {
+      let loc = self.peek_location()
+      self.skip()
+      self.report_error({
+        loc,
+        msg: "Unexpected lowercase identifier \{id}, expected uppercase identifier in \{context}.",
+      })
+      @syntax.LongIdent::dummy()
     }
     PACKAGE_NAME(pkg) => {
       self.skip()
@@ -125,7 +152,41 @@ fn State::parse_qual_luident(self : Self) -> @syntax.LongIdent {
     }
     other => {
       let loc = self.peek_location()
-      self.report_unexpected(other, first_qual_luident, loc)
+      self.report_unexpected(other, [TK_UIDENT, TK_PACKAGE_NAME], loc)
+      self.panic() |> ignore
+      @syntax.LongIdent::dummy()
+    }
+  }
+}
+
+///|
+fn State::parse_qual_extenum_target(
+  self : Self,
+  context~ : String,
+) -> @syntax.LongIdent {
+  guard self.mode is Normal else { @syntax.LongIdent::dummy() }
+  match self.peek_token() {
+    UIDENT(id) => {
+      self.skip()
+      Ident(name=id)
+    }
+    LIDENT(id) => {
+      let loc = self.peek_location()
+      self.skip()
+      self.report_error({
+        loc,
+        msg: "Unexpected lowercase identifier \{id}, expected uppercase identifier in \{context}.",
+      })
+      @syntax.LongIdent::dummy()
+    }
+    PACKAGE_NAME(pkg) => {
+      self.skip()
+      let id = self.expect_dot_uident(context~)
+      Dot(pkg~, id~)
+    }
+    other => {
+      let loc = self.peek_location()
+      self.report_unexpected(other, [TK_UIDENT, TK_PACKAGE_NAME], loc)
       self.panic() |> ignore
       @syntax.LongIdent::dummy()
     }
@@ -140,6 +201,10 @@ fn State::parse_luident(self : Self) -> String {
       self.skip()
       id
     }
+    EXTEND => {
+      self.skip()
+      "extend"
+    }
     other => {
       let loc = self.peek_location()
       self.report_unexpected(other, first_luident, loc)
@@ -152,17 +217,17 @@ fn State::parse_luident(self : Self) -> String {
 ///|
 fn State::parse_binder(self : Self, context~ : String) -> @syntax.Binder {
   if self.mode is Panic(loc~, ..) {
-    return { name: "", loc }
+    return { name: "", loc, }
   }
   let loc = self.peek_location()
   let name = self.expect_lident(context~)
-  { name, loc }
+  { name, loc, }
 }
 
 ///|
 fn State::parse_type_name(self : Self) -> @syntax.TypeName {
   if self.mode is Panic(loc~, ..) {
-    return { name: @syntax.LongIdent::dummy(), is_object: false, loc }
+    return { name: @syntax.LongIdent::dummy(), is_object: false, loc, }
   }
   let spos = self.peek_spos()
   let is_object = match self.peek_token() {
@@ -172,36 +237,47 @@ fn State::parse_type_name(self : Self) -> @syntax.TypeName {
     }
     _ => false
   }
-  let name = self.parse_qual_luident()
+  let name = self.parse_qual_type_ident(context="type name")
   let loc = self.loc_start_with(spos)
-  { name, is_object, loc }
+  { name, is_object, loc, }
+}
+
+///|
+fn State::parse_extenum_target(self : Self) -> @syntax.TypeName {
+  if self.mode is Panic(loc~, ..) {
+    return { name: @syntax.LongIdent::dummy(), is_object: false, loc, }
+  }
+  let spos = self.peek_spos()
+  let name = self.parse_qual_extenum_target(context="extenum target")
+  let loc = self.loc_start_with(spos)
+  { name, is_object: false, loc, }
 }
 
 ///|
 fn State::parse_fun_binder(self : Self) -> (@syntax.TypeName?, @syntax.Binder) {
   if self.mode is Panic(loc~, ..) {
-    return (None, { name: "", loc })
+    return (None, { name: "", loc, })
   }
   fn parse_qual_with_coloncolon() {
     let type_name = self.parse_type_name()
     self.expect_token(TK_COLONCOLON)
     let loc_func_name = self.peek_location()
-    let func_name = self.expect_lident(context="name of `fn`")
-    (Some(type_name), @syntax.Binder::{ name: func_name, loc: loc_func_name })
+    let func_name = self.expect_luident(context="name of `fn`")
+    (Some(type_name), @syntax.Binder::{ name: func_name, loc: loc_func_name, })
   }
 
   match self.peek_token() {
     PACKAGE_NAME(_) | UIDENT(_) | AMPER => parse_qual_with_coloncolon()
-    LIDENT(_) if self.peek_token(nth=1) is COLONCOLON =>
+    LIDENT(_) | EXTEND if self.peek_token(nth=1) is COLONCOLON =>
       parse_qual_with_coloncolon()
-    LIDENT(_) => {
+    LIDENT(_) | EXTEND => {
       let id = self.parse_binder(context="name of `fn`")
       (None, id)
     }
     other => {
       let loc = self.panic()
       self.report_unexpected(other, first_qual_lident, loc)
-      (None, { name: "", loc })
+      (None, { name: "", loc, })
     }
   }
 }
@@ -209,49 +285,45 @@ fn State::parse_fun_binder(self : Self) -> (@syntax.TypeName?, @syntax.Binder) {
 ///|
 fn State::parse_var(self : Self) -> @syntax.Var {
   if self.mode is Panic(loc~, ..) {
-    return { name: @syntax.LongIdent::dummy(), loc }
+    return { name: @syntax.LongIdent::dummy(), loc, }
   }
   let spos = self.peek_spos()
   let name = self.parse_qual_lident(context="")
   let loc = self.loc_start_with(spos)
-  { name, loc }
+  { name, loc, }
+}
+
+///|
+fn State::parse_trait_constraint(self : Self) -> @syntax.TypeVarConstraint {
+  let spos = self.peek_spos()
+  let trait_ = self.parse_qual_type_ident(context="trait name")
+  let loc = self.loc_start_with(spos)
+  { trait_, loc, }
 }
 
 ///|
 fn State::parse_tvar_binder(self : Self) -> @syntax.TypeVarBinder {
   if self.mode is Panic(loc~, ..) {
-    return {
-      name: "?tvar_name",
-      name_loc: loc,
-      constraints: @list.from_array([]),
-    }
+    return { name: "?tvar_name", name_loc: loc, constraints: List([]), }
   }
   let spos = self.peek_spos()
-  let name = self.parse_luident()
+  let name = self.expect_uident(context="type variable name")
   let loc = self.loc_start_with(spos)
   let constraints : @list.List[@syntax.TypeVarConstraint]? = self.optional(
     [TK_COLON],
     fn(state) {
       state.expect_token(TK_COLON)
-      state.sepby1(delim=TK_PLUS, fn(state) {
-        let loc = state.peek_location()
-        let trait_ = state.parse_qual_luident()
-        { trait_, loc }
-      })
-      |> @list.from_array
+      state.sepby1(delim=TK_PLUS, State::parse_trait_constraint) |> List
     },
   )
-  let constraints = match constraints {
-    None => @list.new()
-    Some(xs) => xs
-  }
-  { name, name_loc: loc, constraints }
+  let constraints = if constraints is Some(xs) { xs } else { List([]) }
+  { name, name_loc: loc, constraints, }
 }
 
 ///|
 fn State::parse_type_decl_binder(self : Self) -> @syntax.TypeDeclBinder {
   if self.mode is Panic(loc~, ..) {
-    return { name: None, loc }
+    return { name: None, loc, }
   }
   let spos = self.peek_spos()
   let name = match self.peek_token() {
@@ -259,16 +331,16 @@ fn State::parse_type_decl_binder(self : Self) -> @syntax.TypeDeclBinder {
       self.skip()
       None
     }
-    _ => Some(self.parse_luident())
+    _ => Some(self.expect_uident(context="type parameter name"))
   }
   let loc = self.loc_start_with(spos)
-  { name, loc }
+  { name, loc, }
 }
 
 ///|
 fn State::parse_constr(self : Self) -> @syntax.Constructor {
   if self.mode is Panic(loc~, ..) {
-    return { name: { name: "", loc }, extra_info: NoExtraInfo, loc }
+    return { name: { name: "", loc, }, extra_info: NoExtraInfo, loc, }
   }
   let spos = self.peek_spos()
   match self.peek_token() {
@@ -277,7 +349,7 @@ fn State::parse_constr(self : Self) -> @syntax.Constructor {
       let loc = self.peek_location()
       let name = self.parse_luident()
       let loc_constr = self.loc_start_with(spos)
-      { name: { name, loc }, extra_info: NoExtraInfo, loc: loc_constr }
+      { name: { name, loc, }, extra_info: NoExtraInfo, loc: loc_constr, }
     }
     PACKAGE_NAME(pkg) if self.peek_token(nth=1) is DOT_UIDENT(_) &&
       !(self.peek_token(nth=2) is COLONCOLON) => {
@@ -286,31 +358,45 @@ fn State::parse_constr(self : Self) -> @syntax.Constructor {
       let name : @syntax.ConstrName = {
         let spos = self.peek_spos()
         let name = self.expect_dot_uident(context="")
-        { name, loc: self.loc_start_with(spos) }
+        { name, loc: self.loc_start_with(spos), }
       }
       let loc = self.loc_start_with(spos)
-      { name, extra_info: Package(pkg), loc }
+      { name, extra_info: Package(pkg), loc, }
     }
-    LIDENT(_) | UIDENT(_) | PACKAGE_NAME(_) | AMPER(_) => {
+    LIDENT(_) | UIDENT(_) | PACKAGE_NAME(_) | AMPER => {
       // @pkg.TypeName::Constr
+      // TypeName::@pkg.Constr
       // TypeName::Constr
-      // The "&" case is just for error recovery and consistency with yacc parser
+      // An optional `&` on the type name marks an object constructor.
       let type_name = self.parse_type_name()
       self.expect_token(TK_COLONCOLON)
-      let right_loc = self.peek_location()
-      let right = self.expect_uident(context="constructor name")
-      let loc = self.loc_start_with(spos)
-      {
-        name: { name: right, loc: right_loc },
-        extra_info: TypeName(type_name),
-        loc,
+      let (extra_info, right_loc, right) = if self.peek_token()
+        is PACKAGE_NAME(pkg) &&
+        self.peek_token(nth=1) is DOT_UIDENT(_) {
+        self.skip()
+        let right_loc = self.peek_location()
+        let right = self.expect_dot_uident(context="constructor name")
+        (
+          @syntax.ConstructorExtraInfo::TypeNameWithConstrPackage(
+            type_name~,
+            pkg~,
+          ),
+          right_loc,
+          right,
+        )
+      } else {
+        let right_loc = self.peek_location()
+        let right = self.expect_uident(context="constructor name")
+        (TypeName(type_name), right_loc, right)
       }
+      let loc = self.loc_start_with(spos)
+      { name: { name: right, loc: right_loc, }, extra_info, loc, }
     }
     other => {
       let loc = self.peek_location()
       self.report_unexpected(other, first_constr, loc)
       self.panic() |> ignore
-      { name: { name: "", loc }, extra_info: NoExtraInfo, loc }
+      { name: { name: "", loc, }, extra_info: NoExtraInfo, loc, }
     }
   }
 }
@@ -320,7 +406,7 @@ fn State::parse_opt_type_params_no_constraints(
   self : Self,
 ) -> List[@syntax.TypeDeclBinder] {
   if self.mode is Panic(_) {
-    return @list.new()
+    return List([])
   }
   self
   .optional([TK_LBRACKET], fn(state) {
@@ -332,84 +418,7 @@ fn State::parse_opt_type_params_no_constraints(
     )
   })
   .unwrap_or([])
-  |> @list.from_array
-}
-
-///|
-fn State::parse_local_type_decl(self : Self) -> @syntax.LocalTypeDecl {
-  if self.mode is Panic(loc~, ..) {
-    return {
-      tycon: "?local_tycon",
-      tycon_loc: loc,
-      components: Variant(@list.new()),
-      deriving: @list.new(),
-    }
-  }
-  match self.peek_token() {
-    STRUCT => {
-      self.expect_token(TK_STRUCT)
-      let tycon_loc = self.peek_location()
-      let tycon = self.parse_luident()
-      let components : @syntax.TypeDesc = match self.peek_token() {
-        LPAREN => {
-          self.skip() // consume '('
-          let (ts, _) = self.series1_with_follow(
-            follow_set=[TK_RPAREN],
-            delim=TK_COMMA,
-            State::parse_type,
-          )
-          self.expect_token(TK_RPAREN)
-          TupleStruct(@list.from_array(ts))
-        }
-        _ => {
-          let fields = self.surround_series(
-            invalid_delims=[TK_COMMA],
-            left=TK_LBRACE,
-            right=TK_RBRACE,
-            delim=TK_SEMI,
-            State::parse_field_decl,
-          )
-          Record(@list.from_array(fields))
-        }
-      }
-      let deriving = self.parse_deriving_directive_list()
-      { tycon, tycon_loc, components, deriving }
-    }
-    ENUM => {
-      self.expect_token(TK_ENUM)
-      let tycon_loc = self.peek_location()
-      let tycon = self.parse_luident()
-      let constrs = self.surround_series(
-          invalid_delims=[TK_COMMA],
-          left=TK_LBRACE,
-          right=TK_RBRACE,
-          delim=TK_SEMI,
-          State::parse_constr_decl,
-        )
-        |> @list.from_array
-      let deriving = self.parse_deriving_directive_list()
-      { tycon, tycon_loc, components: Variant(constrs), deriving }
-    }
-    TYPE => {
-      self.expect_token(TK_TYPE)
-      let tycon_loc = self.peek_location()
-      let tycon = self.parse_luident()
-      let typ = self.parse_type()
-      let deriving = self.parse_deriving_directive_list()
-      { tycon, tycon_loc, components: Newtype(typ), deriving }
-    }
-    other => {
-      let other_loc = self.peek_location()
-      self.report_unexpected(other, [TK_STRUCT, TK_ENUM, TK_TYPE], other_loc)
-      let loc = self.panic()
-      {
-        tycon: "?local_tycon",
-        tycon_loc: loc,
-        components: Variant(@list.new()),
-        deriving: @list.new(),
-      }
-    }
-  }
+  |> List
 }
 
 ///|
@@ -419,20 +428,22 @@ fn State::parse_fun_decl(
 ) -> @syntax.FunDecl {
   if self.mode is Panic(loc~, ..) {
     return {
-      name: @syntax.Binder::{ name: "", loc },
-      has_error: None,
+      name: { name: "", loc, },
       is_async: None,
       type_name: None,
-      decl_params: Some(@list.new()),
+      decl_params: Some(List([])),
       params_loc: loc,
-      quantifiers: @list.new(),
+      quantifiers: List([]),
       return_type: None,
       error_type: NoErrorType,
+      nocancel_: None,
       vis: Default,
       doc: @syntax.DocString::empty(),
       attrs,
+      loc,
     }
   }
+  let spos = self.peek_spos()
   let is_async = if self.peek_token() is ASYNC {
     let loc = self.peek_location()
     self.skip()
@@ -443,11 +454,6 @@ fn State::parse_fun_decl(
   self.expect_token(TK_FN)
   let quantifiers = self.parse_opt_typ_params()
   let (type_name, name) = self.parse_fun_binder()
-  let has_error = self.parse_optional_bang()
-  let quantifiers = match quantifiers {
-    Empty => self.parse_opt_typ_params()
-    More(_, ..) => quantifiers
-  }
   let param_loc_start = self.peek_spos()
   let decl_params = self.optional([TK_LPAREN], fn(state) {
     state.surround_series(
@@ -456,13 +462,17 @@ fn State::parse_fun_decl(
       delim=TK_COMMA,
       State::parse_parameter,
     )
-    |> @list.from_array
+    |> @list.List
   })
-  let params_loc = self.loc_start_with(param_loc_start)
-  let (return_type, error_type) = self.parse_func_return_type()
+  let params_loc = if decl_params is Some(_) {
+    self.loc_start_with(param_loc_start)
+  } else {
+    self.empty_loc()
+  }
+  let (return_type, error_type, nocancel_) = self.parse_func_return_type()
+  let loc = self.loc_start_with(spos)
   {
     name,
-    has_error,
     is_async,
     type_name,
     quantifiers,
@@ -470,9 +480,11 @@ fn State::parse_fun_decl(
     decl_params,
     return_type,
     error_type,
+    nocancel_,
     vis: Default,
     doc: @syntax.DocString::empty(),
     attrs,
+    loc,
   }
 }
 
@@ -480,15 +492,15 @@ fn State::parse_fun_decl(
 fn State::parse_trait_method_decl(self : Self) -> @syntax.TraitMethodDecl {
   if self.mode is Panic(loc~, ..) {
     return {
-      name: { name: "", loc },
-      has_error: None,
+      name: { name: "", loc, },
       is_async: None,
-      quantifiers: @list.new(),
-      params: @list.new(),
+      quantifiers: List([]),
+      params: List([]),
       return_type: None,
       error_type: NoErrorType,
+      nocancel_: None,
       has_default: None,
-      attrs: @list.empty(),
+      attrs: List([]),
       loc,
     }
   }
@@ -502,54 +514,16 @@ fn State::parse_trait_method_decl(self : Self) -> @syntax.TraitMethodDecl {
   } else {
     None
   }
+  let quantifiers = if self.peek_token() is FN {
+    self.skip()
+    self.parse_opt_typ_params()
+  } else {
+    List([])
+  }
   let func_name = self.parse_binder(context="trait method name")
-  let has_error = self.parse_optional_bang()
-  let quantifiers = self.parse_opt_typ_params()
   self.pop_sync(TK_LPAREN)
-  self.expect_token(TK_LPAREN)
-  let (params, _) = self.series_with_follow(
-    delim=TK_COMMA,
-    follow_set=[TK_RPAREN],
-    fn(state) -> @syntax.Parameter {
-      match state.peek_token() {
-        // `label~ : Type`
-        POST_LABEL(binder_name) => {
-          let binder_loc = Location::trim_last_char(state.peek_location())
-          state.skip()
-          let binder : @syntax.Binder = { name: binder_name, loc: binder_loc }
-          state.expect_token(TK_COLON)
-          let typ = state.parse_type()
-          Labelled(binder~, ty=Some(typ))
-        }
-        LIDENT(_) if state.peek_token(nth=1) is COLON => {
-          let binder_loc = state.peek_location()
-          let binder_name = state.expect_lident(context="parameter name")
-          let binder : @syntax.Binder = { name: binder_name, loc: binder_loc }
-          state.expect_token(TK_COLON)
-          let typ = state.parse_type()
-          Positional(binder~, ty=Some(typ))
-        }
-        tok if first_type_.contains(tok.kind()) => {
-          let typ = state.parse_type()
-          let loc = typ.loc()
-          DiscardPositional(ty=Some(typ), loc~)
-        }
-        other => {
-          let other_loc = state.peek_location()
-          state.report_unexpected(
-            other,
-            [TK_POST_LABEL, ..first_type_],
-            other_loc,
-          )
-          let loc = state.panic()
-          DiscardPositional(ty=None, loc~)
-        }
-      }
-    },
-  )
-  let params = params |> @list.from_array
-  self.expect_token(TK_RPAREN)
-  let (return_type, error_type) = self.parse_func_return_type()
+  let (params, _) = self.parse_trait_method_params()
+  let (return_type, error_type, nocancel_) = self.parse_func_return_type()
   let has_default = if self.peek_token() is EQUAL {
     self.skip()
     let loc = self.peek_location()
@@ -561,12 +535,12 @@ fn State::parse_trait_method_decl(self : Self) -> @syntax.TraitMethodDecl {
   let loc = self.loc_start_with(spos)
   {
     name: func_name,
-    has_error,
     is_async,
     quantifiers,
     params,
     return_type,
     error_type,
+    nocancel_,
     has_default,
     attrs,
     loc,
@@ -578,35 +552,32 @@ fn State::parse_trait_decl(
   self : Self,
   vis~ : @syntax.Visibility,
   attrs~ : List[@attribute.Attribute],
+  is_declare~ : Bool,
 ) -> @syntax.TraitDecl {
   if self.mode is Panic(loc~, ..) {
     return {
-      name: { name: "", loc },
-      supers: @list.new(),
-      methods: @list.new(),
+      name: { name: "", loc, },
+      supers: List([]),
+      methods: List([]),
       vis: Default,
       loc,
       attrs,
       doc: @syntax.DocString::empty(),
+      is_declare,
     }
   }
   let spos = self.peek_spos()
   self.expect_token(TK_TRAIT)
   let name_loc = self.peek_location()
-  let name = self.parse_luident()
-  let trait_name : @syntax.Binder = { name, loc: name_loc }
+  let name = self.expect_uident(context="trait name")
+  let trait_name : @syntax.Binder = { name, loc: name_loc, }
   let supers = if self.peek_token() is COLON {
     self.skip()
     self.with_follow(follow_set=[TK_LBRACE], fn(state) {
-      state.sepby1(delim=TK_PLUS, fn(state) {
-        let loc = state.peek_location()
-        let trait_ = state.parse_qual_luident()
-        @syntax.TypeVarConstraint::{ trait_, loc }
-      })
-      |> @list.from_array
+      state.sepby1(delim=TK_PLUS, State::parse_trait_constraint) |> @list.List
     })
   } else {
-    @list.new()
+    List([])
   }
   self.expect_token(TK_LBRACE)
   let (methods, _) = self.series_with_follow(
@@ -614,7 +585,7 @@ fn State::parse_trait_decl(
     follow_set=[TK_RBRACE],
     State::parse_trait_method_decl,
   )
-  let methods = @list.from_array(methods)
+  let methods = @list.List(methods)
   self.expect_token(TK_RBRACE)
   let loc = self.loc_start_with(spos)
   {
@@ -625,6 +596,7 @@ fn State::parse_trait_decl(
     loc,
     attrs,
     doc: @syntax.DocString::empty(),
+    is_declare,
   }
 }
 
@@ -649,14 +621,16 @@ fn State::parse_visibility(self : Self) -> @syntax.Visibility {
               state.skip()
               "readonly"
             }
-            LIDENT(attr) => {
-              state.skip()
-              attr
-            }
+            LIDENT(_) | EXTEND =>
+              state.expect_lident(context="visibility attribute")
             tok => {
               let loc = state.peek_location()
               state.panic() |> ignore
-              state.report_unexpected(tok, [TK_READONLY, TK_LIDENT], loc)
+              state.report_unexpected(
+                tok,
+                [TK_READONLY, TK_LIDENT, TK_EXTEND],
+                loc,
+              )
               ""
             }
           }
@@ -670,166 +644,13 @@ fn State::parse_visibility(self : Self) -> @syntax.Visibility {
 }
 
 ///|
-fn State::parse_typealias(
-  self : Self,
-  spos~ : Position,
-  attrs~ : List[@attribute.Attribute],
-  vis~ : @syntax.Visibility,
-) -> @syntax.Impl {
-  self.expect_token(TK_TYPEALIAS)
-  fn parse_target(
-    self : State,
-    target_name,
-    target_loc,
-  ) -> @syntax.AliasTarget {
-    match self.peek_token() {
-      AS => {
-        self.skip()
-        let binder_loc = self.peek_location()
-        let binder_name = self.parse_luident()
-        {
-          target: Some({ name: target_name, loc: target_loc }),
-          binder: { name: binder_name, loc: binder_loc },
-        }
-      }
-      _ => { target: None, binder: { name: target_name, loc: target_loc } }
-    }
-  }
-
-  match self.peek_token() {
-    PACKAGE_NAME(pkg) if self.peek_token(nth=1) is DOT_LPAREN ||
-      (
-        self.peek_token(nth=1) is (DOT_LIDENT(_) | DOT_UIDENT(_)) &&
-        self.peek_token(nth=2) is (EQUAL | LBRACKET)
-      ) => {
-      // typealias @pkg.Ty
-      // typealias @pkg.Ty as Alias
-      // typealias @pkg.(..)
-      let pkg_loc = self.peek_location()
-      let pkg : @syntax.Label? = Some({ name: pkg, loc: pkg_loc })
-      self.skip()
-      let (is_list, targets) = match self.peek_token() {
-        DOT_LPAREN => {
-          let targets = self.surround_series(
-            left=TK_DOT_LPAREN,
-            right=TK_LPAREN,
-            delim=TK_COMMA,
-            fn(state) {
-              let target_loc = self.peek_location()
-              let target_name = self.parse_luident()
-              parse_target(state, target_name, target_loc)
-            },
-          )
-          (true, targets)
-        }
-        DOT_LIDENT(target_name) | DOT_UIDENT(target_name) => {
-          let target_loc = self.peek_location()
-          self.skip()
-          let target = parse_target(self, target_name, target_loc)
-          (false, [target])
-        }
-        other => {
-          let other_loc = self.peek_location()
-          self.report_unexpected(
-            other,
-            [TK_DOT_LPAREN, TK_LIDENT, TK_UIDENT],
-            other_loc,
-          )
-          self.panic() |> ignore
-          (false, [])
-        }
-      }
-      let loc = self.loc_start_with(spos)
-      TopBatchTypeAlias(
-        pkg~,
-        targets=@list.from_array(targets),
-        vis~,
-        attrs~,
-        loc~,
-        is_list~,
-        doc=DocString::empty(),
-      )
-    }
-    LIDENT(target_name) | UIDENT(target_name) if !(self.peek_token(nth=1)
-      is (EQUAL | LBRACKET)) => {
-      // typealias Ty
-      // typealias Ty as Alias
-      let target_loc = self.peek_location()
-      self.skip()
-      let target = parse_target(self, target_name, target_loc)
-      let loc = self.loc_start_with(spos)
-      TopBatchTypeAlias(
-        pkg=None,
-        targets=@list.from_array([target]),
-        vis~,
-        attrs~,
-        loc~,
-        is_list=false,
-        doc=DocString::empty(),
-      )
-    }
-    token if first_type_.contains(token.kind()) => {
-      let binder_or_target = self.parse_type()
-      match self.peek_token() {
-        // EQUAL => TopLegacyTypeAlias 
-        AS => {
-          self.skip()
-          let tycon_loc = self.peek_location()
-          let tycon = self.parse_luident()
-          let params = self.parse_opt_type_params_no_constraints()
-          let loc = self.loc_start_with(spos)
-          TopTypeDef({
-            type_vis: vis,
-            tycon,
-            tycon_loc,
-            params,
-            components: Alias(binder_or_target),
-            deriving: @list.new(),
-            attrs,
-            doc: DocString::empty(),
-            loc,
-          })
-        }
-        other => {
-          let other_loc = self.peek_location()
-          self.report_unexpected(other, [TK_AS], other_loc)
-          let loc = self.panic()
-          TopExpr(
-            expr=Hole(loc~, kind=Synthesized),
-            is_main=false,
-            local_types=@list.new(),
-            is_async=None,
-            loc~,
-          )
-        }
-      }
-    }
-    other => {
-      let other_loc = self.peek_location()
-      self.report_unexpected(
-        other,
-        [TK_UIDENT, TK_LIDENT, TK_LPAREN, TK_PACKAGE_NAME],
-        other_loc,
-      )
-      let loc = self.panic()
-      TopExpr(
-        expr=Hole(loc~, kind=Synthesized),
-        is_main=false,
-        local_types=@list.new(),
-        is_async=None,
-        loc~,
-      )
-    }
-  }
-}
-
-///|
 fn State::parse_test_block(
   self : Self,
   attrs~ : List[Attribute],
   spos~ : Position,
+  is_async~ : Location?,
 ) -> @syntax.Impl {
-  self.skip()
+  self.expect_token(TK_TEST)
   let name : @syntax.TestName = if self.peek_token() is STRING(_) {
     let name_loc = self.peek_location()
     let v = self.expect_string()
@@ -844,18 +665,17 @@ fn State::parse_test_block(
       delim=TK_COMMA,
       State::parse_parameter,
     )
-    Some(@list.from_array(params))
+    Some(@list.List(params))
   } else {
     None
   }
-  let (local_types, expr) = self.parse_block_expr_with_local_types()
+  let expr = self.parse_block_expr()
   let loc = self.loc_start_with(spos)
   TopTest(
     name~,
     params~,
     expr~,
-    is_async=None,
-    local_types~,
+    is_async~,
     loc~,
     doc=DocString::empty(),
     attrs~,
@@ -868,19 +688,23 @@ fn State::parse_top_func(
   attrs~ : List[Attribute],
   vis~ : @syntax.Visibility,
   spos~ : Position,
+  is_declare~ : Bool,
 ) -> @syntax.Impl {
   let fun_decl = self.parse_fun_decl(attrs~)
-  let fun_decl = { ..fun_decl, vis, }
-  let decl_body : @syntax.DeclBody = if self.peek_token() is EQUAL {
+  let fun_decl_loc : Location = { start: spos, end: fun_decl.loc.end, }
+  let fun_decl = { ..fun_decl, vis, loc: fun_decl_loc, }
+  let mut where_clause : @syntax.WhereClause? = None
+  let decl_body : @syntax.DeclBody = if is_declare {
+    DeclNone
+  } else if self.peek_token() is EQUAL {
     self.skip()
     if self.peek_token() is MULTILINE_STRING(_) {
       let xs = []
       while self.peek_token() is MULTILINE_STRING(x) {
         xs.push(x)
+        self.skip()
       }
-      DeclStubs(
-        Embedded(language=None, code=CodeMultilineString(@list.from_array(xs))),
-      )
+      DeclStubs(Embedded(language=None, code=CodeMultilineString(List(xs))))
     } else {
       let name1 = self.expect_string()
       if self.peek_token() is STRING(name2) {
@@ -891,72 +715,134 @@ fn State::parse_top_func(
       }
     }
   } else {
-    let (local_types, body) = self.parse_block_expr_with_local_types()
-    DeclBody(expr=body, local_types~)
+    where_clause = self.parse_where_clause()
+    let body = self.parse_block_expr()
+    DeclBody(expr=body)
   }
   let loc = self.loc_start_with(spos)
-  TopFuncDef(fun_decl~, decl_body~, loc~)
+  TopFuncDef(fun_decl~, decl_body~, where_clause~, loc~)
+}
+
+///|
+fn State::parse_alias_target(
+  self : Self,
+  lower : Bool,
+  context : String,
+) -> @syntax.AliasTarget {
+  let target_loc = self.peek_location()
+  let target = if lower {
+    self.expect_lident(context~)
+  } else {
+    self.expect_uident(context~)
+  }
+  match self.peek_token() {
+    AS => {
+      self.skip()
+      let binder_loc = self.peek_location()
+      let binder_name = if lower {
+        self.expect_lident(context~)
+      } else {
+        self.expect_uident(context~)
+      }
+      {
+        binder: { name: binder_name, loc: binder_loc, },
+        target: Some({ name: target, loc: target_loc, }),
+      }
+    }
+    _ => { binder: { name: target, loc: target_loc, }, target: None, }
+  }
+}
+
+///|
+fn State::parse_import_package(self : Self) -> @syntax.ImportPackage {
+  let path_loc = self.peek_location()
+  let path = self.expect_string()
+  let alias_ = match self.peek_token() {
+    PACKAGE_NAME(alias_name) => {
+      self.skip()
+      if self.peek_token() is STAR {
+        self.skip()
+        Some("*" + alias_name)
+      } else {
+        Some(alias_name)
+      }
+    }
+    STAR => {
+      self.skip()
+      Some("*")
+    }
+    _ => None
+  }
+  { path, alias_, loc: self.loc_start_with(path_loc.start), }
 }
 
 ///|
 fn State::parse_top(self : Self) -> @syntax.Impl {
   if self.mode is Panic(loc~, ..) {
-    return @syntax.TopExpr(
-      expr=@syntax.Hole(loc~, kind=Synthesized),
+    return TopExpr(
+      expr=Hole(loc~, kind=Synthesized),
       is_main=false,
-      local_types=@list.new(),
       is_async=None,
       loc~,
     )
   }
   let spos = self.peek_spos()
   let attrs = self.parse_attributes()
+  let is_declare = if self.peek_token() is DECLARE {
+    self.skip()
+    true
+  } else {
+    false
+  }
   let vis = self.parse_visibility()
   match self.peek_token() {
-    TYPE if self.peek_token(nth=1) is EXCLAMATION => {
-      self.expect_token(TK_TYPE)
-      self.expect_token(TK_EXCLAMATION)
-      let tycon_loc = self.peek_location()
-      let tycon = self.parse_luident()
-      let components : @syntax.TypeDesc = match self.peek_token() {
-        LBRACE => {
-          let cs = self.surround_series(
-              invalid_delims=[TK_COMMA],
-              left=TK_LBRACE,
-              right=TK_RBRACE,
-              delim=TK_SEMI,
-              State::parse_constr_decl,
-            )
-            |> @list.from_array
-          Error(EnumPayload(cs))
-        }
-        _ => {
-          let typ = self.optional(first_type_, State::parse_type)
-          let exception_decl = match typ {
-            Some(ty) => @syntax.SinglePayload(ty)
-            None => NoPayload
-          }
-          Error(exception_decl)
-        }
+    IMPORT => {
+      if !attrs.is_empty() || is_declare || !(vis is Default) {
+        self.report_error({
+          loc: self.loc_start_with(spos),
+          msg: "Import declarations cannot have attributes, visibility, or `declare` modifiers.",
+        })
       }
-      let deriving = self.parse_deriving_directive_list()
-      let loc = self.loc_start_with(spos)
-      @syntax.TopTypeDef({
-        tycon,
-        tycon_loc,
-        params: @list.new(),
-        components,
-        type_vis: vis,
-        doc: @syntax.DocString::empty(),
-        deriving,
-        loc,
-        attrs,
-      })
+      self.skip()
+      if self.peek_token() is STRING(_) {
+        let old_loc = self.peek_location()
+        self.skip()
+        self.report_error({
+          loc: old_loc,
+          msg: "Deprecated import syntax; use `import { \"path\" }`.",
+        })
+        TopImport(
+          kind=None,
+          packages=List([]),
+          loc=self.loc_start_with(spos),
+          doc=DocString::empty(),
+        )
+      } else {
+        let packages = self.surround_series(
+            left=TK_LBRACE,
+            right=TK_RBRACE,
+            delim=TK_COMMA,
+            State::parse_import_package,
+          )
+          |> @list.List
+        let kind = if self.peek_token() is FOR {
+          self.skip()
+          Some(self.expect_string())
+        } else {
+          None
+        }
+        TopImport(
+          kind~,
+          packages~,
+          loc=self.loc_start_with(spos),
+          doc=DocString::empty(),
+        )
+      }
     }
     SUBERROR => {
       self.expect_token(TK_SUBERROR)
       let tycon_loc = self.peek_location()
-      let tycon = self.parse_luident()
+      let tycon = self.expect_uident(context="suberror name")
       let components : @syntax.TypeDesc = match self.peek_token() {
         LBRACE => {
           let cs = self.surround_series(
@@ -966,15 +852,11 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
               delim=TK_SEMI,
               State::parse_constr_decl,
             )
-            |> @list.from_array
+            |> @list.List
           Error(EnumPayload(cs))
         }
         _ => {
-          let typ = self.optional(first_type_, State::parse_type)
-          let exception_decl = match typ {
-            Some(ty) => @syntax.SinglePayload(ty)
-            None => NoPayload
-          }
+          let exception_decl = @syntax.ExceptionDecl::NoPayload
           Error(exception_decl)
         }
       }
@@ -983,25 +865,47 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
       TopTypeDef({
         tycon,
         tycon_loc,
-        params: @list.new(),
+        params: List([]),
         components,
         type_vis: vis,
         doc: DocString::empty(),
         deriving,
         loc,
         attrs,
+        is_declare,
       })
     }
     TYPE => {
       self.expect_token(TK_TYPE)
       let tycon_loc = self.peek_location()
-      let tycon = self.parse_luident()
+      let tycon = self.expect_uident(context="type name")
       let params = self.parse_opt_type_params_no_constraints()
       let components : @syntax.TypeDesc = match self.peek_token() {
         SEMI(_) | EOF | DERIVE => Abstract
-        _ => {
+        EQUAL => {
+          self.expect_token(TK_EQUAL)
           let typ = self.parse_type()
-          Newtype(typ)
+          Alias(typ)
+        }
+        other => {
+          self.report_unexpected(
+            other,
+            [TK_SEMI, TK_EOF, TK_DERIVE, TK_EQUAL],
+            self.peek_location(),
+          )
+          let loc = self.panic()
+          return TopTypeDef({
+            tycon,
+            tycon_loc,
+            params,
+            components: Abstract,
+            type_vis: vis,
+            doc: DocString::empty(),
+            deriving: List([]),
+            loc,
+            attrs,
+            is_declare,
+          })
         }
       }
       let deriving = self.parse_deriving_directive_list()
@@ -1016,13 +920,13 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
         deriving,
         loc,
         attrs,
+        is_declare,
       })
     }
-    TYPEALIAS => self.parse_typealias(spos~, attrs~, vis~)
     STRUCT => {
       self.expect_token(TK_STRUCT)
       let tycon_loc = self.peek_location()
-      let tycon = self.parse_luident()
+      let tycon = self.expect_uident(context="struct name")
       let params = self.parse_opt_type_params_no_constraints()
       let components : @syntax.TypeDesc = match self.peek_token() {
         LPAREN => {
@@ -1034,18 +938,9 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
             State::parse_type,
           )
           self.expect_token(TK_RPAREN)
-          TupleStruct(@list.from_array(ts))
+          TupleStruct(List(ts))
         }
-        _ => {
-          let fields = self.surround_series(
-            invalid_delims=[TK_COMMA],
-            left=TK_LBRACE,
-            right=TK_RBRACE,
-            delim=TK_SEMI,
-            State::parse_field_decl,
-          )
-          Record(@list.from_array(fields))
-        }
+        _ => self.parse_struct_body()
       }
       let deriving = self.parse_deriving_directive_list()
       let loc = self.loc_start_with(spos)
@@ -1059,12 +954,13 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
         deriving,
         loc,
         attrs,
+        is_declare,
       })
     }
     ENUM => {
       self.expect_token(TK_ENUM)
       let tycon_loc = self.peek_location()
-      let tycon = self.parse_luident()
+      let tycon = self.expect_uident(context="enum name")
       let params = self.parse_opt_type_params_no_constraints()
       let constrs = self.surround_series(
           invalid_delims=[TK_COMMA],
@@ -1073,7 +969,7 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
           delim=TK_SEMI,
           State::parse_constr_decl,
         )
-        |> @list.from_array
+        |> @list.List
       let deriving = self.parse_deriving_directive_list()
       let loc = self.loc_start_with(spos)
       TopTypeDef({
@@ -1086,6 +982,68 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
         deriving,
         loc,
         attrs,
+        is_declare,
+      })
+    }
+    EXTENUM => {
+      self.expect_token(TK_EXTENUM)
+      let target = self.parse_extenum_target()
+      let (tycon, tycon_loc) = match target.name {
+        Ident(name~) => (name, target.loc)
+        Dot(id~, ..) => (id, target.loc)
+      }
+      let params = self.parse_opt_type_params_no_constraints()
+      let components : @syntax.TypeDesc = if self.peek_token() is PLUS_EQUAL {
+        self.expect_token(TK_PLUS_EQUAL)
+        let constructors = self.surround_series(
+            invalid_delims=[TK_COMMA],
+            left=TK_LBRACE,
+            right=TK_RBRACE,
+            delim=TK_SEMI,
+            State::parse_constr_decl,
+          )
+          |> @list.List
+        ExtendEnum(target~, constructors~)
+      } else if self.peek_token() is LBRACE {
+        if target.name is Dot(..) {
+          self.report_unexpected(
+            self.peek_token(),
+            [TK_PLUS_EQUAL],
+            self.peek_location(),
+          )
+        }
+        let constrs = self.surround_series(
+            invalid_delims=[TK_COMMA],
+            left=TK_LBRACE,
+            right=TK_RBRACE,
+            delim=TK_SEMI,
+            State::parse_constr_decl,
+          )
+          |> @list.List
+        ExtensibleEnum(Some(constrs))
+      } else {
+        if target.name is Dot(..) {
+          self.report_unexpected(
+            self.peek_token(),
+            [TK_PLUS_EQUAL],
+            self.peek_location(),
+          )
+        }
+        ExtensibleEnum(None)
+      }
+      let deriving = self.parse_deriving_directive_list()
+      let loc = self.loc_start_with(spos)
+      TopTypeDef({
+        tycon,
+        tycon_loc,
+        params,
+        components,
+        type_vis: vis,
+        doc: DocString::empty(),
+        deriving,
+        loc,
+        attrs,
+        is_declare,
       })
     }
     LET | CONST => {
@@ -1098,13 +1056,19 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
           self.skip()
           let loc = self.peek_location()
           let name = self.expect_uident(context="name of `const`")
-          (true, { name, loc })
+          (true, { name, loc, })
         }
         _ => panic()
       }
       let ty = self.parse_opt_annot()
-      self.expect_token(TK_EQUAL)
-      let expr = self.parse_expr()
+      let expr : @syntax.Expr = if is_declare &&
+        !is_constant &&
+        !(self.peek_token() is EQUAL) {
+        Hole(loc=binder.loc, kind=Synthesized)
+      } else {
+        self.expect_token(TK_EQUAL)
+        self.parse_expr()
+      }
       let loc = self.loc_start_with(spos)
       TopLetDef(
         binder~,
@@ -1115,32 +1079,15 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
         loc~,
         doc=DocString::empty(),
         attrs~,
+        is_declare~,
       )
-    }
-    EXTERN if self.peek_token(nth=1) is TYPE => {
-      self..skip()..skip()
-      let tycon_loc = self.peek_location()
-      let tycon = self.parse_luident()
-      let params = self.parse_opt_type_params_no_constraints()
-      let deriving = self.parse_deriving_directive_list()
-      let loc = self.loc_start_with(spos)
-      TopTypeDef({
-        tycon,
-        tycon_loc,
-        params,
-        components: Extern,
-        type_vis: vis,
-        doc: DocString::empty(),
-        deriving,
-        loc,
-        attrs,
-      })
     }
     EXTERN => {
       self.expect_token(TK_EXTERN)
       let language = self.expect_string()
       let fun_decl = self.parse_fun_decl(attrs~)
-      let fun_decl = { ..fun_decl, vis, }
+      let fun_decl_loc : Location = { start: spos, end: fun_decl.loc.end, }
+      let fun_decl = { ..fun_decl, vis, loc: fun_decl_loc, }
       self.expect_token(TK_EQUAL)
       if self.peek_token() is MULTILINE_STRING(_) {
         let xs = []
@@ -1154,9 +1101,10 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
           decl_body=DeclStubs(
             Embedded(
               language=Some(language),
-              code=CodeMultilineString(@list.from_array(xs)),
+              code=CodeMultilineString(List(xs)),
             ),
           ),
+          where_clause=None,
           loc~,
         )
       } else {
@@ -1169,6 +1117,7 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
             decl_body=DeclStubs(
               Import(module_name=body, func_name=fname, language=Some(language)),
             ),
+            where_clause=None,
             loc~,
           )
         } else {
@@ -1178,6 +1127,7 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
             decl_body=DeclStubs(
               Embedded(language=Some(language), code=CodeString(body)),
             ),
+            where_clause=None,
             loc~,
           )
         }
@@ -1185,286 +1135,20 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
     }
     ASYNC =>
       match self.peek_token(nth=1) {
-        TEST => self.parse_test_block(attrs~, spos~)
-        _ => self.parse_top_func(attrs~, vis~, spos~)
-      }
-    FN => self.parse_top_func(attrs~, vis~, spos~)
-    FNALIAS => {
-      self.skip()
-      fn parse_type_name_opt(self : State, need_dot) -> @syntax.Label? {
-        match (need_dot, self.peek_token()) {
-          (true, DOT_LIDENT(name) | DOT_UIDENT(name))
-          | (false, LIDENT(name) | UIDENT(name)) if self.peek_token(nth=1)
-            is COLONCOLON => {
-            let loc = self.peek_location()
-            self.skip()
-            let type_name : @syntax.Label = { name, loc }
-            self.expect_token(TK_COLONCOLON)
-            Some(type_name)
-          }
-          _ => None
-        }
-      }
-
-      fn parse_target(self : State, need_dot) -> @syntax.AliasTarget {
-        let target_loc = self.peek_location()
-        let target_name = if need_dot {
-          self.expect_dot_lident(context="target of `fnalias`")
-        } else {
-          self.expect_lident(context="target of `fnalias`")
-        }
-        if self.peek_token() is AS {
+        TEST => {
+          let is_async = Some(self.peek_location())
           self.skip()
-          let binder = self.parse_binder(context="name of `fnalias`")
-          let target : @syntax.Label? = Some({
-            name: target_name,
-            loc: target_loc,
-          })
-          { binder, target }
-        } else {
-          { binder: { name: target_name, loc: target_loc }, target: None }
+          self.parse_test_block(attrs~, spos~, is_async~)
         }
+        _ => self.parse_top_func(attrs~, vis~, spos~, is_declare~)
       }
-
-      fn first_alias_target(need_dot) -> Array[TokenKind] {
-        if need_dot {
-          [TK_DOT_LPAREN, TK_DOT_LIDENT]
-        } else {
-          [TK_LPAREN, TK_LIDENT]
-        }
-      }
-
-      fn parse_targets(
-        self : State,
-        need_dot,
-      ) -> (List[@syntax.AliasTarget], Bool) {
-        match self.peek_token() {
-          DOT_LPAREN if need_dot => {
-            let xs = self.surround_series(
-                left=TK_DOT_LPAREN,
-                right=TK_RPAREN,
-                delim=TK_COMMA,
-                state => parse_target(state, false),
-              )
-              |> @list.from_array
-            (xs, true)
-          }
-          LPAREN if !need_dot => {
-            let xs = self.surround_series(
-                left=TK_LPAREN,
-                right=TK_RPAREN,
-                delim=TK_COMMA,
-                state => parse_target(state, false),
-              )
-              |> @list.from_array
-            (xs, true)
-          }
-          DOT_LIDENT(_) if need_dot => {
-            let xs = @list.from_array([parse_target(self, need_dot)])
-            (xs, false)
-          }
-          LIDENT(_) if !need_dot => {
-            let xs = @list.from_array([parse_target(self, need_dot)])
-            (xs, false)
-          }
-          other => {
-            let loc = self.peek_location()
-            self.report_unexpected(other, first_alias_target(need_dot), loc)
-            self.panic() |> ignore
-            (@list.new(), false)
-          }
-        }
-      }
-
-      let (pkg, type_name, targets, is_list) = match self.peek_token() {
-        PACKAGE_NAME(pkg) => {
-          let pkg : @syntax.Label = { name: pkg, loc: self.peek_location() }
-          self.skip()
-          let type_name = parse_type_name_opt(self, true)
-          let (targets, is_list) = parse_targets(self, type_name is None)
-          (Some(pkg), type_name, targets, is_list)
-        }
-        LIDENT(_) | UIDENT(_) | LPAREN => {
-          let type_name = parse_type_name_opt(self, false)
-          let (targets, is_list) = parse_targets(self, false)
-          (None, type_name, targets, is_list)
-        }
-        other => {
-          let loc = self.peek_location()
-          self.report_unexpected(
-            other,
-            [TK_PACKAGE_NAME, TK_LIDENT, TK_UIDENT, TK_LPAREN],
-            loc,
-          )
-          self.panic() |> ignore
-          (None, None, @list.new(), false)
-        }
-      }
-      let loc = self.loc_start_with(spos)
-      TopFuncAlias(
-        pkg~,
-        type_name~,
-        targets~,
-        vis~,
-        attrs~,
-        is_list~,
-        doc=DocString::empty(),
-        loc~,
-      )
-    }
+    FN => self.parse_top_func(attrs~, vis~, spos~, is_declare~)
     TRAIT => {
-      let trait_decl = self.parse_trait_decl(attrs~, vis~)
-      let trait_decl = { ..trait_decl, vis, }
-      @syntax.TopTrait(trait_decl)
+      let trait_decl = self.parse_trait_decl(attrs~, vis~, is_declare~)
+      let trait_decl = { ..trait_decl, vis, loc: self.loc_start_with(spos), }
+      TopTrait(trait_decl)
     }
-    TRAITALIAS => {
-      self.skip()
-      fn parse_target(
-        self : State,
-        target_name,
-        target_loc,
-      ) -> @syntax.AliasTarget {
-        if self.peek_token() is AS {
-          self.skip()
-          let binder_loc = self.peek_location()
-          let binder_name = self.parse_luident()
-          {
-            target: Some({ name: target_name, loc: target_loc }),
-            binder: { name: binder_name, loc: binder_loc },
-          }
-        } else {
-          { target: None, binder: { name: target_name, loc: target_loc } }
-        }
-      }
-
-      match self.peek_token() {
-        PACKAGE_NAME(pkg) => {
-          let pkg_loc = self.peek_location()
-          let pkg : @syntax.Label? = Some({ name: pkg, loc: pkg_loc })
-          self.skip()
-          let (is_list, targets) = match self.peek_token() {
-            DOT_LPAREN => {
-              let xs = self.surround_series(
-                left=TK_DOT_LPAREN,
-                right=TK_RPAREN,
-                delim=TK_COMMA,
-                _ => {
-                  let target_loc = self.peek_location()
-                  let target_name = self.parse_luident()
-                  parse_target(self, target_name, target_loc)
-                },
-              )
-              (true, @list.from_array(xs))
-            }
-            DOT_LIDENT(target_name) | DOT_UIDENT(target_name) => {
-              let target_loc = self.peek_location()
-              self.skip()
-              let target = parse_target(self, target_name, target_loc)
-              (false, @list.from_array([target]))
-            }
-            other => {
-              let other_loc = self.peek_location()
-              self.report_unexpected(
-                other,
-                [TK_DOT_LPAREN, TK_LIDENT, TK_UIDENT],
-                other_loc,
-              )
-              self.panic() |> ignore
-              (false, @list.new())
-            }
-          }
-          let loc = self.loc_start_with(spos)
-          TopBatchTraitAlias(
-            pkg~,
-            targets~,
-            vis~,
-            attrs~,
-            is_list~,
-            doc=DocString::empty(),
-            loc~,
-          )
-        }
-        LIDENT(name) | UIDENT(name) if self.peek_token(nth=1) is EQUAL => {
-          self.skip()
-          let binder_loc = self.peek_location()
-          let binder : @syntax.Binder = { name, loc: binder_loc }
-          self.expect_token(TK_EQUAL)
-          let target = self.parse_type_name()
-          let loc = self.loc_start_with(spos)
-          let (pkg, target) : (@syntax.Label?, @syntax.Label) = {
-            let loc = target.loc
-            match target.name {
-              Dot(pkg~, id~) => (Some({ name: pkg, loc }), { name: id, loc })
-              Ident(name=id) => (None, { name: id, loc })
-            }
-          }
-          TopBatchTraitAlias(
-            pkg~,
-            targets=@list.from_array([{ binder, target: Some(target) }]),
-            vis~,
-            loc~,
-            attrs~,
-            is_list=false,
-            doc=DocString::empty(),
-          )
-        }
-        LIDENT(target_name) | UIDENT(target_name) => {
-          let target_loc = self.peek_location()
-          self.skip()
-          let target = parse_target(self, target_name, target_loc)
-          let loc = self.loc_start_with(spos)
-          TopBatchTraitAlias(
-            pkg=None,
-            targets=@list.from_array([target]),
-            vis~,
-            is_list=false,
-            loc~,
-            attrs~,
-            doc=DocString::empty(),
-          )
-        }
-        LPAREN => {
-          let targets = self.surround_series(
-              left=TK_LPAREN,
-              right=TK_RPAREN,
-              delim=TK_COMMA,
-              _ => {
-                let target_loc = self.peek_location()
-                let target_name = self.parse_luident()
-                parse_target(self, target_name, target_loc)
-              },
-            )
-            |> @list.from_array
-          let loc = self.loc_start_with(spos)
-          TopBatchTraitAlias(
-            pkg=None,
-            targets~,
-            vis~,
-            is_list=true,
-            loc~,
-            attrs~,
-            doc=DocString::empty(),
-          )
-        }
-        other => {
-          let other_loc = self.peek_location()
-          self.report_unexpected(
-            other,
-            [TK_UIDENT, TK_LIDENT, TK_LPAREN, TK_PACKAGE_NAME],
-            other_loc,
-          )
-          let loc = self.panic()
-          TopExpr(
-            expr=Hole(loc~, kind=Synthesized),
-            is_main=false,
-            local_types=@list.new(),
-            is_async=None,
-            loc~,
-          )
-        }
-      }
-    }
-    TEST => self.parse_test_block(attrs~, spos~)
+    TEST => self.parse_test_block(attrs~, spos~, is_async=None)
     IMPL => {
       self.skip()
       self.push_sync(TK_WITH)
@@ -1477,7 +1161,6 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
         return TopExpr(
           expr=Hole(loc~, kind=Synthesized),
           is_main=false,
-          local_types=@list.new(),
           is_async=None,
           loc~,
         )
@@ -1490,34 +1173,40 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
           if self.peek_token() is WITH {
             self.skip()
             self.push_sync(TK_LBRACE)
+            let method_quantifiers = if self.peek_token() is FN {
+              self.skip()
+              self.parse_opt_typ_params()
+            } else {
+              List([])
+            }
             let method_name = self.parse_binder(context="name of method")
-            let has_error = self.parse_optional_bang()
             let params = self.surround_series(
                 left=TK_LPAREN,
                 right=TK_RPAREN,
                 delim=TK_COMMA,
                 State::parse_parameter,
               )
-              |> @list.from_array
-            let (ret_ty, err_ty) = self.parse_func_return_type()
+              |> @list.List
+            let (ret_ty, err_ty, nocancel_) = self.parse_func_return_type()
             self.pop_sync(TK_LBRACE)
             let body : @syntax.DeclBody = if self.peek_token() is EQUAL {
               self.skip()
               let code = self.expect_string()
               DeclStubs(Embedded(language=None, code=CodeString(code)))
             } else {
-              let (local_types, body) = self.parse_block_expr_with_local_types()
-              DeclBody(expr=body, local_types~)
+              let body = self.parse_block_expr()
+              DeclBody(expr=body)
             }
             TopImpl(
               self_ty=Some(self_ty),
               trait_~,
               method_name~,
-              has_error~,
               quantifiers~,
+              method_quantifiers~,
               params~,
               ret_ty~,
               err_ty~,
+              nocancel_~,
               vis~,
               body~,
               loc=self.loc_start_with(spos),
@@ -1533,6 +1222,7 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
               loc=self.loc_start_with(spos),
               attrs~,
               doc=DocString::empty(),
+              is_declare~,
             )
           }
         }
@@ -1540,34 +1230,40 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
           self.pop_sync(TK_WITH)
           self.skip()
           self.push_sync(TK_LBRACE)
+          let method_quantifiers = if self.peek_token() is FN {
+            self.skip()
+            self.parse_opt_typ_params()
+          } else {
+            List([])
+          }
           let method_name = self.parse_binder(context="name of method")
-          let has_error = self.parse_optional_bang()
           let params = self.surround_series(
               left=TK_LPAREN,
               right=TK_RPAREN,
               delim=TK_COMMA,
               State::parse_parameter,
             )
-            |> @list.from_array
-          let (ret_ty, err_ty) = self.parse_func_return_type()
+            |> @list.List
+          let (ret_ty, err_ty, nocancel_) = self.parse_func_return_type()
           self.pop_sync(TK_LBRACE)
           let body : @syntax.DeclBody = if self.peek_token() is EQUAL {
             self.skip()
             let code = self.expect_string()
             DeclStubs(Embedded(language=None, code=CodeString(code)))
           } else {
-            let (local_types, body) = self.parse_block_expr_with_local_types()
-            DeclBody(expr=body, local_types~)
+            let body = self.parse_block_expr()
+            DeclBody(expr=body)
           }
           TopImpl(
             self_ty=None,
             trait_~,
             method_name~,
-            has_error~,
             quantifiers~,
+            method_quantifiers~,
             params~,
             ret_ty~,
             err_ty~,
+            nocancel_~,
             vis~,
             body~,
             loc=self.loc_start_with(spos),
@@ -1584,17 +1280,15 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
           TopImpl(
             self_ty=None,
             trait_~,
-            method_name={ name: "", loc: @syntax.no_location },
-            has_error=None,
-            quantifiers=@list.new(),
-            params=@list.new(),
+            method_name={ name: "", loc: @syntax.no_location, },
+            quantifiers=List([]),
+            method_quantifiers=List([]),
+            params=List([]),
             ret_ty=None,
             err_ty=NoErrorType,
+            nocancel_=None,
             vis~,
-            body=DeclBody(
-              expr=Hole(loc=@syntax.no_location, kind=Synthesized),
-              local_types=@list.new(),
-            ),
+            body=DeclBody(expr=Hole(loc=@syntax.no_location, kind=Synthesized)),
             loc~,
             doc=DocString::empty(),
             attrs~,
@@ -1614,7 +1308,7 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
           delim=TK_SEMI,
           State::parse_constr_decl,
         )
-        |> @list.from_array
+        |> @list.List
       self.expect_token(TK_FOR)
       let source_ty = self.parse_type()
       self.expect_token(TK_WITH)
@@ -1626,7 +1320,7 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
           delim=TK_COMMA,
           State::parse_parameter,
         )
-        |> @list.from_array
+        |> @list.List
       let params_loc = self.loc_start_with(params_spos)
       let body = self.parse_block_expr()
       let loc = self.loc_start_with(spos)
@@ -1646,90 +1340,88 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
         doc=DocString::empty(),
       )
     }
-    USING => {
+    USING if !is_declare => {
       self.skip()
-      let pkg = self.parse_label(context="package name")
-      fn parse_alias_target(
-        state : State,
-        lower : Bool,
-        context : String,
-      ) -> @syntax.AliasTarget {
-        let target_loc = state.peek_location()
-        let target = if lower {
-          state.expect_lident(context~)
-        } else {
-          state.expect_uident(context~)
+      let pkg : @syntax.Label = match self.peek_token() {
+        PACKAGE_NAME(name) => {
+          let loc = self.peek_location()
+          self.skip()
+          { name, loc, }
         }
-        match self.peek_token() {
-          AS => {
-            state.skip()
-            let binder_loc = state.peek_location()
-            let binder_name = if lower {
-              state.expect_lident(context~)
-            } else {
-              state.expect_uident(context~)
-            }
-            @syntax.AliasTarget::{
-              binder: { name: binder_name, loc: binder_loc },
-              target: Some({ name: target, loc: target_loc }),
-            }
-          }
-          _ =>
-            @syntax.AliasTarget::{
-              binder: { name: target, loc: target_loc },
-              target: None,
-            }
+        otherwise => {
+          let loc = self.peek_location()
+          self.report_unexpected(otherwise, [TK_PACKAGE_NAME], loc)
+          self.panic() |> ignore
+          { name: "", loc, }
         }
       }
-
       let names = self.surround_series(
           left=TK_LBRACE,
           right=TK_RBRACE,
           delim=TK_COMMA,
           fn(state) {
             match state.peek_token() {
-              LIDENT(_) => {
-                let target = parse_alias_target(state, true, "value name")
+              LIDENT(_) | EXTEND => {
+                let target = state.parse_alias_target(true, "value name")
                 (target, @syntax.UsingKind::Value)
               }
               UIDENT(_) => {
-                let target = parse_alias_target(state, false, "constant name")
-                (target, @syntax.UsingKind::Value)
+                let target = state.parse_alias_target(false, "constant name")
+                (target, Value)
               }
               TYPE => {
                 state.skip()
-                let target = parse_alias_target(state, false, "type name")
-                (target, @syntax.UsingKind::Type)
+                let target = state.parse_alias_target(false, "type name")
+                (target, Type)
               }
               TRAIT => {
                 state.skip()
-                let target = parse_alias_target(state, false, "trait name")
-                (target, @syntax.UsingKind::Trait)
+                let target = state.parse_alias_target(false, "trait name")
+                (target, Trait)
               }
               other => {
                 let other_loc = state.peek_location()
                 state.report_unexpected(
                   other,
-                  [TK_LIDENT, TK_UIDENT, TK_TYPE, TK_TRAIT],
+                  [TK_LIDENT, TK_EXTEND, TK_UIDENT, TK_TYPE, TK_TRAIT],
                   other_loc,
                 )
                 let loc = state.panic()
-                (
-                  { binder: { name: "", loc }, target: None },
-                  @syntax.UsingKind::Value,
-                )
+                ({ binder: { name: "", loc, }, target: None, }, Value)
               }
             }
           },
         )
-        |> @list.from_array()
+        |> @list.List()
       let loc = self.loc_start_with(spos)
-      @syntax.Impl::TopUsing(
-        pkg~,
+      TopUsing(pkg~, names~, vis~, attrs~, loc~, doc=DocString::empty())
+    }
+    EXTEND => {
+      if is_declare {
+        self.report_error({
+          loc: self.loc_start_with(spos),
+          msg: "An `extend` declaration cannot use the `declare` modifier.",
+        })
+      }
+      self.skip()
+      let type_name = self.parse_type_name()
+      self.expect_token(TK_WITH)
+      let trait_ = self.parse_type_name()
+      self.expect_token(TK_COLONCOLON)
+      let names = self.surround_series(
+          left=TK_LBRACE,
+          right=TK_RBRACE,
+          delim=TK_COMMA,
+          fn(state) { state.parse_alias_target(true, "method name") },
+        )
+        |> @list.List
+      TopExtend(
+        type_name~,
+        trait_~,
         names~,
         vis~,
         attrs~,
-        loc~,
+        loc=self.loc_start_with(spos),
         doc=DocString::empty(),
       )
     }
@@ -1740,7 +1432,6 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
       TopExpr(
         expr=Hole(loc~, kind=Synthesized),
         is_main=false,
-        local_types=@list.new(),
         is_async=None,
         loc~,
       )
@@ -1749,11 +1440,99 @@ fn State::parse_top(self : Self) -> @syntax.Impl {
 }
 
 ///|
+priv enum StructMember {
+  StructField(@syntax.FieldDecl)
+  StructConstructor(@syntax.FunDecl)
+}
+
+///|
+fn State::parse_struct_body(self : State) -> @syntax.TypeDesc {
+  let members = self.surround_series(
+    invalid_delims=[TK_COMMA],
+    left=TK_LBRACE,
+    right=TK_RBRACE,
+    delim=TK_SEMI,
+    State::parse_struct_member,
+  )
+  let fields : Array[@syntax.FieldDecl] = []
+  let mut constr_decl : @syntax.FunDecl? = None
+  for entry in members {
+    match entry {
+      StructField(field) =>
+        if constr_decl is Some(_) {
+          self.report_error({
+            loc: field.loc,
+            msg: "Struct fields must precede the constructor.",
+          })
+        } else {
+          fields.push(field)
+        }
+      StructConstructor(decl) =>
+        if constr_decl is Some(_) {
+          self.report_error({
+            loc: decl.loc,
+            msg: "A struct can have only one constructor.",
+          })
+        } else {
+          constr_decl = Some(decl)
+        }
+    }
+  }
+  Record(fields=List(fields), constr_decl~)
+}
+
+///|
+fn State::parse_struct_member(self : State) -> StructMember {
+  let spos = self.peek_spos()
+  let attrs = self.parse_attributes()
+  match self.peek_token() {
+    FN | ASYNC =>
+      StructConstructor(self.parse_record_constr_decl(attrs~, spos~))
+    _ => StructField(self.parse_field_decl(attrs~, spos~))
+  }
+}
+
+///|
+fn State::parse_record_constr_decl(
+  self : State,
+  attrs~ : @list.List[@attribute.Attribute],
+  spos~ : Position,
+) -> @syntax.FunDecl {
+  let is_async = if self.peek_token() is ASYNC {
+    let loc = self.peek_location()
+    self.skip()
+    Some(loc)
+  } else {
+    None
+  }
+  self.expect_token(TK_FN)
+  let quantifiers = self.parse_opt_typ_params()
+  let name = self.parse_binder(context="constructor name")
+  let (decl_params, params_loc) = self.parse_trait_method_params()
+  let (return_type, error_type, nocancel_) = self.parse_func_return_type()
+  {
+    type_name: None,
+    name,
+    is_async,
+    decl_params: Some(decl_params),
+    params_loc,
+    quantifiers,
+    return_type,
+    error_type,
+    nocancel_,
+    vis: Default,
+    doc: @syntax.DocString::empty(),
+    attrs,
+    loc: self.loc_start_with(spos),
+  }
+}
+
+///|
 fn State::parse_deriving_directive_list(
   self : Self,
 ) -> List[@syntax.DerivingDirective] {
   if self.mode is Panic(_) {
-    return @list.new()
+    return List([])
   }
   if self.peek_token() is DERIVE {
     self.skip()
@@ -1763,9 +1542,9 @@ fn State::parse_deriving_directive_list(
       delim=TK_COMMA,
       State::parse_deriving_directive,
     )
-    @list.from_array(directives)
+    List(directives)
   } else {
-    @list.new()
+    List([])
   }
 }
 
@@ -1773,8 +1552,8 @@ fn State::parse_deriving_directive_list(
 fn State::parse_deriving_directive(self : Self) -> @syntax.DerivingDirective {
   if self.mode is Panic(loc~, ..) {
     return {
-      type_name: { name: @syntax.Ident(name=""), is_object: false, loc },
-      args: @list.new(),
+      type_name: { name: Ident(name=""), is_object: false, loc, },
+      args: List([]),
       loc,
     }
   }
@@ -1787,29 +1566,103 @@ fn State::parse_deriving_directive(self : Self) -> @syntax.DerivingDirective {
       delim=TK_COMMA,
       State::parse_argument,
     )
-    |> @list.from_array
+    |> @list.List
   } else {
-    @list.new()
+    List([])
   }
   let loc = self.loc_start_with(spos)
-  { type_name, args, loc }
+  { type_name, args, loc, }
 }
 
 ///|
-fn State::parse_field_decl(self : Self) -> @syntax.FieldDecl {
+fn State::parse_trait_method_params(
+  self : State,
+) -> (@syntax.Parameters, Location) {
+  let open_loc = self.peek_location()
+  let (params, params_loc) = self.surround(left=TK_LPAREN, right=TK_RPAREN, fn(
+    state,
+  ) {
+    let params = state.series_with_follow(
+        delim=TK_COMMA,
+        follow_set=[TK_RPAREN],
+        fn(state) -> @syntax.Parameter {
+          match state.peek_token() {
+            // `label~ : Type`
+            POST_LABEL(binder_name) => {
+              let binder_loc = Location::trim_last_char(state.peek_location())
+              state.skip()
+              let binder : @syntax.Binder = {
+                name: binder_name,
+                loc: binder_loc,
+              }
+              state.expect_token(TK_COLON)
+              let typ = state.parse_type()
+              Labelled(binder~, ty=Some(typ))
+            }
+            LIDENT(_) | EXTEND => {
+              let binder_loc = state.peek_location()
+              let binder_name = state.expect_lident(context="parameter name")
+              let binder : @syntax.Binder = {
+                name: binder_name,
+                loc: binder_loc,
+              }
+              let has_question = state.peek_token() is QUESTION
+              if has_question {
+                state.skip()
+              }
+              state.expect_token(TK_COLON)
+              let typ = state.parse_type()
+              if has_question {
+                QuestionOptional(binder~, ty=Some(typ))
+              } else {
+                Positional(binder~, ty=Some(typ))
+              }
+            }
+            tok if first_type_.contains(tok.kind()) => {
+              let spos = state.peek_spos()
+              let typ = state.parse_type()
+              let loc = state.loc_start_with(spos)
+              DiscardPositional(ty=Some(typ), loc~)
+            }
+            other => {
+              let other_loc = state.peek_location()
+              state.report_unexpected(
+                other,
+                [TK_POST_LABEL, ..first_type_],
+                other_loc,
+              )
+              let loc = state.panic()
+              DiscardPositional(ty=None, loc~)
+            }
+          }
+        },
+      ).0
+    let params_loc : Location = match params.get(0) {
+      Some(first) => { start: first.loc().start, end: state.parsed_position, }
+      None => { start: open_loc.end, end: open_loc.end, }
+    }
+    (params, params_loc)
+  })
+  (List(params), params_loc)
+}
+
+///|
+fn State::parse_field_decl(
+  self : Self,
+  attrs~ : @list.List[@attribute.Attribute],
+  spos~ : Position,
+) -> @syntax.FieldDecl {
   if self.mode is Panic(loc~, ..) {
     return {
-      name: { label: "?field_name", loc },
+      name: { label: "?field_name", loc, },
       ty: Any(loc~),
       mut_: false,
       vis: Default,
       doc: DocString::empty(),
-      attrs: @list.empty(),
+      attrs,
       loc,
     }
   }
-  let spos = self.peek_spos()
-  let attrs = self.parse_attributes()
   let vis = self.parse_visibility()
   let mut_ = if self.peek_token() is MUTABLE {
     self.expect_token(TK_MUTABLE)
@@ -1823,7 +1676,7 @@ fn State::parse_field_decl(self : Self) -> @syntax.FieldDecl {
   let ty = self.parse_type()
   let loc = self.loc_start_with(spos)
   {
-    name: { label: name, loc: name_loc },
+    name: { label: name, loc: name_loc, },
     ty,
     mut_,
     vis,
@@ -1837,11 +1690,11 @@ fn State::parse_field_decl(self : Self) -> @syntax.FieldDecl {
 fn State::parse_constr_decl(self : Self) -> @syntax.ConstrDecl {
   if self.mode is Panic(loc~, ..) {
     return {
-      name: { name: "?constr-name", loc },
+      name: { name: "?constr-name", loc, },
       args: None,
       tag: None,
       loc,
-      attrs: @list.empty(),
+      attrs: List([]),
       doc: @syntax.DocString::empty(),
     }
   }
@@ -1857,7 +1710,7 @@ fn State::parse_constr_decl(self : Self) -> @syntax.ConstrDecl {
   }
   let constr_name_loc = self.peek_location()
   let name = self.expect_uident(context="constructor name")
-  let constr_name : @syntax.ConstrName = { name, loc: constr_name_loc }
+  let constr_name : @syntax.ConstrName = { name, loc: constr_name_loc, }
   let args = if self.peek_token() is LPAREN {
     let xs = self.surround_series(
       left=TK_LPAREN,
@@ -1873,18 +1726,18 @@ fn State::parse_constr_decl(self : Self) -> @syntax.ConstrDecl {
         // `label~ : Type`
         if state.peek_token() is POST_LABEL(name) {
           let label_loc = Location::trim_last_char(state.peek_location())
-          let label : @syntax.Label = { name, loc: label_loc }
+          let label : @syntax.Label = { name, loc: label_loc, }
           state.skip()
           state.expect_token(TK_COLON)
           let ty = state.parse_type()
-          { ty, mut_, label: Some(label) }
+          { ty, mut_, label: Some(label), }
         } else {
           let ty = state.parse_type()
-          { ty, mut_, label: None }
+          { ty, mut_, label: None, }
         }
       },
     )
-    Some(@list.from_array(xs))
+    Some(@list.List(xs))
   } else {
     None
   }
@@ -1897,7 +1750,7 @@ fn State::parse_constr_decl(self : Self) -> @syntax.ConstrDecl {
     None
   }
   let loc = self.loc_start_with(spos)
-  { name: constr_name, args, tag, loc, attrs, doc: DocString::empty() }
+  { name: constr_name, args, tag, loc, attrs, doc: DocString::empty(), }
 }
 
 ///|
@@ -1912,9 +1765,19 @@ fn State::parse_pattern(self : Self) -> @syntax.Pattern {
     let alias_ = self.parse_binder(context="variable name")
     let loc = self.loc_start_with(spos)
     pat = Alias(pat~, alias_~, loc~)
-  } else {
+  } nobreak {
     pat
   }
+}
+
+///|
+fn State::parse_with_pattern_binding(
+  self : Self,
+) -> (@syntax.Binder, @syntax.Expr) {
+  let binder = self.parse_binder(context="variable name")
+  self.expect_token(TK_EQUAL)
+  let expr = self.parse_prefix_expr(parsed=None)
+  (binder, expr)
 }
 
 ///|
@@ -1943,7 +1806,7 @@ fn State::parse_range_pattern(self : Self) -> @syntax.Pattern {
   let spos = self.peek_spos()
   let lhs = self.parse_simple_pattern()
   match self.peek_token() {
-    RANGE_INCLUSIVE => {
+    RANGE_INCLUSIVE | RANGE_LT_INCLUSIVE => {
       self.skip()
       let rhs = self.parse_simple_pattern()
       let loc = self.loc_start_with(spos)
@@ -1955,13 +1818,67 @@ fn State::parse_range_pattern(self : Self) -> @syntax.Pattern {
       let loc = self.loc_start_with(spos)
       Range(lhs~, rhs~, kind=Exclusive, loc~)
     }
+    RANGE_INCLUSIVE_REV => {
+      self.skip()
+      let rhs = self.parse_simple_pattern()
+      let loc = self.loc_start_with(spos)
+      Range(lhs~, rhs~, kind=InclusiveReverse, loc~)
+    }
+    RANGE_EXCLUSIVE_REV => {
+      self.skip()
+      let rhs = self.parse_simple_pattern()
+      let loc = self.loc_start_with(spos)
+      Range(lhs~, rhs~, kind=ExclusiveReverse, loc~)
+    }
     _ => lhs
+  }
+}
+
+///|
+fn State::starts_constr_any_pattern(self : Self) -> Bool {
+  match self.peek_token() {
+    UIDENT(_) =>
+      self.peek_token(nth=1) is COLONCOLON &&
+      self.peek_token(nth=2) is (UNDERSCORE | DOTDOT)
+    PACKAGE_NAME(_) =>
+      self.peek_token(nth=1) is DOT_UIDENT(_) &&
+      self.peek_token(nth=2) is COLONCOLON &&
+      self.peek_token(nth=3) is (UNDERSCORE | DOTDOT)
+    AMPER =>
+      match self.peek_token(nth=1) {
+        UIDENT(_) =>
+          self.peek_token(nth=2) is COLONCOLON &&
+          self.peek_token(nth=3) is (UNDERSCORE | DOTDOT)
+        PACKAGE_NAME(_) =>
+          self.peek_token(nth=2) is DOT_UIDENT(_) &&
+          self.peek_token(nth=3) is COLONCOLON &&
+          self.peek_token(nth=4) is (UNDERSCORE | DOTDOT)
+        _ => false
+      }
+    _ => false
   }
 }
 
 ///|
 fn State::parse_constr_pattern(self : Self) -> @syntax.Pattern {
   let spos = self.peek_spos()
+  if self.starts_constr_any_pattern() {
+    let type_name = self.parse_type_name()
+    self.expect_token(TK_COLONCOLON)
+    let is_unknown = self.peek_token() is DOTDOT
+    if is_unknown {
+      self.expect_token(TK_DOTDOT)
+    } else {
+      self.expect_token(TK_UNDERSCORE)
+    }
+    let loc = self.loc_start_with(spos)
+    return if is_unknown {
+      ConstrUnknown(type_name~, loc~)
+    } else {
+      ConstrAny(type_name~, loc~)
+    }
+  }
+
   fn parse_constr_args() {
     self.surround_series(left=TK_LPAREN, right=TK_RPAREN, delim=TK_COMMA, fn(
       _,
@@ -1972,38 +1889,48 @@ fn State::parse_constr_pattern(self : Self) -> @syntax.Pattern {
         ConstrArgRelatedness::Dotdot(loc)
       } else {
         let args = self.parse_constr_pat_argument()
-        ConstrArgRelatedness::Arg(args)
+        Arg(args)
       }
     })
-    |> @list.from_array
+    |> @list.List
   }
 
   fn parse_constr_args_no_open() {
-    self.surround_series(left=TK_LPAREN, right=TK_RPAREN, delim=TK_COMMA, _ => self.parse_constr_pat_argument())
-    |> @list.from_array
+    self.surround_series(left=TK_LPAREN, right=TK_RPAREN, delim=TK_COMMA, _ => {
+      self.parse_constr_pat_argument()
+    })
+    |> @list.List
   }
 
   match self.peek_token() {
     // bitstring constr pattern `i32(args)`
     // To disambiguate with pattern variable, the args list must be present.
     LIDENT(name) if self.peek_token(nth=1) is LPAREN => {
-      self.skip() // skip lident
       let name_loc = self.peek_location()
-      let binder : @syntax.Binder = { name, loc: name_loc }
+      self.skip() // skip lident
+      let binder : @syntax.Binder = { name, loc: name_loc, }
       let args = parse_constr_args_no_open()
       let loc = self.loc_start_with(spos)
-      @syntax.Pattern::SpecialConstr(binder~, args~, loc~)
+      SpecialConstr(binder~, args~, loc~)
     }
-    PACKAGE_NAME(_) | UIDENT(_) | LIDENT(_) => {
+    EXTEND if self.peek_token(nth=1) is LPAREN => {
+      let name_loc = self.peek_location()
+      self.skip() // skip extend
+      let binder : @syntax.Binder = { name: "extend", loc: name_loc, }
+      let args = parse_constr_args_no_open()
+      let loc = self.loc_start_with(spos)
+      SpecialConstr(binder~, args~, loc~)
+    }
+    AMPER | PACKAGE_NAME(_) | UIDENT(_) | LIDENT(_) | EXTEND => {
       let constr = self.parse_constr()
       let maybe_args = self.optional([TK_LPAREN], _ => parse_constr_args())
       let mut is_open = false
       fn check_args(args : List[ConstrArgRelatedness]) {
         match args {
-          Empty => @list.empty()
+          Empty => List([])
           More(Dotdot(_), tail=Empty) => {
             is_open = true
-            @list.empty()
+            List([])
           }
           More(Dotdot(loc), tail~) => {
             is_open = true
@@ -2013,7 +1940,7 @@ fn State::parse_constr_pattern(self : Self) -> @syntax.Pattern {
             })
             check_args(tail)
           }
-          More(Arg(arg), tail~) => check_args(tail).add(arg)
+          More(Arg(arg), tail~) => check_args(tail).prepend(arg)
         }
       }
 
@@ -2067,22 +1994,23 @@ fn State::parse_simple_pattern(self : Self) -> @syntax.Pattern {
       Constant(c=@syntax.make_double(x), loc~)
     }
     MINUS => {
+      let sign_spos = self.peek_spos()
       self.expect_token(TK_MINUS)
       match self.peek_token() {
         INT(x) => {
-          let loc = self.peek_location()
           self.expect_token(TK_INT)
-          Constant(c=@syntax.make_int("-" + x), loc~)
+          let loc = self.loc_start_with(sign_spos)
+          Constant(c=@syntax.make_int("-\{x}"), loc~)
         }
         FLOAT(x) => {
-          let loc = self.peek_location()
           self.expect_token(TK_FLOAT)
-          Constant(c=@syntax.make_float("-" + x), loc~)
+          let loc = self.loc_start_with(sign_spos)
+          Constant(c=@syntax.make_float("-\{x}"), loc~)
         }
         DOUBLE(x) => {
-          let loc = self.peek_location()
           self.expect_token(TK_DOUBLE)
-          Constant(c=@syntax.make_double("-" + x), loc~)
+          let loc = self.loc_start_with(sign_spos)
+          Constant(c=@syntax.make_double("-\{x}"), loc~)
         }
         other => {
           let other_loc = self.peek_location()
@@ -2111,17 +2039,36 @@ fn State::parse_simple_pattern(self : Self) -> @syntax.Pattern {
       self.expect_token(TK_UNDERSCORE)
       Any(loc~)
     }
-    LIDENT(_) if !(self.peek_token(nth=1) is (COLONCOLON | LPAREN)) => {
+    LIDENT(_) | EXTEND if !(self.peek_token(nth=1) is (COLONCOLON | LPAREN)) => {
       let binder = self.parse_binder(context="")
       Var(binder)
     }
-    PACKAGE_NAME(_) | UIDENT(_) | LIDENT(_) => self.parse_constr_pattern()
+    AMPER | PACKAGE_NAME(_) | UIDENT(_) | LIDENT(_) | EXTEND =>
+      self.parse_constr_pattern()
     LPAREN => {
       let spos = self.peek_spos()
-      let result = self.surround(left=TK_LPAREN, right=TK_RPAREN, fn(state) {
+      let make_pattern = self.surround(left=TK_LPAREN, right=TK_RPAREN, fn(
+        state,
+      ) -> (Location) -> @syntax.Pattern {
         let first = state.parse_pattern()
         match state.peek_token() {
+          WITH => {
+            state.skip()
+            let (bindings, _) = state.series_with_follow(
+              delim=TK_COMMA,
+              follow_set=[TK_RPAREN],
+              State::parse_with_pattern_binding,
+            )
+            if bindings is [] {
+              state.report_error({
+                loc: state.peek_location(),
+                msg: "Expected a pattern binding after `with`.",
+              })
+            }
+            fn(loc) { With(pat=first, bindings=List(bindings), loc~) }
+          }
           COMMA => {
+            let comma_loc = state.peek_location()
             state.skip()
             let (pats, _) = state.series_with_follow(
               delim=TK_COMMA,
@@ -2129,37 +2076,34 @@ fn State::parse_simple_pattern(self : Self) -> @syntax.Pattern {
               State::parse_pattern,
             )
             if pats is [] {
-              first
+              state.report_error({
+                loc: comma_loc,
+                msg: "A grouped pattern cannot have a trailing comma.",
+              })
+              fn(_loc) { first }
             } else {
-              Tuple(
-                pats=@list.from_array([first, ..pats]),
-                loc=state.loc_start_with(spos),
-              )
+              fn(loc) { Tuple(pats=List([first, ..pats]), loc~) }
             }
           }
           COLON => {
             state.skip()
             let ty = state.parse_type()
-            @syntax.Pattern::Constraint(
-              pat=first,
-              ty~,
-              loc=state.loc_start_with(spos),
-            )
+            fn(loc) { Constraint(pat=first, ty~, loc~) }
           }
-          RPAREN => first
+          RPAREN => fn(_loc) { first }
           other => {
             let other_loc = state.peek_location()
             state.report_unexpected(
               other,
-              [TK_COMMA, TK_COLON, TK_RPAREN],
+              [TK_WITH, TK_COMMA, TK_COLON, TK_RPAREN],
               other_loc,
             )
             state.panic() |> ignore
-            first
+            fn(_loc) { first }
           }
         }
       })
-      result
+      make_pattern(self.loc_start_with(spos))
     }
     LBRACKET => {
       let spos = self.peek_spos()
@@ -2196,7 +2140,7 @@ fn State::parse_simple_pattern(self : Self) -> @syntax.Pattern {
               UIDENT(name) => {
                 let id_loc = self.peek_location()
                 self.skip()
-                let binder : @syntax.Binder = { name, loc: id_loc }
+                let binder : @syntax.Binder = { name, loc: id_loc, }
                 let loc = self.loc_start_with(pat_spos)
                 push_pat(ConstSpread(binder~, pkg=None, loc~))
               }
@@ -2204,7 +2148,7 @@ fn State::parse_simple_pattern(self : Self) -> @syntax.Pattern {
                 self.skip()
                 let id_loc = self.peek_location()
                 let name = self.expect_dot_uident(context="name of constant")
-                let binder : @syntax.Binder = { name, loc: id_loc }
+                let binder : @syntax.Binder = { name, loc: id_loc, }
                 let loc = self.loc_start_with(pat_spos)
                 push_pat(ConstSpread(binder~, pkg=Some(pkg), loc~))
               }
@@ -2217,7 +2161,7 @@ fn State::parse_simple_pattern(self : Self) -> @syntax.Pattern {
                     })
                   NoDotDot =>
                     dotdot = match self.peek_token() {
-                      LIDENT(_) => {
+                      LIDENT(_) | EXTEND => {
                         let binder = self.parse_binder(context="")
                         WithBinder(binder)
                       }
@@ -2239,8 +2183,8 @@ fn State::parse_simple_pattern(self : Self) -> @syntax.Pattern {
           }
         },
       )
-      let pats1 = @list.from_array(pats1)
-      let pats2 = @list.from_array(pats2)
+      let pats1 = @list.List(pats1)
+      let pats2 = @list.List(pats2)
       let pats : @syntax.ArrayPatterns = match dotdot {
         NoDotDot => Closed(pats1)
         NoBinder => Open(pats1, pats2, NoBinder)
@@ -2276,7 +2220,13 @@ fn State::parse_simple_pattern(self : Self) -> @syntax.Pattern {
             self.expect_token(TK_COLON)
             let pat = self.parse_pattern()
             let loc = self.loc_start_with(spos)
-            MapPatternFragment::MapElem({ key, pat, match_absent, key_loc, loc })
+            MapPatternFragment::MapElem({
+              key,
+              pat,
+              match_absent,
+              key_loc,
+              loc,
+            })
           }
 
           match self.peek_token() {
@@ -2289,40 +2239,44 @@ fn State::parse_simple_pattern(self : Self) -> @syntax.Pattern {
             FALSE => parse_map_elem_pat(Bool(false))
             CHAR(x) => parse_map_elem_pat(Char(x))
             INT(x) => parse_map_elem_pat(@syntax.make_int(x))
+            BYTE(x) => parse_map_elem_pat(Byte(x))
             FLOAT(x) => parse_map_elem_pat(@syntax.make_float(x))
             DOUBLE(x) => parse_map_elem_pat(@syntax.make_double(x))
             MINUS => {
               self.expect_token(TK_MINUS)
               match self.peek_token() {
-                INT(x) => parse_map_elem_pat(@syntax.make_int("-" + x))
-                FLOAT(x) => parse_map_elem_pat(@syntax.make_float("-" + x))
-                DOUBLE(x) => parse_map_elem_pat(Double("-" + x))
+                INT(x) => parse_map_elem_pat(@syntax.make_int("-\{x}"))
+                FLOAT(x) => parse_map_elem_pat(@syntax.make_float("-\{x}"))
+                DOUBLE(x) => parse_map_elem_pat(Double("-\{x}"))
                 other => {
                   let other_loc = self.peek_location()
                   self.report_failed_to_parse(
                     other, "`-Int` or `-Float` in key of map pattern", other_loc,
                   )
                   self.panic() |> ignore
-                  MapPatternFragment::Error
+                  Error
                 }
               }
             }
+            BYTES(x) => parse_map_elem_pat(Bytes(x))
             STRING(x) => parse_map_elem_pat(String(x))
-            LIDENT(_) => {
+            REGEX_LITERAL(x) => parse_map_elem_pat(Regex(x))
+            BYTES_REGEX_LITERAL(x) => parse_map_elem_pat(BytesRegex(x))
+            LIDENT(_) | EXTEND => {
               if kind is Unknown {
                 kind = Record
               }
-              MapPatternFragment::Field(self.parse_field_pat())
+              Field(self.parse_field_pat())
             }
             other => {
               let expected : Array[TokenKind] = match kind {
-                Unknown => [TK_LIDENT, ..first_map_pattern_key]
+                Unknown => [TK_LIDENT, TK_EXTEND, ..first_map_pattern_key]
                 Map => first_map_pattern_key
-                Record => [TK_LIDENT]
+                Record => [TK_LIDENT, TK_EXTEND]
               }
               self.report_unexpected(other, expected, self.peek_location())
               self.panic() |> ignore
-              MapPatternFragment::Error
+              Error
             }
           }
         },
@@ -2350,7 +2304,7 @@ fn State::parse_simple_pattern(self : Self) -> @syntax.Pattern {
                 collect_fields(true, acc, rest)
               }
               [Field(field_pat), .. rest] =>
-                collect_fields(has_dotdot, acc.add(field_pat), rest)
+                collect_fields(has_dotdot, acc.prepend(field_pat), rest)
               [MapElem({ loc, .. }), .. rest] => {
                 self.report_error({
                   loc,
@@ -2362,7 +2316,7 @@ fn State::parse_simple_pattern(self : Self) -> @syntax.Pattern {
             }
           }
 
-          collect_fields(false, @list.new(), field_pat_or_dotdots)
+          collect_fields(false, List([]), field_pat_or_dotdots)
         }
         Map => {
           // Error only appears when we fail to parse a contant pattern,
@@ -2376,21 +2330,21 @@ fn State::parse_simple_pattern(self : Self) -> @syntax.Pattern {
               [] => Map(elems=acc.rev(), is_closed=!has_dotdot, loc~)
               [Dotdot(loc), .. rest] => {
                 if !(rest is []) {
-                  self.report_error({ loc, msg: "Unexpected `..` here" })
+                  self.report_error({ loc, msg: "Unexpected `..` here", })
                 }
                 collect_elems(true, acc, rest)
               }
               [Field({ loc, .. }), .. rest] => {
-                self.report_error({ loc, msg: "Unexpected `..` here" })
+                self.report_error({ loc, msg: "Unexpected `..` here", })
                 collect_elems(has_dotdot, acc, rest)
               }
               [Error, .. rest] => collect_elems(has_dotdot, acc, rest)
               [MapElem(elem), .. rest] =>
-                collect_elems(has_dotdot, acc.add(elem), rest)
+                collect_elems(has_dotdot, acc.prepend(elem), rest)
             }
           }
 
-          collect_elems(false, @list.new(), field_pat_or_dotdots)
+          collect_elems(false, List([]), field_pat_or_dotdots)
         }
       }
     }
@@ -2413,18 +2367,18 @@ priv enum BraceLikeSyntaxKind {
 ///|
 fn State::parse_label(self : Self, context~ : String) -> @syntax.Label {
   if self.mode is Panic(loc~, ..) {
-    return { name: "?lident", loc }
+    return { name: "?lident", loc, }
   }
   let loc = self.peek_location()
   let name = self.expect_lident(context~)
-  { name, loc }
+  { name, loc, }
 }
 
 ///|
 fn State::parse_field_pat(self : Self) -> @syntax.FieldPat {
   if self.mode is Panic(loc~, ..) {
     return {
-      label: { name: "?ident", loc },
+      label: { name: "?ident", loc, },
       pattern: Any(loc~),
       is_pun: false,
       loc,
@@ -2436,18 +2390,18 @@ fn State::parse_field_pat(self : Self) -> @syntax.FieldPat {
     self.skip()
     let pattern = self.parse_pattern()
     let loc = self.loc_start_with(spos)
-    { label, pattern, is_pun: false, loc }
+    { label, pattern, is_pun: false, loc, }
   } else {
     let loc = self.loc_start_with(spos)
-    let pattern : @syntax.Pattern = Var({ name: label.name, loc: label.loc })
-    { label, pattern, is_pun: true, loc }
+    let pattern : @syntax.Pattern = Var({ name: label.name, loc: label.loc, })
+    { label, pattern, is_pun: true, loc, }
   }
 }
 
 ///|
 fn State::parse_constr_pat_argument(self : Self) -> @syntax.ConstrPatArg {
   if self.mode is Panic(loc~, ..) {
-    return { pat: Any(loc~), kind: Positional }
+    return { pat: Any(loc~), kind: Positional, }
   }
   match self.peek_token() {
     // label~
@@ -2477,18 +2431,25 @@ fn State::parse_constr_pat_argument(self : Self) -> @syntax.ConstrPatArg {
           (Any(loc~), Labelled(label))
         }
       }
-      { pat, kind }
+      { pat, kind, }
     }
     LIDENT(name) | UIDENT(name) if self.peek_token(nth=1) is EQUAL => {
-      let label : @syntax.Label = { name, loc: self.peek_location() }
+      let label : @syntax.Label = { name, loc: self.peek_location(), }
       self.skip() // luident
       self.expect_token(TK_EQUAL)
       let pat = self.parse_pattern()
-      { pat, kind: Labelled(label) }
+      { pat, kind: Labelled(label), }
+    }
+    EXTEND if self.peek_token(nth=1) is EQUAL => {
+      let label : @syntax.Label = { name: "extend", loc: self.peek_location(), }
+      self.skip() // extend
+      self.expect_token(TK_EQUAL)
+      let pat = self.parse_pattern()
+      { pat, kind: Labelled(label), }
     }
     _ => {
       let pat = self.parse_pattern()
-      { pat, kind: Positional }
+      { pat, kind: Positional, }
     }
   }
 }
@@ -2535,7 +2496,8 @@ priv enum ArrayPatternDotDot {
 ///|
 fn is_binop(tok : Token) -> Bool {
   match tok {
-    BARBAR
+    IMPLIES
+    | BARBAR
     | AMPERAMPER
     | BAR
     | CARET
@@ -2545,14 +2507,16 @@ fn is_binop(tok : Token) -> Bool {
     | PLUS
     | MINUS
     | INFIX3(_)
+    | STAR
     | INFIX4(_) => true
     _ => false
   }
 }
 
 ///|
-fn get_binop_prior_assoc(tok : Token) -> (Int, Assocativity) {
+fn get_binop_prior_assoc(tok : Token) -> (Int32, Assocativity) {
   match tok {
+    IMPLIES => (0, Right)
     BARBAR => (1, Right)
     AMPERAMPER => (2, Right)
     BAR => (4, Left)
@@ -2561,7 +2525,7 @@ fn get_binop_prior_assoc(tok : Token) -> (Int, Assocativity) {
     INFIX1(_) => (7, Left)
     INFIX2(_) => (8, Left)
     PLUS | MINUS => (9, Left)
-    INFIX3(_) => (10, Left)
+    INFIX3(_) | STAR => (10, Left)
     INFIX4(_) => (11, Left)
     _ => abort("not a binop!")
   }
@@ -2570,96 +2534,150 @@ fn get_binop_prior_assoc(tok : Token) -> (Int, Assocativity) {
 ///|
 fn State::parse_binop(self : Self) -> @syntax.Var {
   if self.mode is Panic(loc~, ..) {
-    return { name: Ident(name="?binop"), loc }
+    return { name: Ident(name="?binop"), loc, }
   }
   match self.peek_token() {
+    IMPLIES => {
+      let loc = self.peek_location()
+      self.expect_token(TK_IMPLIES)
+      { name: Ident(name="→"), loc, }
+    }
     BARBAR => {
       let loc = self.peek_location()
       self.expect_token(TK_BARBAR)
-      { name: Ident(name="||"), loc }
+      { name: Ident(name="||"), loc, }
     }
     AMPERAMPER => {
       let loc = self.peek_location()
       self.expect_token(TK_AMPERAMPER)
-      { name: Ident(name="&&"), loc }
+      { name: Ident(name="&&"), loc, }
     }
     BAR => {
       let loc = self.peek_location()
       self.expect_token(TK_BAR)
-      { name: Ident(name="|"), loc }
+      { name: Ident(name="|"), loc, }
     }
     CARET => {
       let loc = self.peek_location()
       self.expect_token(TK_CARET)
-      { name: Ident(name="^"), loc }
+      { name: Ident(name="^"), loc, }
     }
     AMPER => {
       let loc = self.peek_location()
       self.expect_token(TK_AMPER)
-      { name: Ident(name="&"), loc }
+      { name: Ident(name="&"), loc, }
     }
     INFIX1(x) => {
       let loc = self.peek_location()
       self.expect_token(TK_INFIX1)
-      { name: Ident(name=x), loc }
+      { name: Ident(name=x), loc, }
     }
     INFIX2(x) => {
       let loc = self.peek_location()
       self.expect_token(TK_INFIX2)
-      { name: Ident(name=x), loc }
+      { name: Ident(name=x), loc, }
     }
     PLUS => {
       let loc = self.peek_location()
       self.expect_token(TK_PLUS)
-      { name: Ident(name="+"), loc }
+      { name: Ident(name="+"), loc, }
     }
     MINUS => {
       let loc = self.peek_location()
       self.expect_token(TK_MINUS)
-      { name: Ident(name="-"), loc }
+      { name: Ident(name="-"), loc, }
     }
     INFIX3(x) => {
       let loc = self.peek_location()
       self.expect_token(TK_INFIX3)
-      { name: Ident(name=x), loc }
+      { name: Ident(name=x), loc, }
+    }
+    STAR => {
+      let loc = self.peek_location()
+      self.expect_token(TK_STAR)
+      { name: Ident(name="*"), loc, }
     }
     INFIX4(x) => {
       let loc = self.peek_location()
       self.expect_token(TK_INFIX4)
-      { name: Ident(name=x), loc }
+      { name: Ident(name=x), loc, }
     }
     other => {
       let other_loc = self.peek_location()
       self.report_failed_to_parse(other, "binary operator", other_loc)
       let loc = self.panic()
-      { name: Ident(name="?binop"), loc }
+      { name: Ident(name="?binop"), loc, }
     }
   }
 }
 
 ///|
-fn State::parse_loop_expr(self : Self, label~ : @syntax.Label?) -> @syntax.Expr {
-  if self.mode is Panic(loc~, ..) {
-    return Hole(loc~, kind=Synthesized)
+fn State::parse_loop_binder_with_value(
+  self : State,
+) -> (@syntax.Binder, @syntax.Expr) {
+  let binder = self.parse_binder(context="loop variable name of `for`")
+  self.expect_token(TK_EQUAL)
+  let value = self.parse_expr()
+  (binder, value)
+}
+
+///|
+fn State::parse_loop_binder_with_infix_value(
+  self : State,
+) -> (@syntax.Binder, @syntax.Expr) {
+  let binder = self.parse_binder(context="loop variable name of `for`")
+  self.expect_token(TK_EQUAL)
+  let value = self.parse_infix_expr(parsed=None)
+  (binder, value)
+}
+
+///|
+fn State::next_for_header_has_in(self : State) -> Bool {
+  let mut nth = 0
+  let mut depth = 0
+  while true {
+    let token = self.peek_token(nth~)
+    if depth == 0 {
+      match token {
+        IN => return true
+        EQUAL | SEMI(_) | FAT_ARROW | IF | EOF => return false
+        _ => ()
+      }
+    }
+    match token {
+      LPAREN | LBRACKET | LBRACKET_BAR | LBRACE => depth += 1
+      RPAREN | RBRACKET | BAR_RBRACKET | RBRACE => {
+        if depth == 0 {
+          return false
+        }
+        depth -= 1
+      }
+      EOF => return false
+      _ => ()
+    }
+    nth += 1
   }
-  let spos = self.peek_spos()
-  self.skip() // skip LOOP token
-  let arg = self.with_follow(follow_set=[TK_LBRACE], fn(_) { self.parse_expr() })
-  let loop_loc = self.loc_start_with(spos)
-  let body = match self.mode {
-    Normal =>
-      self.surround_series(
-        invalid_delims=[TK_COMMA],
-        left=TK_LBRACE,
-        right=TK_RBRACE,
-        delim=TK_SEMI,
-        fn(_) { self.parse_case() },
-      )
-      |> @list.from_array
-    Panic(_) => @list.new()
+  false
+}
+
+///|
+fn State::parse_where_clause(self : State) -> @syntax.WhereClause? {
+  if self.peek_token() is WHERE {
+    let spos = self.peek_spos()
+    self.skip()
+    self.expect_token(TK_LBRACE)
+    let (fields, _) = self.series_with_follow(
+      delim=TK_COMMA,
+      follow_set=[TK_RBRACE],
+      State::parse_field_def,
+    )
+    let fields = @list.List(fields)
+    self.expect_token(TK_RBRACE)
+    let loc = self.loc_start_with(spos)
+    Some({ fields, loc, })
+  } else {
+    None
   }
-  let loc = self.loc_start_with(spos)
-  Loop(arg~, body~, label~, loop_loc~, loc~)
 }
 
 ///|
@@ -2667,7 +2685,10 @@ fn State::parse_for_expr(self : Self, label~ : @syntax.Label?) -> @syntax.Expr {
   if self.mode is Panic(loc~, ..) {
     return Hole(loc~, kind=Synthesized)
   }
-  let spos = self.peek_spos()
+  let spos = match label {
+    Some(label) => label.loc.start
+    None => self.peek_spos()
+  }
   self.skip() // skip FOR token
   fn handle_error(expected : Array[TokenKind]) -> @syntax.Expr {
     let loc = self.peek_location()
@@ -2688,24 +2709,31 @@ fn State::parse_for_expr(self : Self, label~ : @syntax.Label?) -> @syntax.Expr {
     let body = self.parse_block_expr()
     let loc = self.loc_start_with(spos)
     For(
-      binders=@list.new(),
+      binders=List([]),
       condition=None,
-      continue_block=@list.new(),
+      continue_block=List([]),
       body~,
       for_else=None,
       label~,
       loc~,
+      where_clause=None,
     )
   }
 
+  if self.next_for_header_has_in() {
+    return self.parse_foreach_loop(spos~, label~)
+  }
   match self.peek_token() {
-    SEMI(_) | LBRACE => self.parse_for_loop(spos~, label~)
-    UNDERSCORE | IN =>
-      // The case of `in` is actually syntax-incorrect,
-      // but it is very likely a `for .. in` loop,
-      // so we treat it as `for .. in` for better error message & recovery.
-      self.parse_foreach_loop(spos~, label~)
-    LIDENT(_) =>
+    SEMI(_) => self.parse_for_loop(spos~, label~)
+    LBRACE => {
+      self.report_error({
+        loc: self.peek_location(),
+        msg: "Deprecated `for { ... }` syntax is not supported; use `for ;; { ... }`.",
+      })
+      self.parse_for_loop(spos~, label~)
+    }
+    UNDERSCORE | IN => self.parse_foreach_loop(spos~, label~)
+    LIDENT(_) | EXTEND =>
       match self.peek_token(nth=1) {
         EQUAL => self.parse_for_loop(spos~, label~)
         COMMA | IN => self.parse_foreach_loop(spos~, label~)
@@ -2714,7 +2742,7 @@ fn State::parse_for_expr(self : Self, label~ : @syntax.Label?) -> @syntax.Expr {
           handle_error([TK_EQUAL, TK_COMMA, TK_IN])
         }
       }
-    _ => handle_error([TK_LIDENT, TK_SEMI, TK_LBRACE])
+    _ => handle_error([TK_LIDENT, TK_EXTEND, TK_SEMI, TK_LBRACE])
   }
 }
 
@@ -2727,39 +2755,57 @@ fn State::parse_foreach_loop(
   if self.mode is Panic(loc~, ..) {
     return Hole(loc~, kind=Synthesized)
   }
-  let binders = self.with_follow(follow_set=[TK_IN], fn(state) {
-    state.sepby1(delim=TK_COMMA, fn(state) -> @syntax.Binder? {
-      match state.peek_token() {
-        UNDERSCORE => {
-          state.skip()
-          None
-        }
-        LIDENT(name) => {
-          let loc = state.peek_location()
-          state.skip()
-          Some({ name, loc })
-        }
-        other => {
-          let loc = state.peek_location()
-          state.report_unexpected(other, [TK_LIDENT, TK_UNDERSCORE], loc)
-          state.panic() |> ignore
-          None
-        }
-      }
-    })
-    |> @list.from_array
-  })
+  let (patterns, _) = self.series1_with_follow(
+    delim=TK_COMMA,
+    follow_set=[TK_IN],
+    State::parse_pattern,
+  )
+  let patterns = @list.List(patterns)
   self.expect_token(TK_IN)
   let expr = self.parse_expr()
+  let (init, continue_block) = if self.peek_token() is SEMI(_) {
+    self.skip()
+    let (init, _) = self.series_with_follow(
+      delim=TK_COMMA,
+      follow_set=[TK_SEMI, TK_LBRACE],
+      State::parse_loop_binder_with_value,
+    )
+    let init = @list.List(init)
+    let continue_block = if self.peek_token() is SEMI(_) {
+      self.skip()
+      let (continue_block, _) = self.series_with_follow(
+        delim=TK_COMMA,
+        follow_set=[TK_LBRACE],
+        State::parse_loop_binder_with_value,
+      )
+      @list.List(continue_block)
+    } else {
+      List([])
+    }
+    (init, continue_block)
+  } else {
+    (List([]), List([]))
+  }
   let body = self.parse_block_expr()
-  let else_block = if self.peek_token() is ELSE {
+  let else_block = if self.peek_token() is NOBREAK {
     self.skip()
     Some(self.parse_block_expr())
   } else {
     None
   }
+  let where_clause = self.parse_where_clause()
   let loc = self.loc_start_with(spos)
-  ForEach(binders~, expr~, body~, else_block~, loc~, label~)
+  ForEach(
+    patterns~,
+    expr~,
+    init~,
+    continue_block~,
+    body~,
+    else_block~,
+    where_clause~,
+    loc~,
+    label~,
+  )
 }
 
 ///|
@@ -2771,52 +2817,60 @@ fn State::parse_for_loop(
   if self.mode is Panic(loc~, ..) {
     return Hole(loc~, kind=Synthesized)
   }
-  fn parse_binder_with_value(state : State) -> (@syntax.Binder, @syntax.Expr) {
-    let binder = state.parse_binder(context="loop variable name of `for`")
-    state.expect_token(TK_EQUAL)
-    let value = state.parse_expr()
-    (binder, value)
-  }
-
   let (binders, _) = self.series_with_follow(
     delim=TK_COMMA,
     follow_set=[TK_SEMI, TK_LBRACE],
-    parse_binder_with_value,
+    State::parse_loop_binder_with_value,
   )
-  let binders = @list.from_array(binders)
+  let binders = @list.List(binders)
   let (condition, continue_block) = match self.peek_token() {
-    LBRACE => (None, @list.new())
+    LBRACE => (None, List([]))
     SEMI(_) => {
       self.push_sync(TK_LBRACE)
       self.expect_token(TK_SEMI)
+      let has_condition = first_expr.contains(self.peek_token().kind())
       let condition = self.optional(first_expr, State::try_parse_condition_expr)
-      self.expect_token(TK_SEMI)
-      let (continue_block, _) = self.series_with_follow(
-        delim=TK_COMMA,
-        follow_set=[TK_LBRACE],
-        parse_binder_with_value,
-      )
-      let continue_block = @list.from_array(continue_block)
+      let continue_block = if has_condition && self.peek_token() is LBRACE {
+        List([])
+      } else {
+        self.expect_token(TK_SEMI)
+        let (continue_block, _) = self.series_with_follow(
+          delim=TK_COMMA,
+          follow_set=[TK_LBRACE],
+          State::parse_loop_binder_with_value,
+        )
+        List(continue_block)
+      }
       self.pop_sync(TK_LBRACE)
       (condition, continue_block)
     }
     other => {
       let other_loc = self.peek_location()
       self.report_unexpected(other, [TK_SEMI, TK_LBRACE], other_loc)
-      (None, @list.new())
+      (None, List([]))
     }
   }
   let body = self.parse_block_expr()
-  let for_else = if self.peek_token() is ELSE {
+  let for_else = if self.peek_token() is NOBREAK {
     self.with_follow(follow_set=[TK_LBRACE], fn(state) {
-      state.expect_token(TK_ELSE)
+      state.expect_token(TK_NOBREAK)
     })
     Some(self.parse_block_expr())
   } else {
     None
   }
+  let where_clause = self.parse_where_clause()
   let loc = self.loc_start_with(spos)
-  For(binders~, condition~, continue_block~, body~, for_else~, label~, loc~)
+  For(
+    binders~,
+    condition~,
+    continue_block~,
+    body~,
+    for_else~,
+    label~,
+    loc~,
+    where_clause~,
+  )
 }
 
 ///|
@@ -2827,16 +2881,19 @@ fn State::parse_while_loop(
   if self.mode is Panic(loc~, ..) {
     return Hole(loc~, kind=Synthesized)
   }
-  let spos = self.peek_spos()
+  let spos = match label {
+    Some(label) => label.loc.start
+    None => self.peek_spos()
+  }
   self.expect_token(TK_WHILE)
   let loop_cond = self.with_follow(
     follow_set=[TK_LBRACE],
     State::try_parse_condition_expr,
   )
   let loop_body = self.parse_block_expr()
-  let while_else = if self.peek_token() is ELSE {
+  let while_else = if self.peek_token() is NOBREAK {
     self.with_follow(follow_set=[TK_LBRACE], fn(state) {
-      state.expect_token(TK_ELSE)
+      state.expect_token(TK_NOBREAK)
     })
     Some(self.parse_block_expr())
   } else {
@@ -2853,17 +2910,7 @@ fn State::try_parse_pipe_expr(self : Self) -> @syntax.Expr {
   }
   match self.peek_token() {
     // an error production to handle `try invalid-pipe-expr`
-    IF
-    | MATCH
-    | LOOP
-    | WHILE
-    | FOR
-    | TRY
-    | LET
-    | GUARD
-    | BREAK
-    | RETURN
-    | CONTINUE =>
+    IF | MATCH | WHILE | FOR | TRY | LET | GUARD | BREAK | RETURN | CONTINUE =>
       self.handle_unexpected_expr_or_statement(context="the try body")
     _ => self.parse_pipe_expr(parsed=None)
   }
@@ -2880,15 +2927,9 @@ fn State::parse_try_expr(self : Self) -> @syntax.Expr {
   let body = self.try_parse_pipe_expr()
   let catch_start = self.peek_spos()
   self.expect_token(TK_CATCH)
-  let catch_all = if self.peek_token() is EXCLAMATION {
-    self.skip()
-    true
-  } else {
-    false
-  }
   let lbrace_epos = self.peek_epos()
-  // the catch_loc is the location of `catch {` or `catch! {`
-  let catch_loc : Location = { start: catch_start, end: lbrace_epos }
+  // the catch_loc is the location of `catch {`
+  let catch_loc : Location = { start: catch_start, end: lbrace_epos, }
   let catch_cases = self.surround_series(
       invalid_delims=[TK_COMMA],
       left=TK_LBRACE,
@@ -2896,13 +2937,13 @@ fn State::parse_try_expr(self : Self) -> @syntax.Expr {
       delim=TK_SEMI,
       State::parse_case,
     )
-    |> @list.from_array
-  let (try_else, else_loc) = if self.peek_token() is (ELSE | NORAISE) {
+    |> @list.List
+  let (try_else, else_loc) = if self.peek_token() is NORAISE {
     let else_spos = self.peek_spos()
     self.skip()
     let lbrace_epos = self.peek_epos()
-    // the else_loc is the location of `else {` or `noraise {`
-    let else_loc : Location = { start: else_spos, end: lbrace_epos }
+    // the else_loc is the location of `noraise {`
+    let else_loc : Location = { start: else_spos, end: lbrace_epos, }
     let try_else_cases = self.surround_series(
         invalid_delims=[TK_COMMA],
         left=TK_LBRACE,
@@ -2910,7 +2951,7 @@ fn State::parse_try_expr(self : Self) -> @syntax.Expr {
         delim=TK_SEMI,
         State::parse_case,
       )
-      |> @list.from_array
+      |> @list.List
     (Some(try_else_cases), else_loc)
   } else {
     (None, @syntax.no_location)
@@ -2919,7 +2960,6 @@ fn State::parse_try_expr(self : Self) -> @syntax.Expr {
   Try(
     body~,
     catch_=catch_cases,
-    catch_all~,
     try_else~,
     has_try=true,
     try_loc~,
@@ -2927,19 +2967,6 @@ fn State::parse_try_expr(self : Self) -> @syntax.Expr {
     else_loc~,
     loc~,
   )
-}
-
-///|
-fn State::parse_try_question(self : Self) -> @syntax.Expr {
-  if self.mode is Panic(loc~, ..) {
-    return Hole(loc~, kind=Synthesized)
-  }
-  let spos = self.peek_spos()
-  let try_loc = self.peek_location()
-  self.skip()
-  let body = self.parse_pipe_expr(parsed=None)
-  let loc = self.loc_start_with(spos)
-  TryOperator(body~, kind=Question, try_loc~, loc~)
 }
 
 ///|
@@ -2995,7 +3022,7 @@ fn State::parse_match_expr(self : Self) -> @syntax.Expr {
   })
   let lbrace_epos = self.peek_epos()
   // The main_loc is the location of `match expr {`
-  let match_loc : Location = { start: spos, end: lbrace_epos }
+  let match_loc : Location = { start: spos, end: lbrace_epos, }
   let cases = self.surround_series(
       invalid_delims=[TK_COMMA],
       left=TK_LBRACE,
@@ -3003,7 +3030,7 @@ fn State::parse_match_expr(self : Self) -> @syntax.Expr {
       delim=TK_SEMI,
       State::parse_case,
     )
-    |> @list.from_array
+    |> @list.List
   let loc = self.loc_start_with(spos)
   Match(expr~, cases~, match_loc~, loc~)
 }
@@ -3020,7 +3047,7 @@ fn State::parse_case(self : Self) -> @syntax.Case {
   if self.peek_token() is ELLIPSIS {
     let loc = self.peek_location()
     self.skip()
-    { pattern: Any(loc~), guard_: None, body: Hole(loc~, kind=Todo) }
+    { pattern: Any(loc~), guard_: None, body: Hole(loc~, kind=Todo), }
   } else {
     let pat = self.with_syncs([TK_FAT_ARROW, TK_IF], State::parse_pattern)
     let guard_ = if self.peek_token() is IF {
@@ -3029,7 +3056,6 @@ fn State::parse_case(self : Self) -> @syntax.Case {
         // an error production to handle `pattern if invalid-infix-expr => action`
         IF
         | MATCH
-        | LOOP
         | WHILE
         | FOR
         | TRY
@@ -3046,7 +3072,7 @@ fn State::parse_case(self : Self) -> @syntax.Case {
       None
     }
     let body = self.parse_fat_arrow_action()
-    { pattern: pat, guard_, body }
+    { pattern: pat, guard_, body, }
   }
 }
 
@@ -3055,7 +3081,7 @@ fn State::parse_fat_arrow_action(self : State) -> @syntax.Expr {
   self.expect_token(TK_FAT_ARROW)
   match self.peek_token() {
     // an error production to handle `pattern => invalid-expr-statement`
-    LET | LETREC | GUARD | DEFER =>
+    LET | LETREC | GUARD | DEFER | ERRDEFER =>
       self.handle_unexpected_expr_or_statement(
         context="the action part of a matching case",
       )
@@ -3076,6 +3102,18 @@ fn State::parse_opt_with_strategy(self : State) -> @syntax.Label? {
 }
 
 ///|
+fn State::parse_opt_lexscan_strategy(self : State) -> @syntax.Label? {
+  match self.peek_token() {
+    WITH => {
+      self.skip()
+      let label = self.parse_label(context="strategy of `lexscan`")
+      Some(label)
+    }
+    _ => None
+  }
+}
+
+///|
 fn State::parse_lexmatch_expr(self : State) -> @syntax.Expr {
   let spos = self.peek_spos()
   self.expect_token(TK_LEXMATCH)
@@ -3084,215 +3122,128 @@ fn State::parse_lexmatch_expr(self : State) -> @syntax.Expr {
     let strategy = state.parse_opt_with_strategy()
     (expr, strategy)
   })
-  let match_loc = @basic.Location::{ start: spos, end: self.peek_epos() }
-  fn parse_body(state : State) -> @list.List[@syntax.LexCase] {
+  let match_loc = @basic.Location::{ start: spos, end: self.peek_epos(), }
+  fn parse_body(state : State) -> @list.List[@syntax.LexScanCase] {
     let (cases, _) = state.series_with_follow(
       invalid_delims=[TK_COMMA],
       delim=TK_SEMI,
       follow_set=[TK_RBRACE],
-      State::parse_lexmatch_case,
+      State::parse_lexscan_case,
     )
-    @list.from_array(cases)
+    List(cases)
   }
 
   let cases = self.surround(left=TK_LBRACE, right=TK_RBRACE, parse_body)
   let loc = self.loc_start_with(spos)
-  @syntax.Expr::LexMatch(strategy~, expr~, cases~, match_loc~, loc~)
+  LexScan(streaming=false, strategy~, expr~, cases~, match_loc~, loc~)
 }
 
 ///|
-fn State::parse_lexmatch_case(self : State) -> @syntax.LexCase {
+fn State::parse_lexscan_expr(self : State) -> @syntax.Expr {
+  let spos = self.peek_spos()
+  self.expect_token(TK_LEXSCAN)
+  let (expr, strategy) = self.with_follow(follow_set=[TK_LBRACE], fn(state) {
+    let expr = state.try_parse_condition_expr()
+    let strategy = state.parse_opt_lexscan_strategy()
+    (expr, strategy)
+  })
+  let match_loc = @basic.Location::{ start: spos, end: self.peek_epos(), }
+  fn parse_body(state : State) -> @list.List[@syntax.LexScanCase] {
+    let (cases, _) = state.series_with_follow(
+      invalid_delims=[TK_COMMA],
+      delim=TK_SEMI,
+      follow_set=[TK_RBRACE],
+      State::parse_lexscan_case,
+    )
+    List(cases)
+  }
+
+  let cases = self.surround(left=TK_LBRACE, right=TK_RBRACE, parse_body)
+  let loc = self.loc_start_with(spos)
+  LexScan(streaming=true, strategy~, expr~, match_loc~, cases~, loc~)
+}
+
+///|
+fn State::parse_lexscan_case(self : State) -> @syntax.LexScanCase {
   match self.peek_token() {
     ELLIPSIS => {
       let loc = self.peek_location()
       self.skip()
-      @syntax.LexCase::{
-        pat: @list.singleton(Wildcard(loc~)),
-        pat_loc: loc,
+      {
+        pat: Wildcard(loc~),
+        bindings: List([]),
         body: Hole(loc~, kind=Todo),
+        arrow_loc: loc,
       }
     }
     _ => {
-      let (pat, pat_loc) = self.with_syncs(
-        [TK_FAT_ARROW, TK_COMMA],
-        State::parse_lex_pattern,
+      let (pat, bindings) = self.with_syncs(
+        [TK_FAT_ARROW],
+        State::parse_lexscan_case_pattern_with_bindings,
       )
-      let act = self.parse_fat_arrow_action()
-      { pat, pat_loc, body: act }
+      let arrow_loc = self.peek_location()
+      let body = self.parse_fat_arrow_action()
+      { pat, bindings, body, arrow_loc, }
     }
   }
 }
 
 ///|
-fn State::parse_lex_pattern(
+fn State::parse_lexscan_case_pattern_with_bindings(
   self : State,
-) -> (@list.List[@syntax.LexTopPattern], @basic.Location) {
+) -> (@syntax.LexScanCasePattern, @list.List[(@syntax.Label, @syntax.Binder?)]) {
   match self.peek_token() {
-    LPAREN => {
-      let spos = self.peek_spos()
-      self.skip()
-      let pats = self.with_follow(follow_set=[TK_RPAREN], state => state.sepby1(
-          delim=TK_COMMA,
-          State::parse_lex_top_pattern,
-        ))
-        |> @list.from_array
-      self.expect_token(TK_RPAREN)
-      let loc = self.loc_start_with(spos)
-      (pats, loc)
+    LPAREN if self.lexscan_paren_starts_bindings() => {
+      let (pat, bindings) = self.parse_regex_match_rhs()
+      (Pattern(pat), bindings)
     }
-    LIDENT(_) => {
-      let loc = self.peek_location()
-      let name = self.expect_lident(context="lex rest binder")
-      (@list.singleton(Binder({ name, loc })), loc)
-    }
-    UNDERSCORE => {
-      let loc = self.peek_location()
-      self.skip()
-      (@list.singleton(Wildcard(loc~)), loc)
-    }
-    REGEX_LITERAL(_) | REGEX_INTERP(_) | STRING(_) | INTERP(_) => {
-      let spos = self.peek_spos()
-      let pat = self.parse_lex_simple_atom_pattern()
-      (@list.singleton(Pattern(pat)), self.loc_start_with(spos))
-    }
-    other => {
-      let other_loc = self.peek_location()
-      self.report_failed_to_parse(other, "lex pattern", other_loc)
-      let loc = self.panic()
-      (@list.singleton(Wildcard(loc~)), loc)
-    }
+    _ => (self.parse_lexscan_case_pattern(), List([]))
   }
 }
 
 ///|
-fn State::parse_lex_top_pattern(self : State) -> @syntax.LexTopPattern {
-  match self.peek_token() {
-    LIDENT(_) => {
-      let loc = self.peek_location()
-      let name = self.expect_lident(context="lex rest binder")
-      Binder({ name, loc })
+fn State::lexscan_paren_starts_bindings(self : State) -> Bool {
+  let mut depth = 0
+  let mut nth = 0
+  while true {
+    match self.peek_token(nth~) {
+      LPAREN => {
+        depth += 1
+        nth += 1
+      }
+      RPAREN => {
+        if depth <= 1 {
+          return false
+        }
+        depth -= 1
+        nth += 1
+      }
+      COMMA if depth == 1 => return true
+      EOF => return false
+      _ => nth += 1
     }
-    UNDERSCORE(_) => {
+  }
+  false
+}
+
+///|
+fn State::parse_lexscan_case_pattern(
+  self : State,
+) -> @syntax.LexScanCasePattern {
+  match self.peek_token() {
+    UNDERSCORE => {
       let loc = self.peek_location()
       self.skip()
       Wildcard(loc~)
     }
+    LIDENT(_) | EXTEND => {
+      let binder = self.parse_binder(context="lexscan binder")
+      Binder(binder)
+    }
     _ => {
-      let pat = self.parse_lex_as_pattern()
+      let pat = self.parse_regex_as_pattern()
       Pattern(pat)
     }
-  }
-}
-
-///|
-fn State::parse_lex_as_pattern(self : State) -> @syntax.LexPattern {
-  let spos = self.peek_spos()
-  let pats = self.parse_lex_pattern_sequence()
-  match pats {
-    More(pat, tail=Empty) if self.peek_token() is AS => {
-      self.skip()
-      let binder = self.parse_binder(context="binder in `as` pattern")
-      let loc = self.loc_start_with(spos)
-      Alias(pat~, binder~, loc~)
-    }
-    More(pat, tail=Empty) => return pat
-    _ => {
-      let loc = self.loc_start_with(spos)
-      Sequence(pats~, loc~)
-    }
-  }
-}
-
-///|
-fn State::parse_lex_pattern_sequence(
-  self : State,
-) -> @list.List[@syntax.LexPattern] {
-  let first = self.parse_lex_atom_pattern()
-  let pats = [first]
-  loop self.peek_token() {
-    SEMI(_)
-    | REGEX_LITERAL(_)
-    | REGEX_INTERP(_)
-    | STRING(_)
-    | INTERP(_)
-    | LPAREN as tok => {
-      if tok is SEMI(_) {
-        self.skip()
-      }
-      let pat = self.parse_lex_atom_pattern()
-      pats.push(pat)
-      continue self.peek_token()
-    }
-    _ => ()
-  }
-  @list.from_array(pats)
-}
-
-///|
-fn State::parse_lex_atom_pattern(self : State) -> @syntax.LexPattern {
-  match self.peek_token() {
-    REGEX_LITERAL(_) | REGEX_INTERP(_) | STRING(_) | INTERP(_) =>
-      self.parse_lex_simple_atom_pattern()
-    LPAREN => {
-      self.skip()
-      let alias_spos = self.peek_spos()
-      let pats = self.with_syncs([TK_RPAREN], State::parse_lex_pattern_sequence)
-      match pats {
-        More(pat, tail=Empty) =>
-          match self.peek_token() {
-            AS => {
-              self.skip()
-              let binder = self.parse_binder(context="binder in `as` pattern")
-              let loc = self.loc_start_with(alias_spos)
-              self.expect_token(TK_RPAREN)
-              Alias(pat~, binder~, loc~)
-            }
-            _ => {
-              self.expect_token(TK_RPAREN)
-              pat
-            }
-          }
-        _ => {
-          self.expect_token(TK_RPAREN)
-          Sequence(pats~, loc=self.peek_location())
-        }
-      }
-    }
-    other => {
-      let other_loc = self.peek_location()
-      self.report_failed_to_parse(other, "lex atom pattern", other_loc)
-      let loc = self.panic()
-      Sequence(pats=@list.empty(), loc~)
-    }
-  }
-}
-
-///|
-fn State::parse_lex_simple_atom_pattern(self : State) -> @syntax.LexPattern {
-  match self.peek_token() {
-    REGEX_LITERAL(lit) => {
-      let loc = self.peek_location()
-      self.skip()
-      Regex(lit~, loc~)
-    }
-    REGEX_INTERP(elems) => {
-      let loc = self.peek_location()
-      self.skip()
-      let elems = @syntax.make_interps(elems)
-      RegexInterp(elems~, loc~)
-    }
-    STRING(lit) => {
-      let loc = self.peek_location()
-      self.skip()
-      Regex(lit~, loc~)
-    }
-    INTERP(elems) => {
-      let loc = self.peek_location()
-      self.skip()
-      let elems = @syntax.make_interps(elems)
-      RegexInterp(elems~, loc~)
-    }
-    _ => panic()
   }
 }
 
@@ -3302,26 +3253,16 @@ fn State::parse_tuple_or_constraint(self : Self) -> @syntax.Expr {
     return Hole(loc~, kind=Synthesized)
   }
   let spos = self.peek_spos()
-  self.expect_token(TK_LPAREN)
-  self.push_sync(TK_RPAREN)
-  let state = self
-  let first = state.optional(first_expr, State::parse_expr)
-  match first {
-    None => {
-      self.expect_token(TK_RPAREN)
-      self.pop_sync(TK_RPAREN)
-      let loc = state.loc_start_with(spos)
-      @syntax.Expr::Unit(loc~, faked=false)
-    }
-    Some(first) =>
+  let make_expr = self.surround(left=TK_LPAREN, right=TK_RPAREN, fn(
+    state,
+  ) -> (Location) -> @syntax.Expr {
+    let first = state.optional(first_expr, State::parse_expr)
+    if first is Some(first) {
       match state.peek_token() {
         COLON => {
           state.expect_token(TK_COLON)
           let ty = state.parse_type()
-          self.expect_token(TK_RPAREN)
-          self.pop_sync(TK_RPAREN)
-          let loc = state.loc_start_with(spos)
-          Constraint(expr=first, ty~, loc~)
+          fn(loc) { Constraint(expr=first, ty~, loc~) }
         }
         COMMA => {
           state.expect_token(TK_COMMA)
@@ -3330,25 +3271,19 @@ fn State::parse_tuple_or_constraint(self : Self) -> @syntax.Expr {
             follow_set=[TK_RPAREN],
             State::parse_expr,
           )
-          self.expect_token(TK_RPAREN)
-          self.pop_sync(TK_RPAREN)
-          let loc = state.loc_start_with(spos)
-          if rest.length() == 0 {
-            Group(expr=first, group=Paren, loc~)
+          if rest.is_empty() {
+            fn(loc) { Group(expr=first, group=Paren, loc~) }
           } else {
-            let rest = @list.from_array(rest)
-            Tuple(exprs=rest.add(first), loc~)
+            fn(loc) { Tuple(exprs=List(rest).prepend(first), loc~) }
           }
         }
-        RPAREN => {
-          self.expect_token(TK_RPAREN)
-          self.pop_sync(TK_RPAREN)
-          let loc = state.loc_start_with(spos)
-          Group(expr=first, group=Paren, loc~)
-        }
-        _ => first //TODO: error recovery and add group node
+        _ => fn(loc) { Group(expr=first, group=Paren, loc~) }
       }
-  }
+    } else {
+      fn(loc) { Unit(loc~, faked=false) }
+    }
+  })
+  make_expr(self.loc_start_with(spos))
 }
 
 ///|
@@ -3368,7 +3303,7 @@ fn State::handle_lparen(self : Self) -> @syntax.Expr {
       self.skip()
       fn as_binder(expr : @syntax.Expr) -> @syntax.ArrowFnParam {
         match expr {
-          Ident(id={ name: Ident(name~), .. }, loc~) => Named({ name, loc })
+          Ident(id={ name: Ident(name~), .. }, loc~) => Named({ name, loc, })
           Hole(kind=Incomplete, loc~) => Unnamed(loc)
           // error recovery
           Hole(kind=Synthesized, loc~) => Unnamed(loc)
@@ -3383,11 +3318,13 @@ fn State::handle_lparen(self : Self) -> @syntax.Expr {
         }
       }
 
-      let parameters = expr_or_binders.map(x => match x {
-          Binder(expr, colon_loc=_, ty~) => (as_binder(expr), Some(ty))
-          Expr(expr) => (as_binder(expr), None)
+      let parameters = expr_or_binders.map(x => {
+          match x {
+            Binder(expr, colon_loc=_, ty~) => (as_binder(expr), Some(ty))
+            Expr(expr) => (as_binder(expr), None)
+          }
         })
-        |> @list.from_array
+        |> @list.List
       let body = self.parse_expr_stmt_no_break_continue_return()
       let loc = self.loc_start_with(spos)
       Function(
@@ -3408,14 +3345,16 @@ fn State::handle_lparen(self : Self) -> @syntax.Expr {
       handle_expr(Group(expr~, group=Paren, loc~))
     }
     (_, _) => {
-      let exprs = expr_or_binders.map(x => match x {
-          Binder(expr, colon_loc~, ty=_) => {
-            self.report_unexpected(COLON, [TK_COMMA, TK_RPAREN], colon_loc)
-            @syntax.Hole(kind=Synthesized, loc=expr.loc())
+      let exprs = expr_or_binders.map(x => {
+          match x {
+            Binder(expr, colon_loc~, ty=_) => {
+              self.report_unexpected(COLON, [TK_COMMA, TK_RPAREN], colon_loc)
+              @syntax.Hole(kind=Synthesized, loc=expr.loc())
+            }
+            Expr(expr) => expr
           }
-          Expr(expr) => expr
         })
-        |> @list.from_array
+        |> @list.List
       let loc = self.loc_start_with(spos)
       handle_expr(Tuple(exprs~, loc~))
     }
@@ -3439,12 +3378,42 @@ fn State::parse_expr_or_binder(self : Self) -> ExprOrBinderFragment {
 }
 
 ///|
+fn State::parse_quantifier_expr(self : Self) -> @syntax.Expr {
+  if self.mode is Panic(loc~, ..) {
+    return Hole(loc~, kind=Synthesized)
+  }
+  let spos = self.peek_spos()
+  let kind : @syntax.PredicateQuantifierKind = match self.peek_token() {
+    FORALL => {
+      self.skip()
+      Forall
+    }
+    EXISTS => {
+      self.skip()
+      Exists
+    }
+    _ => panic()
+  }
+  let binder = self.parse_binder(context="quantifier binder")
+  self.expect_token(TK_COLON)
+  let binder_ty = self.parse_type()
+  self.expect_token(TK_COMMA)
+  let body = match self.peek_token() {
+    FORALL | EXISTS => self.parse_quantifier_expr()
+    _ => self.parse_infix_expr(parsed=None)
+  }
+  let loc = self.loc_start_with(spos)
+  Quantifier(kind~, binder~, binder_ty~, body~, loc~)
+}
+
+///|
 fn State::parse_expr(self : Self) -> @syntax.Expr {
   if self.mode is Panic(loc~, ..) {
     return Hole(loc~, kind=Synthesized)
   }
   match self.peek_token() {
     POST_LABEL(label_name) => {
+      let spos = self.peek_spos()
       let label : @syntax.Label = {
         name: label_name,
         loc: self.peek_location(),
@@ -3452,31 +3421,55 @@ fn State::parse_expr(self : Self) -> @syntax.Expr {
       self.skip()
       self.expect_token(TK_COLON)
       match self.peek_token() {
-        LOOP => self.parse_loop_expr(label=Some(label))
+        LBRACE => {
+          let body = self.parse_block_expr()
+          LabelledBlock(label~, body~, loc=self.loc_start_with(spos))
+        }
         FOR => self.parse_for_expr(label=Some(label))
-        WHILE => self.parse_while_loop(label=None)
+        WHILE => self.parse_while_loop(label=Some(label))
         other => {
           let loc = self.peek_location()
-          self.report_unexpected(other, [TK_LOOP, TK_FOR, TK_WHILE], loc)
+          self.report_unexpected(other, [TK_LBRACE, TK_FOR, TK_WHILE], loc)
+          self.panic() |> ignore
+          Hole(loc~, kind=Synthesized)
+        }
+      }
+    }
+    POST_LABEL_TRANSPARENT(label_name) => {
+      let spos = self.peek_spos()
+      let label : @syntax.Label = {
+        name: "\{label_name}~",
+        loc: self.peek_location(),
+      }
+      self.skip()
+      self.expect_token(TK_COLON)
+      match self.peek_token() {
+        LBRACE => {
+          let body = self.parse_block_expr()
+          LabelledBlock(label~, body~, loc=self.loc_start_with(spos))
+        }
+        other => {
+          let loc = self.peek_location()
+          self.report_unexpected(other, [TK_LBRACE], loc)
           self.panic() |> ignore
           Hole(loc~, kind=Synthesized)
         }
       }
     }
     LEXMATCH => self.parse_lexmatch_expr()
-    LOOP => self.parse_loop_expr(label=None)
+    LEXSCAN => self.parse_lexscan_expr()
     FOR => self.parse_for_expr(label=None)
     WHILE => self.parse_while_loop(label=None)
     TRY => self.parse_try_expr()
-    TRY_QUESTION => self.parse_try_question()
     TRY_EXCLAMATION => self.parse_try_exclamation()
     IF => self.parse_if_expr()
     MATCH => self.parse_match_expr()
+    FORALL | EXISTS => self.parse_quantifier_expr()
     LPAREN => self.handle_lparen()
-    LIDENT(_) | UNDERSCORE if self.peek_token(nth=1) is FAT_ARROW => {
+    LIDENT(_) | EXTEND | UNDERSCORE if self.peek_token(nth=1) is FAT_ARROW => {
       let spos = self.peek_spos()
       let p : @syntax.ArrowFnParam = match self.peek_token() {
-        LIDENT(_) => {
+        LIDENT(_) | EXTEND => {
           let binder = self.parse_binder(context="")
           Named(binder)
         }
@@ -3492,14 +3485,18 @@ fn State::parse_expr(self : Self) -> @syntax.Expr {
       let body = self.parse_expr_stmt_no_break_continue_return()
       let loc = self.loc_start_with(spos)
       let func = @syntax.make_arrow_fn(
-        @list.from_array([(p, None)]),
+        List([(p, None)]),
         body,
         params_loc~,
         loc~,
       )
       Function(loc~, func~)
     }
-    _ => self.parse_simple_try_expr(parsed=None)
+    _ =>
+      match self.try_parse_arrow_fn_expr() {
+        Err(parsed) => self.parse_simple_try_expr(parsed~)
+        Ok(expr) => expr
+      }
   }
 }
 
@@ -3511,18 +3508,12 @@ fn State::parse_simple_try_expr(
   if self.mode is Panic(loc~, ..) {
     return Hole(loc~, kind=Synthesized)
   }
-  let spos = self.peek_spos()
+  let spos = self.peek_spos_with_parsed(parsed~)
   let e = self.parse_pipe_expr(parsed~)
   match self.peek_token() {
     CATCH => {
       let catch_start = self.peek_spos()
       self.skip()
-      let catch_all = if self.peek_token() is EXCLAMATION {
-        self.skip()
-        true
-      } else {
-        false
-      }
       let catch_loc = self.loc_start_with(catch_start)
       let catch_cases = self.surround_series(
           left=TK_LBRACE,
@@ -3530,21 +3521,169 @@ fn State::parse_simple_try_expr(
           delim=TK_SEMI,
           State::parse_case,
         )
-        |> @list.from_array
+        |> @list.List
+      let (try_else, else_loc) = if self.peek_token() is NORAISE {
+        let else_spos = self.peek_spos()
+        self.skip()
+        let lbrace_epos = self.peek_epos()
+        // the else_loc is the location of `else {` or `noraise {`
+        let else_loc : Location = { start: else_spos, end: lbrace_epos, }
+        let try_else_cases = self.surround_series(
+            invalid_delims=[TK_COMMA],
+            left=TK_LBRACE,
+            right=TK_RBRACE,
+            delim=TK_SEMI,
+            State::parse_case,
+          )
+          |> @list.List
+        (Some(try_else_cases), else_loc)
+      } else {
+        (None, @syntax.no_location)
+      }
       let loc = self.loc_start_with(spos)
       Try(
         body=e,
         catch_=catch_cases,
-        catch_all~,
-        try_else=None,
+        try_else~,
         has_try=false,
         try_loc=catch_loc,
         catch_loc~,
-        else_loc=@syntax.no_location,
+        else_loc~,
         loc~,
       )
     }
     _ => e
+  }
+}
+
+///|
+fn State::parse_arrow_fn_body(
+  self : Self,
+  explicit_brace_body~ : Bool,
+) -> @syntax.Expr {
+  if explicit_brace_body {
+    if self.peek_token() is LBRACE {
+      self.parse_block_expr()
+    } else {
+      let loc = self.peek_location()
+      self.report_failed_to_parse(self.peek_token(), "`{ ... }`", loc)
+      self.parse_infix_expr(parsed=None)
+    }
+  } else {
+    self.parse_expr_stmt_no_break_continue_return()
+  }
+}
+
+///|
+fn State::try_parse_arrow_fn_expr(
+  self : State,
+  explicit_brace_body~ : Bool = false,
+) -> Result[@syntax.Expr, @syntax.Expr?] {
+  match self.peek_token() {
+    LPAREN => {
+      let spos = self.peek_spos()
+      self.skip()
+      let (expr_or_binders, has_trailing) = self.series_with_follow(
+        delim=TK_COMMA,
+        follow_set=[TK_RPAREN],
+        State::parse_expr_or_binder,
+      )
+      self.expect_token(TK_RPAREN)
+      let params_loc = self.loc_start_with(spos)
+      match (self.peek_token(), expr_or_binders) {
+        (FAT_ARROW, _) => {
+          self.skip()
+          let parameters = expr_or_binders.map(fn(expr_or_binder) {
+            let as_binder = fn(expr : @syntax.Expr) -> @syntax.ArrowFnParam {
+              match expr {
+                Ident(id={ name: Ident(name~), .. }, loc~) =>
+                  Named({ name, loc, })
+                Hole(kind=Incomplete, loc~) => Unnamed(loc)
+                Hole(kind=Synthesized, loc~) => Unnamed(loc)
+                expr => {
+                  let loc = expr.loc()
+                  self.report_error({
+                    loc,
+                    msg: "Parse error, unexpected expression, you may expect parameter",
+                  })
+                  Unnamed(loc)
+                }
+              }
+            }
+            match expr_or_binder {
+              Binder(expr, ty~, colon_loc=_) => (as_binder(expr), Some(ty))
+              Expr(expr) => (as_binder(expr), None)
+            }
+          })
+          let body = self.parse_arrow_fn_body(explicit_brace_body~)
+          let loc = self.loc_start_with(spos)
+          Ok(
+            Function(
+              func=@syntax.make_arrow_fn(
+                params_loc~,
+                loc~,
+                List(parameters),
+                body,
+              ),
+              loc~,
+            ),
+          )
+        }
+        (_, []) => {
+          let loc = self.loc_start_with(spos)
+          Err(Some(Unit(loc~, faked=false)))
+        }
+        (_, [Binder(expr, ty~, colon_loc=_)]) if !has_trailing => {
+          let loc = self.loc_start_with(spos)
+          Err(Some(Constraint(expr~, ty~, loc~)))
+        }
+        (_, [Expr(expr)]) => {
+          let loc = self.loc_start_with(spos)
+          Err(Some(Group(expr~, group=Paren, loc~)))
+        }
+        (_, _) => {
+          let exprs = expr_or_binders.map(fn(expr_or_binder) {
+            match expr_or_binder {
+              Binder(expr, colon_loc~, ty=_) => {
+                self.report_unexpected(COLON, [TK_COMMA, TK_RPAREN], colon_loc)
+                @syntax.Expr::Hole(kind=Synthesized, loc=expr.loc())
+              }
+              Expr(expr) => expr
+            }
+          })
+          let loc = self.loc_start_with(spos)
+          Err(Some(Tuple(exprs=List(exprs), loc~)))
+        }
+      }
+    }
+    LIDENT(_) | EXTEND | UNDERSCORE if self.peek_token(nth=1) is FAT_ARROW => {
+      let spos = self.peek_spos()
+      let p : @syntax.ArrowFnParam = match self.peek_token() {
+        LIDENT(_) | EXTEND => Named(self.parse_binder(context=""))
+        UNDERSCORE => {
+          let loc = self.peek_location()
+          self.expect_token(TK_UNDERSCORE)
+          Unnamed(loc)
+        }
+        _ => panic()
+      }
+      let params_loc = self.loc_start_with(spos)
+      self.expect_token(TK_FAT_ARROW)
+      let body = self.parse_arrow_fn_body(explicit_brace_body~)
+      let loc = self.loc_start_with(spos)
+      Ok(
+        Function(
+          loc~,
+          func=@syntax.make_arrow_fn(
+            params_loc~,
+            loc~,
+            @list.singleton((p, None)),
+            body,
+          ),
+        ),
+      )
+    }
+    _ => Err(None)
   }
 }
 
@@ -3555,11 +3694,87 @@ fn State::parse_pipe_expr(self : Self, parsed~ : @syntax.Expr?) -> @syntax.Expr 
   }
   let spos = self.peek_spos_with_parsed(parsed~)
   let mut lhs = self.parse_infix_expr(parsed~)
-  while self.peek_token() is PIPE {
-    self.skip()
-    let rhs = self.parse_infix_expr(parsed=None)
-    let loc = self.loc_start_with(spos)
-    lhs = Pipe(lhs~, rhs~, loc~)
+  let mut pipe_mode = 0 // 0: none, 1: forward, 2: reverse
+  let mut dropping = false
+  while self.peek_token() is (PIPE | PIPE_LEFT) {
+    let op = self.peek_token()
+    if !dropping {
+      let msg = match (pipe_mode, op) {
+        (1, PIPE_LEFT) | (2, PIPE) =>
+          Some(
+            "Parse error, `|>` and `<|` cannot be mixed in the same pipe expression.",
+          )
+        (2, PIPE_LEFT) => Some("Parse error, `<|` cannot be chained.")
+        _ => None
+      }
+      if msg is Some(msg) {
+        self.report_error({ loc: self.peek_location(), msg, })
+        dropping = true
+      } else if op is PIPE {
+        pipe_mode = 1
+      } else {
+        pipe_mode = 2
+      }
+    }
+    match self.peek_token() {
+      PIPE => {
+        self.skip()
+        let rhs = if (
+            self.peek_token() is LIDENT(_) || self.peek_token() is EXTEND
+          ) &&
+          self.peek_token(nth=1) is FAT_ARROW {
+          let binder_loc = self.peek_location()
+          let spos = self.peek_spos()
+          let binder = self.expect_lident(context="pipe binder")
+          self.skip()
+          let body = if self.peek_token() is LBRACE {
+            self.parse_block_expr()
+          } else {
+            let loc = self.peek_location()
+            self.report_failed_to_parse(self.peek_token(), "`{ ... }`", loc)
+            self.parse_infix_expr(parsed=None)
+          }
+          let loc = self.loc_start_with(spos)
+          let binder = @syntax.Binder::{ name: binder, loc: binder_loc, }
+          let func = @syntax.make_arrow_fn(
+            params_loc=binder_loc,
+            loc~,
+            @list.singleton((Named(binder), None)),
+            body,
+          )
+          @syntax.Expr::Function(func~, loc~)
+        } else {
+          match self.try_parse_arrow_fn_expr() {
+            Ok(fn_expr) => {
+              // error recover: `(x) => e`, `e1 |> (x,y) => e2` or `e1 |> (x : Int) => e2`
+              let loc = fn_expr.loc()
+              ignore(loc)
+              // self.report_unexpected_structure(found="form of anonymous function", expected="`x => { ... }`", loc~)
+              fn_expr
+            }
+            Err(parsed) =>
+              // allow `lhs |> infix_expr`, the typer will check infix_expr in a later stage.
+              self.parse_infix_expr(parsed~)
+          }
+        }
+        let loc = self.loc_start_with(spos)
+        if !dropping {
+          lhs = Pipe(lhs~, rhs~, loc~)
+        }
+      }
+      PIPE_LEFT => {
+        self.skip()
+        let rhs = match self.try_parse_arrow_fn_expr(explicit_brace_body=true) {
+          Ok(fn_expr) => fn_expr
+          Err(parsed) => self.parse_infix_expr(parsed~)
+        }
+        let loc = self.loc_start_with(spos)
+        if !dropping {
+          lhs = RevPipe(lhs~, rhs~, loc~)
+        }
+      }
+      _ => panic()
+    }
   }
   lhs
 }
@@ -3572,9 +3787,18 @@ fn State::parse_infix_expr(
   if self.mode is Panic(loc~, ..) {
     return Hole(loc~, kind=Synthesized)
   }
-  fn make_infix(lpos, lhs, op, rhs) -> (Position, @syntax.Expr) {
+  fn make_infix(
+    lpos : Position,
+    lhs : @syntax.Expr,
+    op : @syntax.Var,
+    rhs : @syntax.Expr,
+  ) -> (Position, @syntax.Expr) {
     let loc = self.loc_start_with(lpos)
-    (lpos, Infix(lhs~, op~, rhs~, loc~))
+    let expr : @syntax.Expr = match op.name {
+      Ident(name="→") => Implies(lhs~, rhs~, loc~)
+      _ => Infix(lhs~, op~, rhs~, loc~)
+    }
+    (lpos, expr)
   }
 
   fn push_infix(
@@ -3589,7 +3813,7 @@ fn State::parse_infix_expr(
         let (priority2, _) = get_binop_prior_assoc(next_op)
         if priority1 > priority2 || (priority1 == priority2 && assoc1 is Left) {
           let new_expr = make_infix(lhs.0, lhs.1, op.1, rhs.1)
-          push_infix(expr_stack2.add(new_expr), op_stack2, next_op)
+          push_infix(expr_stack2.prepend(new_expr), op_stack2, next_op)
         } else {
           (expr_stack, op_stack)
         }
@@ -3606,7 +3830,7 @@ fn State::parse_infix_expr(
       (More(expr, ..), Empty) => expr
       (More(rhs, tail=More(lhs, tail=expr_stack2)), More(op, tail=op_stack2)) => {
         let new_expr = make_infix(lhs.0, lhs.1, op.1, rhs.1)
-        reduce_current_stack(expr_stack2.add(new_expr), op_stack2)
+        reduce_current_stack(expr_stack2.prepend(new_expr), op_stack2)
       }
       _ => panic()
     }
@@ -3627,15 +3851,183 @@ fn State::parse_infix_expr(
         let var_ = self.parse_binop()
         let rhs_spos = self.peek_spos()
         let new_rhs = self.parse_postfix_expr(parsed=None)
-        go(expr_stack.add((rhs_spos, new_rhs)), op_stack.add((tok, var_)))
+        go(
+          expr_stack.prepend((rhs_spos, new_rhs)),
+          op_stack.prepend((tok, var_)),
+        )
       }
     }
   }
 
   let first_spos = self.peek_spos_with_parsed(parsed~)
   let first_expr = self.parse_postfix_expr(parsed~)
-  let (_, expr) = go(@list.from_array([(first_spos, first_expr)]), @list.new())
+  let (_, expr) = go(List([(first_spos, first_expr)]), List([]))
   expr
+}
+
+///|
+fn State::parse_regex_match_binding(
+  self : Self,
+) -> (@syntax.Label, @syntax.Binder?) {
+  match self.peek_token() {
+    LIDENT(name) if self.peek_token(nth=1) is EQUAL => {
+      let label : @syntax.Label = { name, loc: self.peek_location(), }
+      self.skip()
+      self.expect_token(TK_EQUAL)
+      let binder = if self.peek_token() is UNDERSCORE {
+        let loc = self.peek_location()
+        self.skip()
+        @syntax.Binder::{ name: "_", loc, }
+      } else {
+        self.parse_binder(context="regex match binding")
+      }
+      (label, Some(binder))
+    }
+    EXTEND if self.peek_token(nth=1) is EQUAL => {
+      let label : @syntax.Label = { name: "extend", loc: self.peek_location(), }
+      self.skip()
+      self.expect_token(TK_EQUAL)
+      let binder = if self.peek_token() is UNDERSCORE {
+        let loc = self.peek_location()
+        self.skip()
+        @syntax.Binder::{ name: "_", loc, }
+      } else {
+        self.parse_binder(context="regex match binding")
+      }
+      (label, Some(binder))
+    }
+    POST_LABEL(name) => {
+      let label : @syntax.Label = { name, loc: self.peek_location(), }
+      self.skip()
+      (label, None)
+    }
+    other => {
+      let loc = self.peek_location()
+      self.report_unexpected(other, [TK_LIDENT, TK_POST_LABEL], loc)
+      self.panic() |> ignore
+      ({ name: "", loc, }, None)
+    }
+  }
+}
+
+///|
+fn State::parse_regex_atom_pattern(self : Self) -> @syntax.RegexPattern {
+  let spos = self.peek_spos()
+  match self.peek_token() {
+    REGEX_LITERAL(lit) => {
+      let loc = self.peek_location()
+      self.skip()
+      Literal(lit~, recovered_=false, loc~)
+    }
+    BYTES_REGEX_LITERAL(lit) => {
+      let loc = self.peek_location()
+      self.skip()
+      BytesLiteral(lit~, loc~)
+    }
+    STRING(lit) => {
+      let loc = self.peek_location()
+      self.report_unexpected(self.peek_token(), [TK_REGEX_LITERAL], loc)
+      self.skip()
+      Literal(lit~, recovered_=true, loc~)
+    }
+    UIDENT(_) | PACKAGE_NAME(_) => {
+      let lid = self.parse_qual_uident()
+      let loc = self.loc_start_with(spos)
+      Reference(lid~, loc~)
+    }
+    LPAREN => {
+      self.skip()
+      let pat = self.parse_regex_as_pattern()
+      self.expect_token(TK_RPAREN)
+      pat
+    }
+    other => {
+      let loc = self.peek_location()
+      self.report_failed_to_parse(other, "regex pattern", loc)
+      self.panic() |> ignore
+      Literal(lit="", recovered_=false, loc~)
+    }
+  }
+}
+
+///|
+fn State::parse_regex_sequence_pattern(self : Self) -> @syntax.RegexPattern {
+  let spos = self.peek_spos()
+  let pat = self.parse_regex_atom_pattern()
+  self.parse_regex_sequence_pattern_tail(spos, pat)
+}
+
+///|
+fn State::parse_regex_sequence_pattern_tail(
+  self : Self,
+  spos : Position,
+  first : @syntax.RegexPattern,
+) -> @syntax.RegexPattern {
+  let mut pat = first
+  while self.peek_token() is PLUS {
+    self.skip()
+    let rhs = self.parse_regex_atom_pattern()
+    let loc = self.loc_start_with(spos)
+    pat = Sequence(pat1=pat, pat2=rhs, loc~)
+  }
+  pat
+}
+
+///|
+fn State::parse_regex_or_pattern_tail(
+  self : Self,
+  spos : Position,
+  first : @syntax.RegexPattern,
+) -> @syntax.RegexPattern {
+  let mut pat = first
+  while self.peek_token() is BAR {
+    self.skip()
+    let rhs = self.parse_regex_sequence_pattern()
+    let loc = self.loc_start_with(spos)
+    pat = Alternation(pat1=pat, pat2=rhs, loc~)
+  }
+  pat
+}
+
+///|
+fn State::parse_regex_as_pattern(self : Self) -> @syntax.RegexPattern {
+  let spos = self.peek_spos()
+  let pat = self.parse_regex_atom_pattern()
+  if self.peek_token() is AS {
+    self.skip()
+    let binder = self.parse_binder(context="regex alias")
+    let loc = self.loc_start_with(spos)
+    Alias(pat~, binder~, loc~)
+  } else {
+    let pat = self.parse_regex_sequence_pattern_tail(spos, pat)
+    self.parse_regex_or_pattern_tail(spos, pat)
+  }
+}
+
+///|
+fn State::parse_regex_match_rhs(
+  self : Self,
+) -> (@syntax.RegexPattern, @list.List[(@syntax.Label, @syntax.Binder?)]) {
+  match self.peek_token() {
+    LPAREN => {
+      self.skip()
+      let pat = self.parse_regex_as_pattern()
+      let bindings = if self.peek_token() is COMMA {
+        self.skip()
+        let (bindings, _) = self.series_with_follow(
+          delim=TK_COMMA,
+          follow_set=[TK_RPAREN],
+          State::parse_regex_match_binding,
+        )
+        @list.List(bindings)
+      } else {
+        List([])
+      }
+      self.expect_token(TK_RPAREN)
+      (pat, bindings)
+    }
+    _ => (self.parse_regex_atom_pattern(), List([]))
+  }
 }
 
 ///|
@@ -3661,17 +4053,23 @@ fn State::parse_postfix_expr(
       let loc = self.loc_start_with(spos)
       Is(expr~, pat~, loc~)
     }
-    LEXMATCH_QUESTION => {
+    EQ_TILDE => {
       self.skip()
-      let (pat, pat_loc) = self.parse_lex_pattern()
-      let strategy = self.parse_opt_with_strategy()
-      IsLexMatch(
-        expr~,
-        pat~,
-        pat_loc~,
-        strategy~,
-        loc=self.loc_start_with(spos),
-      )
+      let (pat, bindings) = self.parse_regex_match_rhs()
+      let loc = self.loc_start_with(spos)
+      RegexMatch(expr~, pat~, bindings~, loc~)
+    }
+    LT_PLUS => {
+      self.expect_token(TK_LT_PLUS)
+      let template = self.parse_template_literal_expr()
+      let loc = self.loc_start_with(spos)
+      TemplateWriting(expr~, template~, is_conditional=false, loc~)
+    }
+    LT_QUESTION => {
+      self.expect_token(TK_LT_QUESTION)
+      let template = self.parse_template_literal_expr()
+      let loc = self.loc_start_with(spos)
+      TemplateWriting(expr~, template~, is_conditional=true, loc~)
     }
     _ => expr
   }
@@ -3694,7 +4092,15 @@ fn State::parse_range_expr(
       let op_loc = self.loc_start_with(op_start)
       let rhs = self.parse_prefix_expr(parsed=None)
       let loc = self.loc_start_with(spos)
-      let op : @syntax.Var = { name: Ident(name="..="), loc: op_loc }
+      let op : @syntax.Var = { name: Ident(name="..="), loc: op_loc, }
+      Infix(op~, lhs~, rhs~, loc~)
+    }
+    RANGE_LT_INCLUSIVE => {
+      self.skip()
+      let op_loc = self.loc_start_with(op_start)
+      let rhs = self.parse_prefix_expr(parsed=None)
+      let loc = self.loc_start_with(spos)
+      let op : @syntax.Var = { name: Ident(name="..<="), loc: op_loc, }
       Infix(op~, lhs~, rhs~, loc~)
     }
     RANGE_EXCLUSIVE => {
@@ -3702,7 +4108,23 @@ fn State::parse_range_expr(
       let op_loc = self.loc_start_with(op_start)
       let rhs = self.parse_prefix_expr(parsed=None)
       let loc = self.loc_start_with(spos)
-      let op : @syntax.Var = { name: Ident(name="..<"), loc: op_loc }
+      let op : @syntax.Var = { name: Ident(name="..<"), loc: op_loc, }
+      Infix(op~, lhs~, rhs~, loc~)
+    }
+    RANGE_INCLUSIVE_REV => {
+      self.skip()
+      let op_loc = self.loc_start_with(op_start)
+      let rhs = self.parse_prefix_expr(parsed=None)
+      let loc = self.loc_start_with(spos)
+      let op : @syntax.Var = { name: Ident(name=">=.."), loc: op_loc, }
+      Infix(op~, lhs~, rhs~, loc~)
+    }
+    RANGE_EXCLUSIVE_REV => {
+      self.skip()
+      let op_loc = self.loc_start_with(op_start)
+      let rhs = self.parse_prefix_expr(parsed=None)
+      let loc = self.loc_start_with(spos)
+      let op : @syntax.Var = { name: Ident(name=">.."), loc: op_loc, }
       Infix(op~, lhs~, rhs~, loc~)
     }
     _ => lhs
@@ -3717,7 +4139,7 @@ fn State::parse_prefix_expr(
   if self.mode is Panic(loc~, ..) {
     return Hole(loc~, kind=Synthesized)
   }
-  let spos = self.peek_spos()
+  let spos = self.peek_spos_with_parsed(parsed~)
   match self.peek_token() {
     PLUS if parsed is None => {
       self.expect_token(TK_PLUS)
@@ -3731,7 +4153,7 @@ fn State::parse_prefix_expr(
       let loc = self.loc_start_with(spos)
       @syntax.make_uminus(loc~, "-", expr)
     }
-    EXCLAMATION => {
+    EXCLAMATION if parsed is None => {
       self.expect_token(TK_EXCLAMATION)
       let expr = self.parse_prefix_expr(parsed=None)
       let loc = self.loc_start_with(spos)
@@ -3740,17 +4162,16 @@ fn State::parse_prefix_expr(
     _ => {
       fn go(left : @syntax.Expr) -> @syntax.Expr {
         match self.peek_token() {
-          EXCLAMATION | QUESTION | LPAREN => {
-            let attr = self.parse_apply_attr()
+          LPAREN => {
             let args = self.surround_series(
                 left=TK_LPAREN,
                 right=TK_RPAREN,
                 delim=TK_COMMA,
                 State::parse_argument,
               )
-              |> @list.from_array
+              |> @list.List
             let loc = self.loc_start_with(spos)
-            go(Apply(func=left, args~, attr~, loc~))
+            go(Apply(func=left, args~, loc~))
           }
           LBRACKET => {
             fn parse_index() {
@@ -3778,8 +4199,10 @@ fn State::parse_prefix_expr(
             }
 
             let index_spos = self.peek_spos()
-            let index = self.surround(left=TK_LBRACKET, right=TK_RBRACKET, _ => parse_index())
-            let loc = self.loc_start_with(index_spos)
+            let index = self.surround(left=TK_LBRACKET, right=TK_RBRACKET, _ => {
+              parse_index()
+            })
+            let loc = self.loc_start_with(spos)
             let index_loc = self.loc_start_with(index_spos)
             let array_get_expr : @syntax.Expr = match index {
               ArrayIndex(index) => ArrayGet(loc~, array=left, index~)
@@ -3796,9 +4219,8 @@ fn State::parse_prefix_expr(
           }
           DOT_LIDENT(name) => {
             let label_loc = self.peek_location()
-            let label : @syntax.Label = { name, loc: label_loc }
+            let label : @syntax.Label = { name, loc: label_loc, }
             self.skip()
-            let attr = self.parse_apply_attr()
             match self.peek_token() {
               LPAREN => {
                 let args = self.surround_series(
@@ -3807,14 +4229,13 @@ fn State::parse_prefix_expr(
                     delim=TK_COMMA,
                     State::parse_argument,
                   )
-                  |> @list.from_array
+                  |> @list.List
                 let loc = self.loc_start_with(spos)
                 let expr : @syntax.Expr = DotApply(
                   self=left,
                   method_name=label,
                   args~,
                   return_self=false,
-                  attr~,
                   loc~,
                 )
                 go(expr)
@@ -3833,21 +4254,19 @@ fn State::parse_prefix_expr(
           DOTDOT => {
             self.skip()
             let label = self.parse_label(context="method name")
-            let attr = self.parse_apply_attr()
             let args = self.surround_series(
                 left=TK_LPAREN,
                 right=TK_RPAREN,
                 delim=TK_COMMA,
                 State::parse_argument,
               )
-              |> @list.from_array
+              |> @list.List
             let loc = self.loc_start_with(spos)
             let expr : @syntax.Expr = DotApply(
               self=left,
               method_name=label,
               args~,
               return_self=true,
-              attr~,
               loc~,
             )
             go(expr)
@@ -3882,15 +4301,16 @@ fn State::parse_constr_expr(
   }
   let name_loc_start = self.peek_spos()
   let constr_name = match extra_info {
-    Package(_) => self.expect_dot_uident(context="constructor name")
+    Package(_) | TypeNameWithConstrPackage(_) =>
+      self.expect_dot_uident(context="constructor name")
     NoExtraInfo | TypeName(_) => self.expect_uident(context="constructor name")
   }
   let name_loc = self.loc_start_with(name_loc_start)
   let loc = self.loc_start_with(spos)
   let constr : @syntax.Constructor = {
     extra_info,
-    name: { name: constr_name, loc: name_loc },
-    loc: name_loc,
+    name: { name: constr_name, loc: name_loc, },
+    loc,
   }
   // constructor with arguments is handled by [Apply],
   // and desugared during ast linting
@@ -3906,17 +4326,15 @@ priv enum IndexingSyntaxFragment {
 ///|
 fn State::parse_argument(self : Self) -> @syntax.Argument {
   if self.mode is Panic(loc~, ..) {
-    return { value: Hole(loc~, kind=Synthesized), kind: @syntax.Positional }
+    return { value: Hole(loc~, kind=Synthesized), kind: Positional, }
   }
   match self.peek_token() {
     // `label=expr` or `label?=expr`
-    LIDENT(label_name) | UIDENT(label_name) if self.peek_token(nth=1) is EQUAL ||
+    LIDENT(_) | EXTEND | UIDENT(_) if self.peek_token(nth=1) is EQUAL ||
       (self.peek_token(nth=1) is QUESTION && self.peek_token(nth=2) is EQUAL) => {
-      let label : @syntax.Label = {
-        name: label_name,
-        loc: self.peek_location(),
-      }
-      self.skip() // luident
+      let label_loc = self.peek_location()
+      let label_name = self.expect_lident(context="")
+      let label : @syntax.Label = { name: label_name, loc: label_loc, }
       let kind : @syntax.ArgumentKind = if self.peek_token() is QUESTION {
         let question_loc = self.peek_location()
         self.skip()
@@ -3926,16 +4344,14 @@ fn State::parse_argument(self : Self) -> @syntax.Argument {
       }
       self.expect_token(TK_EQUAL) // `=`
       let value = self.parse_expr()
-      { value, kind }
+      { value, kind, }
     }
     // label~
-    POST_LABEL(label_name) => {
+    POST_LABEL(label_name) if !(self.peek_token(nth=1) is COLON) => {
       let spos = self.peek_spos()
+      let label_loc = self.peek_location()
       self.skip()
-      let label : @syntax.Label = {
-        name: label_name,
-        loc: self.peek_location(),
-      }
+      let label : @syntax.Label = { name: label_name, loc: label_loc, }
       // error recovery for `label~=value`
       if self.peek_token() is EQUAL {
         self.skip()
@@ -3945,13 +4361,13 @@ fn State::parse_argument(self : Self) -> @syntax.Argument {
           loc,
           msg: "Invalid syntax `label~=value`. Do you mean `label=value`?",
         })
-        { value, kind: Labelled(label) }
+        { value, kind: Labelled(label), }
       } else {
         let value = @syntax.label_to_expr(
           loc=Location::trim_last_char(label.loc),
           label,
         )
-        { value, kind: LabelledPun(label) }
+        { value, kind: LabelledPun(label), }
       }
     }
     // label?
@@ -3966,30 +4382,36 @@ fn State::parse_argument(self : Self) -> @syntax.Argument {
       self.expect_token(TK_QUESTION) // `?`
       let kind = @syntax.LabelledOptionPun(label~, question_loc~)
       let value = @syntax.label_to_expr(loc=label.loc, label)
-      { value, kind }
+      { value, kind, }
+    }
+    EXTEND if self.peek_token(nth=1) is QUESTION &&
+      (self.peek_token(nth=2) is COMMA || self.peek_token(nth=2) is RPAREN) => {
+      let label : @syntax.Label = { name: "extend", loc: self.peek_location(), }
+      self.skip() // extend
+      let question_loc = self.peek_location()
+      self.expect_token(TK_QUESTION) // `?`
+      let kind = @syntax.LabelledOptionPun(label~, question_loc~)
+      let value = @syntax.label_to_expr(loc=label.loc, label)
+      { value, kind, }
     }
     _ => {
       let value = self.parse_expr()
-      { value, kind: Positional }
+      { value, kind: Positional, }
     }
   }
 }
 
 ///|
-fn State::parse_func(
-  self : Self,
-  has_error~ : Location?,
-  is_async~ : Location?,
-) -> @syntax.Func {
+fn State::parse_func(self : Self, is_async~ : Location?) -> @syntax.Func {
   if self.mode is Panic(loc~, ..) {
-    return @syntax.Func::{
-      parameters: @list.new(),
+    return {
+      parameters: List([]),
       params_loc: loc,
-      body: @syntax.Hole(loc~, kind=Synthesized),
+      body: Hole(loc~, kind=Synthesized),
       return_type: None,
-      error_type: @syntax.NoErrorType,
+      error_type: NoErrorType,
+      nocancel_: None,
       kind: Lambda,
-      has_error,
       is_async,
       loc,
     }
@@ -4005,18 +4427,18 @@ fn State::parse_func(
         fn(s) -> @syntax.Parameter { s.parse_parameter() },
       )
       let params_loc = self.loc_start_with(param_loc_start)
-      let (return_type, error_type) = self.parse_func_return_type()
+      let (return_type, error_type, nocancel_) = self.parse_func_return_type()
       self.pop_sync(TK_LBRACE)
       let block = self.parse_block_expr()
       let func_loc = @syntax.no_location
-      @syntax.Func::{ // Will be set by caller
-        parameters: @list.from_array(params),
+      { // Will be set by caller
+        parameters: List(params),
         params_loc,
         body: block,
         return_type,
         error_type,
+        nocancel_,
         kind: Lambda,
-        has_error,
         is_async,
         loc: func_loc,
       }
@@ -4024,17 +4446,17 @@ fn State::parse_func(
     other => {
       self.report_error({
         loc: self.peek_location(),
-        msg: "Failed to parse func: expected '(' or '{', got \{other}",
+        msg: "Failed to parse func: expected '(' or '{', got \{@debug.render(Debug::to_repr(other))}",
       })
       let loc = self.panic()
-      @syntax.Func::{
-        parameters: @list.new(),
+      {
+        parameters: List([]),
         params_loc: loc,
-        body: @syntax.Hole(loc~, kind=Synthesized),
+        body: Hole(loc~, kind=Synthesized),
         return_type: None,
-        error_type: @syntax.NoErrorType,
+        error_type: NoErrorType,
+        nocancel_: None,
         kind: Lambda,
-        has_error,
         is_async,
         loc,
       }
@@ -4045,14 +4467,14 @@ fn State::parse_func(
 ///|
 fn State::parse_parameter(self : Self) -> @syntax.Parameter {
   if self.mode is Panic(loc~, ..) {
-    return @syntax.Positional(binder={ name: "?binder", loc }, ty=None)
+    return Positional(binder={ name: "?binder", loc, }, ty=None)
   }
   match self.peek_token() {
     UNDERSCORE => {
       let loc = self.peek_location()
       self.skip()
       let param_annot = self.parse_opt_annot()
-      @syntax.DiscardPositional(ty=param_annot, loc~)
+      DiscardPositional(ty=param_annot, loc~)
     }
     // `label~ : Type` 
     // or `label~ : Type = expr` (same as `label? : Type = expr`, deprecated syntax)
@@ -4091,6 +4513,24 @@ fn State::parse_parameter(self : Self) -> @syntax.Parameter {
         _ => QuestionOptional(binder=param_binder, ty=param_annot)
       }
     }
+    EXTEND if self.peek_token(nth=1) is QUESTION => {
+      let param_binder : @syntax.Binder = {
+        name: "extend",
+        loc: self.peek_location(),
+      }
+      self.skip() // skip extend
+      self.skip() // skip QUESTION
+      let param_annot = self.parse_opt_annot()
+      match self.peek_token() {
+        // default value
+        EQUAL if self.mode is Normal => {
+          self.skip()
+          let default = self.parse_expr()
+          Optional(default~, binder=param_binder, ty=param_annot)
+        }
+        _ => QuestionOptional(binder=param_binder, ty=param_annot)
+      }
+    }
     // `param : Type`
     LIDENT(param_name) => {
       let param_binder : @syntax.Binder = {
@@ -4113,30 +4553,72 @@ fn State::parse_parameter(self : Self) -> @syntax.Parameter {
         Positional(binder=param_binder, ty=param_annot)
       }
     }
+    EXTEND => {
+      let param_binder : @syntax.Binder = {
+        name: "extend",
+        loc: self.peek_location(),
+      }
+      self.skip()
+      let param_annot = self.parse_opt_annot()
+      if self.peek_token() is EQUAL && self.mode is Normal {
+        // error recovery for `param : Type = expr`
+        let eq_loc = self.peek_location()
+        self.skip()
+        let default = self.parse_expr()
+        self.report_error({
+          loc: eq_loc,
+          msg: "Only labeled argument can have default value",
+        })
+        Optional(default~, binder=param_binder, ty=param_annot)
+      } else {
+        Positional(binder=param_binder, ty=param_annot)
+      }
+    }
     other => {
       let other_loc = self.peek_location()
       self.report_failed_to_parse(other, "parameter name or label", other_loc)
       self.panic() |> ignore
-      Positional(binder={ name: "?binder", loc: @syntax.no_location }, ty=None)
+      Positional(binder={ name: "?binder", loc: @syntax.no_location, }, ty=None)
     }
   }
 }
 
 ///|
-fn State::parse_apply_attr(self : Self) -> @syntax.ApplyAttr {
-  if self.mode is Panic(..) {
-    return NoAttr
+fn State::parse_array_expr(self : Self, is_iter~ : Bool) -> @syntax.Expr {
+  if self.peek_token(nth=1) is FOR {
+    return self.parse_list_comprehension(is_iter~)
   }
-  match self.peek_token() {
-    EXCLAMATION => {
-      self.skip()
-      Exclamation
-    }
-    QUESTION => {
-      self.skip()
-      Question
-    }
-    _ => NoAttr
+  let left : TokenKind = if is_iter { TK_LBRACKET_BAR } else { TK_LBRACKET }
+  let right : TokenKind = if is_iter { TK_BAR_RBRACKET } else { TK_RBRACKET }
+  let spos = self.peek_spos()
+  let mut to_spread = false
+  let elems = self.surround_series(left~, right~, delim=TK_COMMA, fn(
+      state,
+    ) -> @syntax.SpreadableElem {
+      match state.peek_token() {
+        DOTDOT => {
+          to_spread = true
+          let spread_spos = state.peek_spos()
+          state.expect_token(TK_DOTDOT)
+          let expr = state.parse_expr()
+          let loc = state.loc_start_with(spread_spos)
+          Spread(expr~, loc~)
+        }
+        _ => Regular(state.parse_expr())
+      }
+    })
+    |> @list.List
+  let loc = self.loc_start_with(spos)
+  if to_spread {
+    ArraySpread(elems~, is_iter~, loc~)
+  } else {
+    let exprs = elems.map(elem => {
+      match elem {
+        Regular(e) => e
+        Spread(_) => panic()
+      }
+    })
+    Array(exprs~, is_iter~, loc~)
   }
 }
 
@@ -4192,10 +4674,25 @@ fn State::parse_simple_expr(
       self.expect_token(TK_STRING)
       Constant(c=String(x), loc~)
     }
+    REGEX_LITERAL(x) => {
+      let loc = self.peek_location()
+      self.expect_token(TK_REGEX_LITERAL)
+      Constant(c=Regex(x), loc~)
+    }
+    BYTES_REGEX_LITERAL(x) => {
+      let loc = self.peek_location()
+      self.expect_token(TK_BYTES_REGEX_LITERAL)
+      Constant(c=BytesRegex(x), loc~)
+    }
     BYTES(x) => {
       let loc = self.peek_location()
       self.expect_token(TK_BYTES)
       Constant(c=Bytes(x), loc~)
+    }
+    BYTES_INTERP(xs) => {
+      let loc = self.peek_location()
+      self.skip()
+      @syntax.make_bytes_interp_expr(loc~, xs)
     }
     MULTILINE_STRING(_) | MULTILINE_INTERP(_) => {
       let spos = self.peek_spos()
@@ -4214,13 +4711,13 @@ fn State::parse_simple_expr(
                 InterpSource(source) => Source(source)
               }
             })
-            elems.push(Interp(@list.from_array(converted)))
+            elems.push(Interp(List(converted)))
           }
           _ => break
         }
       }
       let loc = self.loc_start_with(spos)
-      MultilineString(elems=@list.from_array(elems), loc~)
+      MultilineString(elems=List(elems), loc~)
     }
     INTERP(xs) => {
       let loc = self.peek_location()
@@ -4243,13 +4740,13 @@ fn State::parse_simple_expr(
           let spos = self.peek_spos()
           let name = self.parse_qual_lident(context="variable name")
           let loc = self.loc_start_with(spos)
-          Ident(id={ name, loc }, loc~)
+          Ident(id={ name, loc, }, loc~)
         }
       }
-    LIDENT(_) | UIDENT(_) if self.peek_token(nth=1) is COLONCOLON =>
+    LIDENT(_) | EXTEND | UIDENT(_) if self.peek_token(nth=1) is COLONCOLON =>
       self.parse_coloncolon_expr()
     AMPER => self.parse_coloncolon_expr()
-    LIDENT(_) => {
+    LIDENT(_) | EXTEND => {
       let spos = self.peek_spos()
       let var_ = self.parse_var()
       let loc = self.loc_start_with(spos)
@@ -4265,69 +4762,38 @@ fn State::parse_simple_expr(
       let spos = self.peek_spos()
       self.expect_token(TK_ASYNC) // async
       // TODO: improve error recovery for case like `async \n trait`
-      self.with_syncs([TK_LPAREN, TK_LBRACE], _.expect_token(TK_FN)) // fn
-      let has_error = self.parse_optional_bang()
-      let func = self.parse_func(has_error~, is_async~)
+      self.with_syncs([TK_LPAREN, TK_LBRACE], self => self.expect_token(TK_FN)) // fn
+      let func = self.parse_func(is_async~)
       let loc = self.loc_start_with(spos)
+      let func = { ..func, loc, }
       Function(func~, loc~)
     }
     FN => {
       let spos = self.peek_spos()
       self.expect_token(TK_FN)
-      let has_error = self.parse_optional_bang()
-      let func = self.parse_func(has_error~, is_async=None)
+      let func = self.parse_func(is_async=None)
       let loc = self.loc_start_with(spos)
+      let func = { ..func, loc, }
       Function(func~, loc~)
     }
     LPAREN => self.parse_tuple_or_constraint()
-    LBRACKET => {
-      let spos = self.peek_spos()
-      let mut to_spread = false
-      let elems = self.surround_series(
-          left=TK_LBRACKET,
-          right=TK_RBRACKET,
-          delim=TK_COMMA,
-          fn(state) -> @syntax.SpreadableElem {
-            match state.peek_token() {
-              DOTDOT => {
-                to_spread = true
-                let spread_spos = state.peek_spos()
-                state.expect_token(TK_DOTDOT)
-                let expr = state.parse_expr()
-                let loc = state.loc_start_with(spread_spos)
-                Spread(expr~, loc~)
-              }
-              _ => Regular(state.parse_expr())
-            }
-          },
-        )
-        |> @list.from_array
-      let loc = self.loc_start_with(spos)
-      if to_spread {
-        ArraySpread(elems~, loc~)
-      } else {
-        let exprs = elems.map(elem => match elem {
-          Regular(e) => e
-          Spread(_) => panic()
-        })
-        Array(exprs~, loc~)
-      }
-    }
+    LBRACKET => self.parse_array_expr(is_iter=false)
+    LBRACKET_BAR => self.parse_array_expr(is_iter=true)
     LBRACE => {
       // to parse a block expr or a record expr ?
       // things got a little bit tricky here ...
       let spos = self.peek_spos()
       match self.peek_token(nth=1) {
         DOTDOT => self.parse_record_expr(type_name=None)
-        LIDENT(_) =>
+        LIDENT(_) | EXTEND =>
           match self.peek_token(nth=2) {
             // In cases `{ x: ... }` `{ x, }` `{ x; }` `{ x }` the result is a record expression.
             SEMI(_) if self.peek_token(nth=3) is RBRACE =>
               self.parse_semi_trailing_record()
             COLON | COMMA | RBRACE => self.parse_record_expr(type_name=None)
             _ => {
-              let loc = self.loc_start_with(spos)
               let expr = self.parse_block_expr()
+              let loc = self.loc_start_with(spos)
               Group(expr~, group=Brace, loc~)
             }
           }
@@ -4336,13 +4802,18 @@ fn State::parse_simple_expr(
         | FALSE
         | CHAR(_)
         | INT(_)
+        | BYTE(_)
         | DOUBLE(_)
         | FLOAT(_)
         | MINUS
-        | STRING(_) if self.peek_token(nth=2) is COLON => self.parse_map_expr()
+        | BYTES(_)
+        | STRING(_)
+        | REGEX_LITERAL(_)
+        | BYTES_REGEX_LITERAL(_) if self.peek_token(nth=2) is COLON =>
+          self.parse_map_expr()
         _ => {
-          let loc = self.loc_start_with(spos)
           let expr = self.parse_block_expr()
+          let loc = self.loc_start_with(spos)
           Group(expr~, group=Brace, loc~)
         }
       }
@@ -4370,14 +4841,31 @@ fn State::parse_coloncolon_expr(self : Self) -> @syntax.Expr {
   let type_name = self.parse_type_name()
   self.expect_token(TK_COLONCOLON)
   match self.peek_token() {
-    LIDENT(_) => {
+    LIDENT(_) | EXTEND => {
       // TypeName::method
       let method_name = self.parse_label(context="")
       let loc = self.loc_start_with(spos)
       Method(type_name~, method_name~, loc~)
     }
     UIDENT(_) => self.parse_constr_expr(spos~, extra_info=TypeName(type_name))
-    LBRACE => self.parse_record_expr(type_name=Some(type_name))
+    PACKAGE_NAME(pkg) if self.peek_token(nth=1) is DOT_UIDENT(_) => {
+      self.skip()
+      self.parse_constr_expr(
+        spos~,
+        extra_info=TypeNameWithConstrPackage(type_name~, pkg~),
+      )
+    }
+    LBRACE => {
+      let expr = self.parse_record_expr(type_name=Some(type_name))
+      let loc = self.loc_start_with(spos)
+      match expr {
+        Record(type_name~, fields~, trailing~, ..) =>
+          Record(type_name~, fields~, trailing~, loc~)
+        RecordUpdate(type_name~, record~, fields~, ..) =>
+          RecordUpdate(type_name~, record~, fields~, loc~)
+        _ => expr
+      }
+    }
     other => {
       self.report_failed_to_parse(
         other,
@@ -4385,11 +4873,11 @@ fn State::parse_coloncolon_expr(self : Self) -> @syntax.Expr {
         self.peek_location(),
       )
       let skipped_loc = self.panic()
-      let loc : Location = { start: spos, end: skipped_loc.end }
-      @syntax.Constr(
+      let loc : Location = { start: spos, end: skipped_loc.end, }
+      Constr(
         constr={
           extra_info: TypeName(type_name),
-          name: { name: "?constr", loc: @syntax.no_location },
+          name: { name: "?constr", loc: @syntax.no_location, },
           loc,
         },
         loc~,
@@ -4399,10 +4887,198 @@ fn State::parse_coloncolon_expr(self : Self) -> @syntax.Expr {
 }
 
 ///|
+fn State::parse_template_object_expr(self : Self) -> @syntax.Expr {
+  let spos = self.peek_spos()
+  let elems = self.surround_series(
+    left=TK_LBRACE,
+    right=TK_RBRACE,
+    delim=TK_COMMA,
+    fn(state) -> @syntax.MapExprElem {
+      let elem_spos = state.peek_spos()
+      let key_loc = state.peek_location()
+      let key = match state.peek_token() {
+        STRING(x) => {
+          state.expect_token(TK_STRING)
+          x
+        }
+        other => {
+          state.report_unexpected(other, [TK_STRING], key_loc)
+          state.panic() |> ignore
+          ""
+        }
+      }
+      state.expect_token(TK_COLON)
+      let expr = state.parse_expr()
+      let loc = state.loc_start_with(elem_spos)
+      { key: String(key), expr, key_loc, loc, }
+    },
+  )
+  let loc = self.loc_start_with(spos)
+  Map(elems=List(elems), loc~)
+}
+
+///|
+fn State::parse_template_literal_expr(self : Self) -> @syntax.Expr {
+  match self.peek_token() {
+    STRING(x) => {
+      let loc = self.peek_location()
+      self.expect_token(TK_STRING)
+      Constant(c=String(x), loc~)
+    }
+    BYTES(x) => {
+      let loc = self.peek_location()
+      self.expect_token(TK_BYTES)
+      Constant(c=Bytes(x), loc~)
+    }
+    INTERP(xs) => {
+      let loc = self.peek_location()
+      self.skip()
+      @syntax.make_interp_expr(loc~, xs)
+    }
+    BYTES_INTERP(xs) => {
+      let loc = self.peek_location()
+      self.skip()
+      @syntax.make_bytes_interp_expr(loc~, xs)
+    }
+    MULTILINE_STRING(_) | MULTILINE_INTERP(_) => {
+      let spos = self.peek_spos()
+      let elems : Array[@syntax.MultilineStringElem] = []
+      while true {
+        match self.peek_token() {
+          MULTILINE_STRING(x) => {
+            self.expect_token(TK_MULTILINE_STRING)
+            elems.push(String(x))
+          }
+          MULTILINE_INTERP(xs) => {
+            self.expect_token(TK_MULTILINE_INTERP)
+            let converted : Array[@syntax.InterpElem] = xs.map(fn(elem) {
+              match elem {
+                InterpLit(repr~, loc~) => Literal(repr~, loc~)
+                InterpSource(source) => Source(source)
+              }
+            })
+            elems.push(Interp(List(converted)))
+          }
+          _ => break
+        }
+      }
+      let loc = self.loc_start_with(spos)
+      MultilineString(elems=List(elems), loc~)
+    }
+    LBRACE => self.parse_template_object_expr()
+    other => {
+      let loc = self.peek_location()
+      self.report_failed_to_parse(other, "template string", loc)
+      self.panic() |> ignore
+      Hole(loc~, kind=Synthesized)
+    }
+  }
+}
+
+///|
+fn State::next_is_foreach_comprehension(self : Self) -> Bool {
+  self.next_for_header_has_in()
+}
+
+///|
+fn State::parse_list_comprehension(
+  self : Self,
+  is_iter~ : Bool,
+) -> @syntax.Expr {
+  let left : TokenKind = if is_iter { TK_LBRACKET_BAR } else { TK_LBRACKET }
+  let right : TokenKind = if is_iter { TK_BAR_RBRACKET } else { TK_RBRACKET }
+  let spos = self.peek_spos()
+  self.expect_token(left)
+  let for_spos = self.peek_spos()
+  self.expect_token(TK_FOR)
+  let kind : @syntax.ListComprehensionKind = if self.next_is_foreach_comprehension() {
+    let (patterns, _) = self.series1_with_follow(
+      delim=TK_COMMA,
+      follow_set=[TK_IN],
+      State::parse_pattern,
+    )
+    let patterns = @list.List(patterns)
+    self.expect_token(TK_IN)
+    let expr = self.parse_infix_expr(parsed=None)
+    let (init, continue_block) = if self.peek_token() is SEMI(_) {
+      self.skip()
+      let (init, _) = self.series_with_follow(
+        delim=TK_COMMA,
+        follow_set=[TK_SEMI, TK_IF, TK_FAT_ARROW],
+        State::parse_loop_binder_with_infix_value,
+      )
+      let init = @list.List(init)
+      let continue_block = if self.peek_token() is SEMI(_) {
+        self.skip()
+        let (continue_block, _) = self.series_with_follow(
+          delim=TK_COMMA,
+          follow_set=[TK_IF, TK_FAT_ARROW],
+          State::parse_loop_binder_with_infix_value,
+        )
+        @list.List(continue_block)
+      } else {
+        List([])
+      }
+      (init, continue_block)
+    } else {
+      (List([]), List([]))
+    }
+    Foreach(patterns~, expr~, init~, continue_block~)
+  } else {
+    let (binders, _) = self.series_with_follow(
+      delim=TK_COMMA,
+      follow_set=[TK_SEMI, TK_IF, TK_FAT_ARROW],
+      State::parse_loop_binder_with_infix_value,
+    )
+    let binders = @list.List(binders)
+    if binders is Empty && self.peek_token() is (IF | FAT_ARROW) {
+      self.report_error({
+        loc: self.loc_start_with(for_spos),
+        msg: "A list-comprehension `for` header cannot be empty; use `for ;;` for an infinite header.",
+      })
+    }
+    let (condition, continue_block) = if self.peek_token() is SEMI(_) {
+      self.skip()
+      let condition = match self.peek_token() {
+        SEMI(_) | IF | FAT_ARROW => None
+        _ => Some(self.parse_infix_expr(parsed=None))
+      }
+      let continue_block = if self.peek_token() is SEMI(_) {
+        self.skip()
+        let (continue_block, _) = self.series_with_follow(
+          delim=TK_COMMA,
+          follow_set=[TK_IF, TK_FAT_ARROW],
+          State::parse_loop_binder_with_infix_value,
+        )
+        @list.List(continue_block)
+      } else {
+        List([])
+      }
+      (condition, continue_block)
+    } else {
+      (None, List([]))
+    }
+    let for_loc = self.loc_start_with(for_spos)
+    For(binders~, condition~, continue_block~, for_loc~)
+  }
+  let guard_ = if self.peek_token() is IF {
+    self.skip()
+    Some(self.parse_infix_expr(parsed=None))
+  } else {
+    None
+  }
+  self.expect_token(TK_FAT_ARROW)
+  let body = self.parse_expr()
+  self.expect_token(right)
+  let loc = self.loc_start_with(spos)
+  ListComprehension(kind~, guard_~, body~, is_iter~, loc~)
+}
+
+///|
 fn State::parse_field_def(self : Self) -> @syntax.FieldDef {
   if self.mode is Panic(loc~, ..) {
     return {
-      label: { name: "?", loc },
+      label: { name: "?", loc, },
       expr: Hole(loc~, kind=Synthesized),
       is_pun: false,
       loc,
@@ -4428,12 +5104,11 @@ fn State::parse_field_def(self : Self) -> @syntax.FieldDef {
     _ => None
   }
   let loc = self.loc_start_with(spos)
-  match expr_opt {
-    Some(expr) => { label, expr, is_pun: false, loc }
-    None => {
-      let expr = @syntax.label_to_expr(loc=label.loc, label)
-      { label, expr, is_pun: true, loc }
-    }
+  if expr_opt is Some(expr) {
+    { label, expr, is_pun: false, loc, }
+  } else {
+    let expr = @syntax.label_to_expr(loc=label.loc, label)
+    { label, expr, is_pun: true, loc, }
   }
 }
 
@@ -4448,7 +5123,7 @@ fn State::parse_semi_trailing_record(self : Self) -> @syntax.Expr {
   self.expect_token(TK_SEMI)
   self.expect_token(TK_RBRACE)
   let loc = self.loc_start_with(spos)
-  Record(type_name=None, fields=@list.from_array([field]), trailing=Semi, loc~)
+  Record(type_name=None, fields=List([{ ..field, loc, }]), trailing=Semi, loc~)
 }
 
 ///|
@@ -4471,9 +5146,9 @@ fn State::parse_record_expr(
         follow_set=[TK_RBRACE],
         State::parse_field_def,
       )
-      (@list.from_array(fields), trailing)
+      (@list.List(fields), trailing)
     } else {
-      (@list.new(), false)
+      (List([]), false)
     }
     (Some(spread_record), fields, trailing)
   } else {
@@ -4482,20 +5157,25 @@ fn State::parse_record_expr(
       follow_set=[TK_RBRACE],
       State::parse_field_def,
     )
-    (None, @list.from_array(fields), trailing_semi)
+    (None, List(fields), trailing_semi)
   }
   self.expect_token(TK_RBRACE)
   let loc = self.loc_start_with(spos)
-  match spread_record {
-    Some(record) => RecordUpdate(type_name~, record~, fields~, loc~)
-    None => {
-      let trailing : @syntax.TrailingMark = if trailing_comma {
-        Comma
-      } else {
-        None
-      }
-      Record(type_name~, fields~, trailing~, loc~)
+  if spread_record is Some(record) {
+    RecordUpdate(type_name~, record~, fields~, loc~)
+  } else {
+    let trailing : @syntax.TrailingMark = if trailing_comma {
+      Comma
+    } else {
+      None
     }
+    let fields = match fields {
+      @list.More(field, tail=@list.Empty) if type_name is None &&
+        !trailing_comma &&
+        field.is_pun => List([{ ..field, loc, }])
+      _ => fields
+    }
+    Record(type_name~, fields~, trailing~, loc~)
   }
 }
 
@@ -4512,7 +5192,7 @@ fn State::parse_map_expr(self : Self) -> @syntax.Expr {
       state.expect_token(TK_COLON)
       let expr = state.parse_expr()
       let loc = state.loc_start_with(spos)
-      Some({ key, expr, key_loc, loc })
+      Some({ key, expr, key_loc, loc, })
     }
 
     match state.peek_token() {
@@ -4520,14 +5200,15 @@ fn State::parse_map_expr(self : Self) -> @syntax.Expr {
       FALSE => parse_map_expr_elem(Bool(false))
       CHAR(x) => parse_map_expr_elem(Char(x))
       INT(x) => parse_map_expr_elem(@syntax.make_int(x))
+      BYTE(x) => parse_map_expr_elem(Byte(x))
       FLOAT(x) => parse_map_expr_elem(@syntax.make_float(x))
       DOUBLE(x) => parse_map_expr_elem(@syntax.make_double(x))
       MINUS => {
         state.skip()
         match state.peek_token() {
-          INT(x) => parse_map_expr_elem(@syntax.make_int("-" + x))
-          FLOAT(x) => parse_map_expr_elem(@syntax.make_float("-" + x))
-          DOUBLE(x) => parse_map_expr_elem(@syntax.make_double("-" + x))
+          INT(x) => parse_map_expr_elem(@syntax.make_int("-\{x}"))
+          FLOAT(x) => parse_map_expr_elem(@syntax.make_float("-\{x}"))
+          DOUBLE(x) => parse_map_expr_elem(@syntax.make_double("-\{x}"))
           other => {
             let other_loc = state.peek_location()
             state.report_failed_to_parse(
@@ -4538,7 +5219,10 @@ fn State::parse_map_expr(self : Self) -> @syntax.Expr {
           }
         }
       }
+      BYTES(x) => parse_map_expr_elem(Bytes(x))
       STRING(x) => parse_map_expr_elem(String(x))
+      REGEX_LITERAL(x) => parse_map_expr_elem(Regex(x))
+      BYTES_REGEX_LITERAL(x) => parse_map_expr_elem(BytesRegex(x))
       other => {
         let other_loc = state.peek_location()
         state.report_unexpected(other, first_map_pattern_key, other_loc)
@@ -4557,7 +5241,7 @@ fn State::parse_map_expr(self : Self) -> @syntax.Expr {
   )
   let elems = elems.filter_map(elem => elem) // TODO: add catMaybes to core?
   let loc = self.loc_start_with(spos)
-  Map(elems=@list.from_array(elems), loc~)
+  Map(elems=List(elems), loc~)
 }
 
 ///|
@@ -4574,50 +5258,9 @@ fn State::parse_opt_annot(self : Self) -> @syntax.Type? {
 }
 
 ///|
-fn State::parse_block_expr_with_local_types(
-  self : Self,
-) -> (@list.List[@syntax.LocalTypeDecl], @syntax.Expr) {
-  if self.mode is Panic(loc~, ..) {
-    return (@list.new(), Hole(loc~, kind=Synthesized))
-  }
-  let spos = self.peek_spos()
-  let (local_types, stmts) = self.surround(left=TK_LBRACE, right=TK_RBRACE, fn(
-    self,
-  ) {
-    let local_types = []
-    // TODO: maybe use delimited_with_follow instead
-    let mut allow_following_stmt = true
-    while self.mode is Normal && self.peek_token() is (STRUCT | ENUM | TYPE) {
-      self.push_sync(TK_SEMI)
-      local_types.push(self.parse_local_type_decl())
-      self.pop_sync(TK_SEMI)
-      allow_following_stmt = if self.peek_token() is SEMI(_) {
-        self.skip()
-        true
-      } else {
-        false
-      }
-    }
-    let stmts = if allow_following_stmt {
-      self.series_with_follow(
-        delim=TK_SEMI,
-        follow_set=[TK_RBRACE],
-        State::parse_stmt,
-      ).0
-    } else {
-      []
-    }
-    (@list.from_array(local_types), @list.from_array(stmts))
-  })
-  let loc = self.loc_start_with(spos)
-  let expr = Statement::compact_rev(stmts.rev(), loc~) // FIXME: remove rev
-  (local_types, expr)
-}
-
-///|
 fn State::parse_block_expr(self : Self) -> @syntax.Expr {
   if self.mode is Panic(loc~, ..) {
-    return @syntax.Hole(loc~, kind=Synthesized)
+    return Hole(loc~, kind=Synthesized)
   }
   let loc_start = self.peek_spos()
   let stmts = self.surround_series(
@@ -4627,20 +5270,20 @@ fn State::parse_block_expr(self : Self) -> @syntax.Expr {
     fn(s) -> Statement { s.parse_stmt() },
   )
   let loc = self.loc_start_with(loc_start)
-  Statement::compact_rev(@list.from_array(stmts).rev(), loc~)
+  Statement::compact_rev(@list.List(stmts).rev(), loc~)
 }
 
 ///|
 fn State::parse_letand_func(self : Self) -> @syntax.Func {
   if self.mode is Panic(loc~, ..) {
-    return @syntax.Func::{
-      parameters: @list.new(),
+    return {
+      parameters: List([]),
       params_loc: loc,
       body: Hole(loc~, kind=Synthesized),
       return_type: None,
       error_type: NoErrorType,
+      nocancel_: None,
       kind: Lambda,
-      has_error: None,
       is_async: None,
       loc,
     }
@@ -4673,25 +5316,15 @@ fn State::parse_letand_func(self : Self) -> @syntax.Func {
       self.expect_token(TK_FAT_ARROW)
       let body = self.parse_expr_stmt_no_break_continue_return()
       let loc = self.loc_start_with(spos)
-      @syntax.make_arrow_fn(
-        @list.from_array(parameters),
-        body,
-        params_loc~,
-        loc~,
-      )
+      @syntax.make_arrow_fn(List(parameters), body, params_loc~, loc~)
     }
-    LIDENT(_) | UNDERSCORE => {
+    LIDENT(_) | EXTEND | UNDERSCORE => {
       let param = parse_arrow_fn_param()
       let params_loc = self.loc_start_with(spos)
       self.expect_token(TK_FAT_ARROW)
       let body = self.parse_expr_stmt_no_break_continue_return()
       let loc = self.loc_start_with(spos)
-      @syntax.make_arrow_fn(
-        @list.from_array([(param, None)]),
-        body,
-        params_loc~,
-        loc~,
-      )
+      @syntax.make_arrow_fn(List([(param, None)]), body, params_loc~, loc~)
     }
     _ => {
       let is_async = if self.peek_token() is ASYNC {
@@ -4701,9 +5334,10 @@ fn State::parse_letand_func(self : Self) -> @syntax.Func {
       } else {
         None
       }
-      self.with_syncs([TK_LPAREN, TK_LBRACE], _.expect_token(TK_FN)) // fn
-      let has_error = self.parse_optional_bang()
-      self.parse_func(has_error~, is_async~)
+      self.with_syncs([TK_LPAREN, TK_LBRACE], self => self.expect_token(TK_FN)) // fn
+      let func = self.parse_func(is_async~)
+      let loc = self.loc_start_with(spos)
+      { ..func, loc, }
     }
   }
 }
@@ -4711,7 +5345,7 @@ fn State::parse_letand_func(self : Self) -> @syntax.Func {
 ///|
 fn State::parse_stmt(self : Self) -> Statement {
   if self.mode is Panic(loc~, ..) {
-    return Statement::StmtExpr(Hole(loc~, kind=Synthesized))
+    return StmtExpr(Hole(loc~, kind=Synthesized))
   }
   match self.peek_token() {
     LET => {
@@ -4728,9 +5362,10 @@ fn State::parse_stmt(self : Self) -> Statement {
       } else {
         let pat = self.parse_pattern()
         let ty_opt = self.parse_opt_annot()
-        let pat : @syntax.Pattern = match ty_opt {
-          Some(ty) => Constraint(pat~, ty~, loc=pat.loc().merge(ty.loc()))
-          None => pat
+        let pat : @syntax.Pattern = if ty_opt is Some(ty) {
+          Constraint(pat~, ty~, loc=pat.loc().merge(ty.loc()))
+        } else {
+          pat
         }
         self.expect_token(TK_EQUAL)
         let expr = self.parse_expr()
@@ -4749,30 +5384,34 @@ fn State::parse_stmt(self : Self) -> Statement {
         (binder, ty_opt, func)
       })
       let loc = self.loc_start_with(spos)
-      StmtLetand(bindings=@list.from_array(bindings), loc~)
+      StmtLetand(bindings=List(bindings), loc~)
     }
-    ASYNC if self.peek_token(nth=1) is FN && self.peek_token(nth=2) is LIDENT(_) => {
+    ASYNC if self.peek_token(nth=1) is FN &&
+      (self.peek_token(nth=2) is LIDENT(_) || self.peek_token(nth=2) is EXTEND) => {
       let is_async = Some(self.peek_location())
       let spos = self.peek_spos()
       self.skip() // async
       self.expect_token(TK_FN)
       let binder = self.parse_binder(context="")
-      let has_error = self.parse_optional_bang()
-      let func = self.parse_func(has_error~, is_async~)
+      let func = self.parse_func(is_async~)
       let loc = self.loc_start_with(spos)
+      let func = { ..func, loc, }
       StmtFunc(binder~, func~, loc~)
     }
-    FN if self.peek_token(nth=1) is LIDENT(_) => {
+    FN if self.peek_token(nth=1) is LIDENT(_) ||
+      self.peek_token(nth=1) is EXTEND => {
       let spos = self.peek_spos()
       self.expect_token(TK_FN)
       let binder = self.parse_binder(context="")
-      let has_error = self.parse_optional_bang()
-      let func = self.parse_func(has_error~, is_async=None)
+      let func = self.parse_func(is_async=None)
       let loc = self.loc_start_with(spos)
+      let func = { ..func, loc, }
       StmtFunc(binder~, func~, loc~)
     }
-    GUARD => {
+    GUARD | GUARD_EXCLAMATION => {
       let spos = self.peek_spos()
+      let guard_loc = self.peek_location()
+      let exclamation = self.peek_token() is GUARD_EXCLAMATION
       self.skip()
       let cond = self.with_syncs([TK_ELSE], State::try_parse_condition_expr)
       let otherwise = if self.peek_token() is ELSE {
@@ -4782,7 +5421,7 @@ fn State::parse_stmt(self : Self) -> Statement {
         None
       }
       let loc = self.loc_start_with(spos)
-      StmtGuard(cond~, otherwise~, loc~)
+      StmtGuard(cond~, otherwise~, exclamation~, guard_loc~, loc~)
     }
     DEFER => {
       let spos = self.peek_spos()
@@ -4790,6 +5429,29 @@ fn State::parse_stmt(self : Self) -> Statement {
       let expr = self.try_parse_pipe_expr()
       let loc = self.loc_start_with(spos)
       StmtDefer(expr~, loc~)
+    }
+    ERRDEFER => {
+      let spos = self.peek_spos()
+      self.skip()
+      let expr = self.try_parse_pipe_expr()
+      let loc = self.loc_start_with(spos)
+      StmtErrdefer(expr~, loc~)
+    }
+    PROOF_ASSERT => {
+      let spos = self.peek_spos()
+      self.skip()
+      let expr = self.try_parse_condition_expr()
+      let loc = self.loc_start_with(spos)
+      StmtExpr(ProofAssert(expr~, loc~))
+    }
+    PROOF_LET => {
+      let spos = self.peek_spos()
+      self.skip()
+      let binder = self.parse_binder(context="proof binding")
+      self.expect_token(TK_EQUAL)
+      let expr = self.parse_expr()
+      let loc = self.loc_start_with(spos)
+      StmtExpr(ProofLet(binder~, expr~, loc~))
     }
     _ => StmtExpr(self.parse_expr_stmt())
   }
@@ -4811,30 +5473,29 @@ fn State::handle_unexpected_expr_or_statement(
       | StmtFunc(loc~, ..)
       | StmtLetand(loc~, ..)
       | StmtDefer(loc~, ..)
+      | StmtErrdefer(loc~, ..)
       | StmtGuard(loc~, ..) => loc
     }
-    Statement::compact_rev(@list.from_array([stmt]), loc~)
+    Statement::compact_rev(List([stmt]), loc~)
   }
 
   let (actual, expr) = match token {
     IF => ("if expression", self.parse_if_expr())
     MATCH => ("match expression", self.parse_match_expr())
-    LOOP => ("loop expression", self.parse_loop_expr(label=None))
     WHILE => ("while expression", self.parse_while_loop(label=None))
     FOR => ("for expression", self.parse_for_expr(label=None))
     TRY => ("try expression", self.parse_try_expr())
     TRY_EXCLAMATION => ("`try!` expression", self.parse_try_exclamation())
-    TRY_QUESTION => ("`try?` expression", self.parse_try_question())
     LET | LETREC => ("let statement", handle_stmt(self))
     GUARD => ("guard statement", handle_stmt(self))
-    DEFER => ("defer statement", handle_stmt(self))
+    DEFER | ERRDEFER => ("defer statement", handle_stmt(self))
     BREAK => ("break statement", handle_stmt(self))
     CONTINUE => ("break statement", handle_stmt(self))
     RETURN => ("return statement", handle_stmt(self))
     _ => panic()
   }
   let loc = expr.loc()
-  self.report_error({ loc, msg: "Unexpected \{actual} in \{context}" })
+  self.report_error({ loc, msg: "Unexpected \{actual} in \{context}", })
   expr
 }
 
@@ -4845,11 +5506,9 @@ fn State::try_parse_condition_expr(self : Self) -> @syntax.Expr {
   match self.peek_token() {
     IF
     | MATCH
-    | LOOP
     | WHILE
     | FOR
     | TRY
-    | TRY_QUESTION
     | TRY_EXCLAMATION
     | LET
     | LETREC
@@ -4857,6 +5516,7 @@ fn State::try_parse_condition_expr(self : Self) -> @syntax.Expr {
     | BREAK
     | RETURN
     | CONTINUE => self.handle_unexpected_expr_or_statement(context="condition")
+    FORALL | EXISTS => self.parse_quantifier_expr()
     _ => self.parse_infix_expr(parsed=None)
   }
 }
@@ -4870,32 +5530,46 @@ fn State::parse_assign_or_simple_expr(self : Self) -> @syntax.Expr {
       self.expect_token(TK_EQUAL)
       let rhs = self.parse_expr()
       let loc = self.loc_start_with(spos)
-      match @syntax.make_assign_opt(loc~, lhs, rhs) {
-        Some(res) => res
-        None => {
-          self.report_error({
-            loc: lhs.loc(),
-            msg: "Invalid left value in assignment",
-          })
-          lhs
-        }
+      if @syntax.make_assign_opt(loc~, lhs, rhs) is Some(res) {
+        res
+      } else {
+        self.report_error({
+          loc: lhs.loc(),
+          msg: "Invalid left value in assignment",
+        })
+        lhs
       }
     }
     AUGMENTED_ASSIGNMENT(op) => {
       let op_loc = self.peek_location()
-      let op : @syntax.Var = { name: Ident(name=op), loc: op_loc }
+      let op : @syntax.Var = { name: Ident(name=op), loc: op_loc, }
       self.expect_token(TK_AUGMENTED_ASSIGNMENT)
       let rhs = self.parse_expr()
       let loc = self.loc_start_with(spos)
-      match @syntax.make_augmented_assign_opt(loc~, op, lhs, rhs) {
-        Some(res) => res
-        None => {
-          self.report_error({
-            loc: lhs.loc(),
-            msg: "Invalid left value in assignment",
-          })
-          lhs
-        }
+      if @syntax.make_augmented_assign_opt(loc~, op, lhs, rhs) is Some(res) {
+        res
+      } else {
+        self.report_error({
+          loc: lhs.loc(),
+          msg: "Invalid left value in assignment",
+        })
+        lhs
+      }
+    }
+    PLUS_EQUAL => {
+      let op_loc = self.peek_location()
+      let op : @syntax.Var = { name: Ident(name="+"), loc: op_loc, }
+      self.expect_token(TK_PLUS_EQUAL)
+      let rhs = self.parse_expr()
+      let loc = self.loc_start_with(spos)
+      if @syntax.make_augmented_assign_opt(loc~, op, lhs, rhs) is Some(res) {
+        res
+      } else {
+        self.report_error({
+          loc: lhs.loc(),
+          msg: "Invalid left value in assignment",
+        })
+        lhs
       }
     }
     _ => lhs
@@ -4913,12 +5587,12 @@ fn State::parse_expr_stmt_no_break_continue_return(self : Self) -> @syntax.Expr 
       self.expect_token(TK_RAISE)
       let expr = self.parse_expr()
       let loc_ = self.loc_start_with(loc_start)
-      @syntax.Raise(err_value=expr, loc=loc_)
+      Raise(err_value=expr, loc=loc_)
     }
     ELLIPSIS => {
       let loc_ = self.peek_location()
       self.skip()
-      @syntax.Hole(kind=Todo, loc=loc_)
+      Hole(kind=Todo, loc=loc_)
     }
     _ => self.parse_assign_or_simple_expr()
   }
@@ -4930,11 +5604,18 @@ fn State::parse_expr_stmt(self : Self) -> @syntax.Expr {
     BREAK => {
       let spos = self.peek_spos()
       self.expect_token(TK_BREAK)
-      let label = if self.peek_token() is POST_LABEL(label_name) {
-        self.skip()
-        Some(@syntax.Label::{ name: label_name, loc: self.peek_location() })
-      } else {
-        None
+      let label = match self.peek_token() {
+        POST_LABEL(label_name) if !(self.peek_token(nth=1) is COLON) => {
+          let loc = self.peek_location()
+          self.skip()
+          Some(@syntax.Label::{ name: label_name, loc, })
+        }
+        POST_LABEL_TRANSPARENT(label_name) if !(self.peek_token(nth=1) is COLON) => {
+          let loc = self.peek_location()
+          self.skip()
+          Some({ name: "\{label_name}~", loc, })
+        }
+        _ => None
       }
       let arg = self.optional(first_expr, State::parse_expr)
       Break(arg~, loc=self.loc_start_with(spos), label~)
@@ -4945,12 +5626,18 @@ fn State::parse_expr_stmt(self : Self) -> @syntax.Expr {
       let label : @syntax.Label? = match self.peek_token() {
         //  Consider the case:
         //  ```
-        //  continue l~: loop 0 { ... } 
+        //  continue l~: for i = 0 { ... }
         // ```
-        //  Here the label l~ is for the loop instead of the continue statement.
+        //  Here the label l~ is for the following for expression instead of the continue statement.
         POST_LABEL(label_name) if !(self.peek_token(nth=1) is COLON) => {
+          let loc = self.peek_location()
           self.skip()
-          Some({ name: label_name, loc: self.peek_location() })
+          Some({ name: label_name, loc, })
+        }
+        POST_LABEL_TRANSPARENT(label_name) if !(self.peek_token(nth=1) is COLON) => {
+          let loc = self.peek_location()
+          self.skip()
+          Some({ name: "\{label_name}~", loc, })
         }
         _ => None
       }
@@ -4959,7 +5646,7 @@ fn State::parse_expr_stmt(self : Self) -> @syntax.Expr {
           first_set=first_expr,
           State::parse_expr,
         )
-        |> @list.from_array
+        |> @list.List
       Continue(args~, loc=self.loc_start_with(spos), label~)
     }
     RETURN => {
@@ -4990,20 +5677,23 @@ fn State::parse_error_type(self : Self) -> @syntax.Type {
       self.skip() // QUESTION  
       let name = @syntax.LongIdent::Ident(name=id + "?")
       let loc = self.loc_start_with(spos)
-      let constr_id : @syntax.ConstrId = { id: name, loc }
-      Name(constr_id~, tys=@list.new(), loc~)
+      let constr_id : @syntax.ConstrId = { id: name, loc, }
+      Name(constr_id~, tys=List([]), loc~)
     }
     _ => {
-      let name = self.parse_qual_luident()
+      let name = self.parse_qual_type_ident(context="error type")
       let loc = self.loc_start_with(spos)
-      let constr_id : @syntax.ConstrId = { id: name, loc }
-      Name(constr_id~, tys=@list.new(), loc~)
+      let constr_id : @syntax.ConstrId = { id: name, loc, }
+      Name(constr_id~, tys=List([]), loc~)
     }
   }
 }
 
 ///|
-fn State::parse_error_annotation(self : Self) -> @syntax.ErrorType {
+fn State::parse_error_annotation(
+  self : Self,
+  required~ : Bool = false,
+) -> @syntax.ErrorType {
   if self.mode is Panic(..) {
     return NoErrorType
   }
@@ -5017,8 +5707,8 @@ fn State::parse_error_annotation(self : Self) -> @syntax.ErrorType {
           self.skip()
           let loc = raise_loc.merge(question_loc)
           let fake_error = @syntax.Type::Name(
-            constr_id={ id: Ident(name="Error"), loc },
-            tys=@list.new(),
+            constr_id={ id: Ident(name="Error"), loc, },
+            tys=List([]),
             loc~,
           )
           MaybeError(ty=fake_error)
@@ -5035,19 +5725,66 @@ fn State::parse_error_annotation(self : Self) -> @syntax.ErrorType {
       self.skip()
       Noraise(loc~)
     }
-    _ => NoErrorType
+    other => {
+      if required {
+        let loc = self.peek_location()
+        self.panic() |> ignore
+        self.report_unexpected(other, [TK_RAISE, TK_NORAISE], loc)
+      }
+      NoErrorType
+    }
   }
 }
 
 ///|
-fn State::parse_return_type(self : Self) -> (@syntax.Type, @syntax.ErrorType) {
-  if self.mode is Panic(loc~, ..) {
-    return (Any(loc~), NoErrorType)
+fn State::parse_nocancel_annotation(self : Self) -> @basic.Location {
+  let loc = self.peek_location()
+  self.expect_token(TK_NOCANCEL)
+  loc
+}
+
+///|
+fn State::parse_effect_annotation(
+  self : Self,
+) -> (@syntax.ErrorType, @basic.Location?) {
+  match self.peek_token() {
+    RAISE | NORAISE => {
+      let err = self.parse_error_annotation()
+      let nocancel_ = if self.peek_token() is PLUS {
+        self.skip()
+        Some(self.parse_nocancel_annotation())
+      } else {
+        None
+      }
+      (err, nocancel_)
+    }
+    NOCANCEL => {
+      let nocancel_ = Some(self.parse_nocancel_annotation())
+      let err = if self.peek_token() is PLUS {
+        self.skip()
+        self.parse_error_annotation(required=true)
+      } else {
+        NoErrorType
+      }
+      (err, nocancel_)
+    }
+    _ => (NoErrorType, None)
   }
-  fn report_missing_return_type(token) -> (@syntax.Type, @syntax.ErrorType) {
+}
+
+///|
+fn State::parse_return_type(
+  self : Self,
+) -> (@syntax.Type, @syntax.ErrorType, @basic.Location?) {
+  if self.mode is Panic(loc~, ..) {
+    return (Any(loc~), NoErrorType, None)
+  }
+  fn report_missing_return_type(
+    token,
+  ) -> (@syntax.Type, @syntax.ErrorType, @basic.Location?) {
     let loc = self.peek_location()
     State::report_failed_to_parse(self, token, "return type annotation", loc)
-    (Any(loc~), NoErrorType)
+    (Any(loc~), NoErrorType, None)
   }
 
   match self.peek_token() {
@@ -5058,28 +5795,11 @@ fn State::parse_return_type(self : Self) -> (@syntax.Type, @syntax.ErrorType) {
       report_missing_return_type(token)
     _ => {
       let (ty_res_is_simple, ty_res) = self.parse_type_aux()
-      match self.peek_token() {
-        _ if !ty_res_is_simple => (ty_res, NoErrorType)
-        EXCLAMATION => {
-          let loc = self.peek_location()
-          self.expect_token(TK_EXCLAMATION)
-          match self.peek_token() {
-            PACKAGE_NAME(_) | UIDENT(_) | LIDENT(_) | UNDERSCORE => {
-              let ty = self.parse_error_type()
-              (ty_res, ErrorType(ty~))
-            }
-            _ => (ty_res, DefaultErrorType(loc~))
-          }
-        }
-        QUESTION => {
-          self.skip()
-          let ty = self.parse_error_type()
-          (ty_res, MaybeError(ty~))
-        }
-        _ => {
-          let err = self.parse_error_annotation()
-          (ty_res, err)
-        }
+      if !ty_res_is_simple {
+        (ty_res, NoErrorType, None)
+      } else {
+        let (err, nocancel_) = self.parse_effect_annotation()
+        (ty_res, err, nocancel_)
       }
     }
   }
@@ -5088,17 +5808,17 @@ fn State::parse_return_type(self : Self) -> (@syntax.Type, @syntax.ErrorType) {
 ///|
 fn State::parse_func_return_type(
   self : Self,
-) -> (@syntax.Type?, @syntax.ErrorType) {
+) -> (@syntax.Type?, @syntax.ErrorType, @basic.Location?) {
   if self.mode is Panic(..) {
-    return (None, NoErrorType)
+    return (None, NoErrorType, None)
   }
   if self.peek_token() is THIN_ARROW {
     self.skip()
-    let (ret_ty, err_ty) = self.parse_return_type()
-    (Some(ret_ty), err_ty)
+    let (ret_ty, err_ty, nocancel_) = self.parse_return_type()
+    (Some(ret_ty), err_ty, nocancel_)
   } else {
-    let err = self.parse_error_annotation()
-    (None, err)
+    let (err, nocancel_) = self.parse_effect_annotation()
+    (None, err, nocancel_)
   }
 }
 
@@ -5112,7 +5832,7 @@ fn State::parse_type(self : Self) -> @syntax.Type {
 /// The bool indicates whether the type is a simple type.
 fn State::parse_type_aux(self : Self) -> (Bool, @syntax.Type) {
   if self.mode is Panic(loc~, ..) {
-    return (false, @syntax.Type::Any(loc~))
+    return (false, Any(loc~))
   }
   fn parse_question_mark(spos, ty) -> (Bool, @syntax.Type) {
     if self.peek_token() is QUESTION &&
@@ -5130,8 +5850,8 @@ fn State::parse_type_aux(self : Self) -> (Bool, @syntax.Type) {
   let spos = self.peek_spos()
   match self.peek_token() {
     PACKAGE_NAME(_) | LIDENT(_) | UIDENT(_) => {
-      let name_loc = self.peek_location()
-      let name = self.parse_qual_luident()
+      let name = self.parse_qual_type_ident(context="type name")
+      let name_loc = self.loc_start_with(spos)
       let args = self.optional([TK_LBRACKET], fn(self) {
         self.surround_series(
           left=TK_LBRACKET,
@@ -5139,12 +5859,12 @@ fn State::parse_type_aux(self : Self) -> (Bool, @syntax.Type) {
           delim=TK_COMMA,
           State::parse_type,
         )
-        |> @list.from_array
+        |> @list.List
       })
       let loc = self.loc_start_with(spos)
       let ty = @syntax.Type::Name(
-        constr_id={ id: name, loc: name_loc },
-        tys=args.unwrap_or(@list.new()),
+        constr_id={ id: name, loc: name_loc, },
+        tys=args.unwrap_or(List([])),
         loc~,
       )
       parse_question_mark(spos, ty)
@@ -5158,44 +5878,75 @@ fn State::parse_type_aux(self : Self) -> (Bool, @syntax.Type) {
           delim=TK_COMMA,
           State::parse_type,
         )
-        |> @list.from_array
+        |> @list.List
       self.expect_token(TK_THIN_ARROW)
-      let (ty_res, ty_err) = self.parse_return_type()
+      let (ty_res, ty_err, nocancel_) = self.parse_return_type()
       let loc = self.loc_start_with(spos)
-      (false, Arrow(args=tys, res=ty_res, err=ty_err, is_async~, loc~))
+      (
+        false,
+        Arrow(args=tys, res=ty_res, err=ty_err, is_async~, nocancel_~, loc~),
+      )
     }
     LPAREN => {
-      let tys = self.surround_series(
-          left=TK_LPAREN,
-          right=TK_RPAREN,
-          delim=TK_COMMA,
-          State::parse_type,
-        )
-        |> @list.from_array
+      let (types, has_trailing) = self.surround(
+        left=TK_LPAREN,
+        right=TK_RPAREN,
+        fn(state) {
+          state.series_with_follow(
+            delim=TK_COMMA,
+            follow_set=[TK_RPAREN],
+            State::parse_type,
+          )
+        },
+      )
+      let group_loc = self.loc_start_with(spos)
+      let tys = @list.List(types)
       if tys is Empty {
         self.expect_token(TK_THIN_ARROW)
-        let (ty_res, ty_err) = self.parse_return_type()
+        let (ty_res, ty_err, nocancel_) = self.parse_return_type()
         let loc = self.loc_start_with(spos)
         (
           false,
-          Arrow(args=@list.new(), res=ty_res, err=ty_err, is_async=None, loc~),
+          Arrow(
+            args=List([]),
+            res=ty_res,
+            err=ty_err,
+            is_async=None,
+            nocancel_~,
+            loc~,
+          ),
         )
       } else {
         match self.peek_token() {
           THIN_ARROW => {
             self.expect_token(TK_THIN_ARROW)
-            let (ty_res, ty_err) = self.parse_return_type()
+            let (ty_res, ty_err, nocancel_) = self.parse_return_type()
             let loc = self.loc_start_with(spos)
             (
               false,
-              Arrow(args=tys, res=ty_res, err=ty_err, is_async=None, loc~),
+              Arrow(
+                args=tys,
+                res=ty_res,
+                err=ty_err,
+                is_async=None,
+                nocancel_~,
+                loc~,
+              ),
             )
           }
           _ => {
             let tys_array = tys.to_array()
             match tys_array {
               [] => panic()
-              [ty] => parse_question_mark(spos, ty)
+              [ty] => {
+                if has_trailing {
+                  self.report_error({
+                    loc: group_loc,
+                    msg: "A grouped type cannot have a trailing comma.",
+                  })
+                }
+                parse_question_mark(spos, ty)
+              }
               _ => {
                 let loc = self.loc_start_with(spos)
                 let ty : @syntax.Type = Tuple(tys~, loc~)
@@ -5214,17 +5965,17 @@ fn State::parse_type_aux(self : Self) -> (Bool, @syntax.Type) {
     }
     AMPER => {
       self.skip()
-      let spos = self.peek_spos()
-      let lid = self.parse_qual_luident()
-      let loc = self.loc_start_with(spos)
-      let ty = @syntax.Type::Object({ id: lid, loc })
+      let name_spos = self.peek_spos()
+      let lid = self.parse_qual_type_ident(context="object type")
+      let loc = self.loc_start_with(name_spos)
+      let ty = @syntax.Type::Object({ id: lid, loc, })
       parse_question_mark(spos, ty)
     }
     other => {
       let other_loc = self.peek_location()
       self.report_failed_to_parse(other, "type", other_loc)
       let loc = self.panic()
-      (false, @syntax.Type::Any(loc~))
+      (false, Any(loc~))
     }
   }
 }
@@ -5234,7 +5985,7 @@ fn State::parse_opt_typ_params(
   self : Self,
 ) -> @list.List[@syntax.TypeVarBinder] {
   if self.mode is Panic(..) {
-    return @list.new()
+    return List([])
   }
   self
   .optional([TK_LBRACKET], fn(state) {
@@ -5246,7 +5997,7 @@ fn State::parse_opt_typ_params(
     )
   })
   .unwrap_or([])
-  |> @list.from_array
+  |> List
 }
 
 ///|
@@ -5273,6 +6024,13 @@ pub fn parse_expr(tokens : Array[Triple]) -> (@syntax.Expr, Array[Report]) {
     mode: Normal,
     parsed_position: dummy_pos,
   }
-  let expr = self.parse_expr()
+  let loc_start = self.peek_spos()
+  let (stmts, _) = self.series_with_follow(delim=TK_SEMI, follow_set=[TK_EOF], fn(
+    s,
+  ) -> Statement {
+    s.parse_stmt()
+  })
+  let loc = self.loc_start_with(loc_start)
+  let expr = Statement::compact_rev(@list.List(stmts).rev(), loc~)
   (expr, self.diagnostics)
 }

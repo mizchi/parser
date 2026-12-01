@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/moon_config" @config,
+  "moonbitlang/async/fs",
+  "moonbitlang/async/stdio",
+  "moonbitlang/core/env",
+}
+
+supported_targets = "+native+wasm"
+
+pkgtype(kind: "executable")

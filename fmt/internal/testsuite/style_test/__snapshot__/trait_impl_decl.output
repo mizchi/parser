@@ -1,0 +1,95 @@
+// generated file, do not edit!
+///|
+trait Num : Show + ToJson {
+  fn add(Self, Self) -> Self
+  fn sub(lhs~ : Self, rhs~ : Self) -> Self
+  fn mul(Self, Self) -> Self = _
+  fn div(Self, Self) -> Self raise DivError
+  async fn from_string(String) -> Self
+  fn[A] map(Self, A) -> A
+}
+
+///|
+trait LineWrap1 :
+  Trait1____ +
+  Trait2____ +
+  Trait3____ +
+  Trait4____ +
+  Trait5____ +
+  Trait6____ {
+  fn f(
+    Ty1______________,
+    Ty2______________,
+    Ty3______________,
+    Ty4______________,
+  ) -> Self
+  fn g(
+    Ty1______________,
+    Ty2______________,
+    Ty3______________,
+    Ty4______________,
+  ) -> Self
+}
+
+///|
+impl Trait for Type with fn plain(self, arg1, arg2) {
+  ...
+}
+
+///|
+impl Trait for Type with fn labeled(self, label1~, label2~) {
+  ...
+}
+
+///|
+impl Trait for Type with fn type_annotation(
+  self : Self,
+  label1~ : Int,
+  label2~ : Bool,
+) -> Unit raise Error {
+  ...
+}
+
+///|
+impl Trait for Type with fn[A] generic(self : Self, value : A) -> A {
+  value
+}
+
+///|
+impl Trait with fn f() {
+  ...
+}
+
+///|
+pub impl Trait with fn f() {
+  ...
+}
+
+///|
+pub impl[T1 :  Trait1, T2 :  Trait2] Trait for Type with fn f() {
+  ...
+}
+
+///|
+impl Trait for Type
+
+///|
+impl[T1, T2] Trait for Type[T1, T2]
+
+///|
+pub impl[T1 :  Trait1 + Trait2, T2 :  Trait1 + Trait2 + Trait3] Trait for Type[
+  T1__________,
+  T2__________,
+  T3__________,
+  T4__________,
+  T5__________,
+  T6__________,
+] with fn line_wrap_test(
+  self : Self,
+  label1____~ : Int,
+  label2____~ : Bool,
+  label3____~ : Bool,
+  label4____~ : Bool,
+) -> Unit raise Error {
+  ...
+}

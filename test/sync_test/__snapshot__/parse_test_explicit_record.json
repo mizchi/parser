@@ -1,363 +1,562 @@
-{
-  "type": "Program",
-  "body": [
-    {
-      "type": "Impl::TopFuncDef",
+[
+  {
+    "kind": "Impl::TopFuncDef",
+    "loc": null,
+    "children": {
       "fun_decl": {
-        "type": "FunDecl",
-        "type_name": null,
-        "name": {
-          "type": "Binder",
-          "name": "init",
-          "loc": null
-        },
-        "has_error": null,
-        "is_async": null,
-        "decl_params": null,
-        "params_loc": null,
-        "quantifiers": [],
-        "return_type": null,
-        "error_type": {
-          "type": "ErrorType::NoErrorType"
-        },
-        "vis": {
-          "type": "Visibility::Default"
-        },
-        "attrs": [],
-        "doc": ""
-      },
-      "decl_body": {
-        "type": "DeclBody::DeclBody",
-        "local_types": [],
-        "expr": {
-          "type": "Expr::Let",
-          "pattern": {
-            "type": "Pattern::Any",
-            "loc": null
+        "kind": "FunDecl",
+        "loc": null,
+        "children": {
+          "type_name": null,
+          "name": {
+            "kind": "Binder",
+            "loc": null,
+            "children": {
+              "name": "init"
+            }
           },
-          "expr": {
-            "type": "Expr::Record",
-            "type_name": {
-              "type": "TypeName",
-              "name": {
-                "type": "LongIdent::Ident",
-                "0": "T"
-              },
-              "is_object": false,
-              "loc": null
-            },
-            "fields": [
-              {
-                "type": "FieldDef",
-                "label": {
-                  "type": "Label",
-                  "name": "x",
-                  "loc": null
-                },
-                "expr": {
-                  "type": "Expr::Constant",
-                  "c": {
-                    "type": "Constant::Int",
-                    "0": "1"
-                  },
-                  "loc": null
-                },
-                "is_pun": false,
-                "loc": null
-              },
-              {
-                "type": "FieldDef",
-                "label": {
-                  "type": "Label",
-                  "name": "y",
-                  "loc": null
-                },
-                "expr": {
-                  "type": "Expr::Constant",
-                  "c": {
-                    "type": "Constant::Int",
-                    "0": "2"
-                  },
-                  "loc": null
-                },
-                "is_pun": false,
-                "loc": null
-              }
-            ],
-            "trailing": {
-              "type": "Trailing::None"
-            },
-            "loc": null
+          "has_error": null,
+          "is_async": null,
+          "decl_params": null,
+          "quantifiers": {
+            "kind": "FunDecl::QuantifierList",
+            "loc": null,
+            "children": []
           },
-          "body": {
-            "type": "Expr::Let",
-            "pattern": {
-              "type": "Pattern::Any",
-              "loc": null
-            },
-            "expr": {
-              "type": "Expr::Record",
-              "type_name": {
-                "type": "TypeName",
-                "name": {
-                  "type": "LongIdent::Ident",
-                  "0": "T"
-                },
-                "is_object": false,
-                "loc": null
-              },
-              "fields": [
-                {
-                  "type": "FieldDef",
-                  "label": {
-                    "type": "Label",
-                    "name": "x",
-                    "loc": null
-                  },
-                  "expr": {
-                    "type": "Expr::Ident",
-                    "id": {
-                      "type": "Var",
-                      "name": {
-                        "type": "LongIdent::Ident",
-                        "0": "x"
-                      },
-                      "loc": null
-                    },
-                    "loc": null
-                  },
-                  "is_pun": true,
-                  "loc": null
-                }
-              ],
-              "trailing": {
-                "type": "Trailing::None"
-              },
-              "loc": null
-            },
-            "body": {
-              "type": "Expr::Let",
-              "pattern": {
-                "type": "Pattern::Any",
-                "loc": null
-              },
-              "expr": {
-                "type": "Expr::Record",
-                "type_name": {
-                  "type": "TypeName",
-                  "name": {
-                    "type": "LongIdent::Ident",
-                    "0": "T"
-                  },
-                  "is_object": false,
-                  "loc": null
-                },
-                "fields": [
-                  {
-                    "type": "FieldDef",
-                    "label": {
-                      "type": "Label",
-                      "name": "x",
-                      "loc": null
-                    },
-                    "expr": {
-                      "type": "Expr::Ident",
-                      "id": {
-                        "type": "Var",
-                        "name": {
-                          "type": "LongIdent::Ident",
-                          "0": "x"
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "is_pun": true,
-                    "loc": null
-                  }
-                ],
-                "trailing": {
-                  "type": "Trailing::None"
-                },
-                "loc": null
-              },
-              "body": {
-                "type": "Expr::Let",
-                "pattern": {
-                  "type": "Pattern::Any",
-                  "loc": null
-                },
-                "expr": {
-                  "type": "Expr::Record",
-                  "type_name": {
-                    "type": "TypeName",
-                    "name": {
-                      "type": "LongIdent::Dot",
-                      "pkg": "pkg",
-                      "id": "T"
-                    },
-                    "is_object": false,
-                    "loc": null
-                  },
-                  "fields": [
-                    {
-                      "type": "FieldDef",
-                      "label": {
-                        "type": "Label",
-                        "name": "x",
-                        "loc": null
-                      },
-                      "expr": {
-                        "type": "Expr::Ident",
-                        "id": {
-                          "type": "Var",
-                          "name": {
-                            "type": "LongIdent::Ident",
-                            "0": "x"
-                          },
-                          "loc": null
-                        },
-                        "loc": null
-                      },
-                      "is_pun": true,
-                      "loc": null
-                    },
-                    {
-                      "type": "FieldDef",
-                      "label": {
-                        "type": "Label",
-                        "name": "y",
-                        "loc": null
-                      },
-                      "expr": {
-                        "type": "Expr::Ident",
-                        "id": {
-                          "type": "Var",
-                          "name": {
-                            "type": "LongIdent::Ident",
-                            "0": "y"
-                          },
-                          "loc": null
-                        },
-                        "loc": null
-                      },
-                      "is_pun": true,
-                      "loc": null
-                    }
-                  ],
-                  "trailing": {
-                    "type": "Trailing::None"
-                  },
-                  "loc": null
-                },
-                "body": {
-                  "type": "Expr::Let",
-                  "pattern": {
-                    "type": "Pattern::Any",
-                    "loc": null
-                  },
-                  "expr": {
-                    "type": "Expr::RecordUpdate",
-                    "type_name": {
-                      "type": "TypeName",
-                      "name": {
-                        "type": "LongIdent::Dot",
-                        "pkg": "pkg",
-                        "id": "T"
-                      },
-                      "is_object": false,
-                      "loc": null
-                    },
-                    "record": {
-                      "type": "Expr::Ident",
-                      "id": {
-                        "type": "Var",
-                        "name": {
-                          "type": "LongIdent::Ident",
-                          "0": "r"
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "fields": [
-                      {
-                        "type": "FieldDef",
-                        "label": {
-                          "type": "Label",
-                          "name": "x",
-                          "loc": null
-                        },
-                        "expr": {
-                          "type": "Expr::Ident",
-                          "id": {
-                            "type": "Var",
-                            "name": {
-                              "type": "LongIdent::Ident",
-                              "0": "x"
-                            },
-                            "loc": null
-                          },
-                          "loc": null
-                        },
-                        "is_pun": true,
-                        "loc": null
-                      }
-                    ],
-                    "loc": null
-                  },
-                  "body": {
-                    "type": "Expr::Let",
-                    "pattern": {
-                      "type": "Pattern::Any",
-                      "loc": null
-                    },
-                    "expr": {
-                      "type": "Expr::RecordUpdate",
-                      "type_name": {
-                        "type": "TypeName",
-                        "name": {
-                          "type": "LongIdent::Dot",
-                          "pkg": "pkg",
-                          "id": "T"
-                        },
-                        "is_object": false,
-                        "loc": null
-                      },
-                      "record": {
-                        "type": "Expr::Ident",
-                        "id": {
-                          "type": "Var",
-                          "name": {
-                            "type": "LongIdent::Ident",
-                            "0": "r"
-                          },
-                          "loc": null
-                        },
-                        "loc": null
-                      },
-                      "fields": [],
-                      "loc": null
-                    },
-                    "body": {
-                      "type": "Expr::Unit",
-                      "loc": null,
-                      "faked": true
-                    },
-                    "loc": null
-                  },
-                  "loc": null
-                },
-                "loc": null
-              },
-              "loc": null
-            },
-            "loc": null
+          "return_type": null,
+          "error_type": {
+            "kind": "ErrorType::NoErrorType",
+            "loc": null,
+            "children": {}
           },
-          "loc": null
+          "vis": {
+            "kind": "Visibility::Default",
+            "loc": null,
+            "children": {}
+          },
+          "attrs": {
+            "kind": "FunDecl::AttrList",
+            "loc": null,
+            "children": []
+          },
+          "doc": ""
         }
       },
-      "loc": null
+      "where_clause": null,
+      "decl_body": {
+        "kind": "DeclBody::DeclBody",
+        "loc": null,
+        "children": {
+          "expr": {
+            "kind": "Expr::Let",
+            "loc": null,
+            "children": {
+              "pattern": {
+                "kind": "Pattern::Any",
+                "loc": null,
+                "children": {}
+              },
+              "expr": {
+                "kind": "Expr::Record",
+                "loc": null,
+                "children": {
+                  "type_name": {
+                    "kind": "TypeName",
+                    "loc": null,
+                    "children": {
+                      "name": {
+                        "kind": "LongIdent::Ident",
+                        "loc": null,
+                        "children": {
+                          "value": "T"
+                        }
+                      },
+                      "is_object": false
+                    }
+                  },
+                  "fields": {
+                    "kind": "Expr::Record::FieldList",
+                    "loc": null,
+                    "children": [
+                      {
+                        "kind": "FieldDef",
+                        "loc": null,
+                        "children": {
+                          "label": {
+                            "kind": "Label",
+                            "loc": null,
+                            "children": {
+                              "name": "x"
+                            }
+                          },
+                          "expr": {
+                            "kind": "Expr::Constant",
+                            "loc": null,
+                            "children": {
+                              "constant": {
+                                "kind": "Constant::Int",
+                                "loc": null,
+                                "children": {
+                                  "value": "1"
+                                }
+                              }
+                            }
+                          },
+                          "is_pun": false
+                        }
+                      },
+                      {
+                        "kind": "FieldDef",
+                        "loc": null,
+                        "children": {
+                          "label": {
+                            "kind": "Label",
+                            "loc": null,
+                            "children": {
+                              "name": "y"
+                            }
+                          },
+                          "expr": {
+                            "kind": "Expr::Constant",
+                            "loc": null,
+                            "children": {
+                              "constant": {
+                                "kind": "Constant::Int",
+                                "loc": null,
+                                "children": {
+                                  "value": "2"
+                                }
+                              }
+                            }
+                          },
+                          "is_pun": false
+                        }
+                      }
+                    ]
+                  },
+                  "trailing": {
+                    "kind": "Trailing::None",
+                    "loc": null,
+                    "children": {}
+                  }
+                }
+              },
+              "body": {
+                "kind": "Expr::Let",
+                "loc": null,
+                "children": {
+                  "pattern": {
+                    "kind": "Pattern::Any",
+                    "loc": null,
+                    "children": {}
+                  },
+                  "expr": {
+                    "kind": "Expr::Record",
+                    "loc": null,
+                    "children": {
+                      "type_name": {
+                        "kind": "TypeName",
+                        "loc": null,
+                        "children": {
+                          "name": {
+                            "kind": "LongIdent::Ident",
+                            "loc": null,
+                            "children": {
+                              "value": "T"
+                            }
+                          },
+                          "is_object": false
+                        }
+                      },
+                      "fields": {
+                        "kind": "Expr::Record::FieldList",
+                        "loc": null,
+                        "children": [
+                          {
+                            "kind": "FieldDef",
+                            "loc": null,
+                            "children": {
+                              "label": {
+                                "kind": "Label",
+                                "loc": null,
+                                "children": {
+                                  "name": "x"
+                                }
+                              },
+                              "expr": {
+                                "kind": "Expr::Ident",
+                                "loc": null,
+                                "children": {
+                                  "id": {
+                                    "kind": "Var",
+                                    "loc": null,
+                                    "children": {
+                                      "name": {
+                                        "kind": "LongIdent::Ident",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "x"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "is_pun": true
+                            }
+                          }
+                        ]
+                      },
+                      "trailing": {
+                        "kind": "Trailing::None",
+                        "loc": null,
+                        "children": {}
+                      }
+                    }
+                  },
+                  "body": {
+                    "kind": "Expr::Let",
+                    "loc": null,
+                    "children": {
+                      "pattern": {
+                        "kind": "Pattern::Any",
+                        "loc": null,
+                        "children": {}
+                      },
+                      "expr": {
+                        "kind": "Expr::Record",
+                        "loc": null,
+                        "children": {
+                          "type_name": {
+                            "kind": "TypeName",
+                            "loc": null,
+                            "children": {
+                              "name": {
+                                "kind": "LongIdent::Ident",
+                                "loc": null,
+                                "children": {
+                                  "value": "T"
+                                }
+                              },
+                              "is_object": false
+                            }
+                          },
+                          "fields": {
+                            "kind": "Expr::Record::FieldList",
+                            "loc": null,
+                            "children": [
+                              {
+                                "kind": "FieldDef",
+                                "loc": null,
+                                "children": {
+                                  "label": {
+                                    "kind": "Label",
+                                    "loc": null,
+                                    "children": {
+                                      "name": "x"
+                                    }
+                                  },
+                                  "expr": {
+                                    "kind": "Expr::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "id": {
+                                        "kind": "Var",
+                                        "loc": null,
+                                        "children": {
+                                          "name": {
+                                            "kind": "LongIdent::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "value": "x"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "is_pun": true
+                                }
+                              }
+                            ]
+                          },
+                          "trailing": {
+                            "kind": "Trailing::None",
+                            "loc": null,
+                            "children": {}
+                          }
+                        }
+                      },
+                      "body": {
+                        "kind": "Expr::Let",
+                        "loc": null,
+                        "children": {
+                          "pattern": {
+                            "kind": "Pattern::Any",
+                            "loc": null,
+                            "children": {}
+                          },
+                          "expr": {
+                            "kind": "Expr::Record",
+                            "loc": null,
+                            "children": {
+                              "type_name": {
+                                "kind": "TypeName",
+                                "loc": null,
+                                "children": {
+                                  "name": {
+                                    "kind": "LongIdent::Dot",
+                                    "loc": null,
+                                    "children": {
+                                      "pkg": "pkg",
+                                      "id": "T"
+                                    }
+                                  },
+                                  "is_object": false
+                                }
+                              },
+                              "fields": {
+                                "kind": "Expr::Record::FieldList",
+                                "loc": null,
+                                "children": [
+                                  {
+                                    "kind": "FieldDef",
+                                    "loc": null,
+                                    "children": {
+                                      "label": {
+                                        "kind": "Label",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "x"
+                                        }
+                                      },
+                                      "expr": {
+                                        "kind": "Expr::Ident",
+                                        "loc": null,
+                                        "children": {
+                                          "id": {
+                                            "kind": "Var",
+                                            "loc": null,
+                                            "children": {
+                                              "name": {
+                                                "kind": "LongIdent::Ident",
+                                                "loc": null,
+                                                "children": {
+                                                  "value": "x"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "is_pun": true
+                                    }
+                                  },
+                                  {
+                                    "kind": "FieldDef",
+                                    "loc": null,
+                                    "children": {
+                                      "label": {
+                                        "kind": "Label",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "y"
+                                        }
+                                      },
+                                      "expr": {
+                                        "kind": "Expr::Ident",
+                                        "loc": null,
+                                        "children": {
+                                          "id": {
+                                            "kind": "Var",
+                                            "loc": null,
+                                            "children": {
+                                              "name": {
+                                                "kind": "LongIdent::Ident",
+                                                "loc": null,
+                                                "children": {
+                                                  "value": "y"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "is_pun": true
+                                    }
+                                  }
+                                ]
+                              },
+                              "trailing": {
+                                "kind": "Trailing::None",
+                                "loc": null,
+                                "children": {}
+                              }
+                            }
+                          },
+                          "body": {
+                            "kind": "Expr::Let",
+                            "loc": null,
+                            "children": {
+                              "pattern": {
+                                "kind": "Pattern::Any",
+                                "loc": null,
+                                "children": {}
+                              },
+                              "expr": {
+                                "kind": "Expr::RecordUpdate",
+                                "loc": null,
+                                "children": {
+                                  "type_name": {
+                                    "kind": "TypeName",
+                                    "loc": null,
+                                    "children": {
+                                      "name": {
+                                        "kind": "LongIdent::Dot",
+                                        "loc": null,
+                                        "children": {
+                                          "pkg": "pkg",
+                                          "id": "T"
+                                        }
+                                      },
+                                      "is_object": false
+                                    }
+                                  },
+                                  "record": {
+                                    "kind": "Expr::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "id": {
+                                        "kind": "Var",
+                                        "loc": null,
+                                        "children": {
+                                          "name": {
+                                            "kind": "LongIdent::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "value": "r"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "fields": {
+                                    "kind": "Expr::RecordUpdate::FieldList",
+                                    "loc": null,
+                                    "children": [
+                                      {
+                                        "kind": "FieldDef",
+                                        "loc": null,
+                                        "children": {
+                                          "label": {
+                                            "kind": "Label",
+                                            "loc": null,
+                                            "children": {
+                                              "name": "x"
+                                            }
+                                          },
+                                          "expr": {
+                                            "kind": "Expr::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "id": {
+                                                "kind": "Var",
+                                                "loc": null,
+                                                "children": {
+                                                  "name": {
+                                                    "kind": "LongIdent::Ident",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "value": "x"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "is_pun": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              "body": {
+                                "kind": "Expr::Let",
+                                "loc": null,
+                                "children": {
+                                  "pattern": {
+                                    "kind": "Pattern::Any",
+                                    "loc": null,
+                                    "children": {}
+                                  },
+                                  "expr": {
+                                    "kind": "Expr::RecordUpdate",
+                                    "loc": null,
+                                    "children": {
+                                      "type_name": {
+                                        "kind": "TypeName",
+                                        "loc": null,
+                                        "children": {
+                                          "name": {
+                                            "kind": "LongIdent::Dot",
+                                            "loc": null,
+                                            "children": {
+                                              "pkg": "pkg",
+                                              "id": "T"
+                                            }
+                                          },
+                                          "is_object": false
+                                        }
+                                      },
+                                      "record": {
+                                        "kind": "Expr::Ident",
+                                        "loc": null,
+                                        "children": {
+                                          "id": {
+                                            "kind": "Var",
+                                            "loc": null,
+                                            "children": {
+                                              "name": {
+                                                "kind": "LongIdent::Ident",
+                                                "loc": null,
+                                                "children": {
+                                                  "value": "r"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "fields": {
+                                        "kind": "Expr::RecordUpdate::FieldList",
+                                        "loc": null,
+                                        "children": []
+                                      }
+                                    }
+                                  },
+                                  "body": {
+                                    "kind": "Expr::Unit",
+                                    "loc": null,
+                                    "children": {
+                                      "faked": true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
-  ]
-}
+  }
+]

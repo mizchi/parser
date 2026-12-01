@@ -49,10 +49,10 @@ test "fn label?" {
 }
 
 trait Trait {
-  h(Self, label12~ : Int, label13~ : Int) -> Unit
+  fn h(Self, label12~ : Int, label13~ : Int) -> Unit
 }
 
-type MyType Int
+struct MyType(Int)
 
 impl Trait for MyType with h(self, label12~, label13~) {}
 

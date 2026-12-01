@@ -1,11 +1,5 @@
 ///|
-using @tokens {type Comment}
-
-///|
-using @list {type List}
-
-///|
-using @basic {type Position, type Report, type Location}
+using @basic {type Position, type Report}
 
 ///|
 pub(all) enum Parser {
@@ -15,115 +9,56 @@ pub(all) enum Parser {
 }
 
 ///|
-fn attach_docstrings(
-  docstrings : Array[List[(Location, Comment)]],
-  toplevels : @syntax.Impls,
-) -> Unit {
-
-  // skip the docstring before the posisiton, return the last skipped docstring.
-  fn skip_docstrings_before(pos : Position) -> List[(Location, Comment)]? {
-    let mut previous = None
-    while docstrings.last() is Some(comments) &&
-          comments.last().unwrap().0.end <= pos {
-      previous = docstrings.pop()
-    }
-    previous
-  }
-
-  fn make_doc(
-    comments : List[(@basic.Location, @tokens.Comment)],
-  ) -> @syntax.DocString {
-    {
-      content: comments.map(p => match p.1.content {
-        [.. "///|", .. remain] | [.. "///", .. remain] => remain.to_string()
-        _ => panic()
-      }),
-      loc: {
-        start: comments.head().unwrap().0.start,
-        end: comments.last().unwrap().0.end,
-      },
-    }
-  }
-
-  for toplevel in toplevels {
-    let previous = skip_docstrings_before(toplevel.loc().start)
-    let doc = previous.map(make_doc).unwrap_or(@syntax.DocString::empty())
-    match toplevel {
-      TopTypeDef(td) => {
-        td.doc = doc
-        match td.components {
-          // there is no docstring inside the types
-          Abstract
-          | Extern
-          | Newtype(_)
-          | Alias(_)
-          | Error(NoPayload | SinglePayload(_))
-          | TupleStruct(_) => ()
-          // handle docstring before the enum/suberror constructor and struct fields 
-          Error(EnumPayload(constrs)) | Variant(constrs) =>
-            constrs.each(constr => {
-              let previous = skip_docstrings_before(constr.loc.start)
-                .map(make_doc)
-                .unwrap_or(@syntax.DocString::empty())
-              constr.doc = previous
-            })
-          Record(fields) =>
-            fields.each(field => {
-              let previous = skip_docstrings_before(field.loc.start)
-                .map(make_doc)
-                .unwrap_or(@syntax.DocString::empty())
-              field.doc = previous
-            })
-        }
-      }
-      TopFuncDef(fun_decl~, ..) => fun_decl.doc = doc
-      TopFuncAlias(..) as fa => fa.doc = doc
-      TopLetDef(..) as ld => ld.doc = doc
-      TopExpr(..) => ()
-      TopImplRelation(..) as imp => imp.doc = doc
-      TopTest(..) as test_ => test_.doc = doc
-      TopTrait(decl) => decl.doc = doc
-      TopBatchTypeAlias(..) as decl => decl.doc = doc
-      TopBatchTraitAlias(..) as decl => decl.doc = doc
-      TopView(..) as view => view.doc = doc
-      TopImpl(..) as imp => imp.doc = doc
-      TopUsing(..) as using_stmt => using_stmt.doc = doc
-    }
-    skip_docstrings_before(toplevel.loc().end) |> ignore
-  }
+pub fn parse_string(
+  source : String,
+  name~ : String = "",
+  parser~ : Parser = Handrolled,
+) -> (@syntax.Impls, Array[Report]) {
+  parse_string_at(source, name~, parser~, start_pos={
+    fname: name,
+    lnum: 1,
+    bol: 0,
+    cnum: 0,
+  })
 }
 
 ///|
-pub fn parse_string(
+fn parse_string_at(
   source : String,
-  name? : String = "",
-  parser? : Parser = Handrolled,
+  start_pos~ : Position,
+  name~ : String = "",
+  parser~ : Parser = Handrolled,
 ) -> (@syntax.Impls, Array[Report]) {
-  let { tokens, docstrings, .. } = @lexer.tokens_from_string(
+  let { tokens, docstrings, errors, } = @lexer.tokens_from_string(
     source,
     comment=true,
     name~,
+    start_pos~,
   )
   fn parse_by_moonyacc(tokens : @tokens.Triples) {
     let tokens = tokens.filter(fn(triple) {
-      !(triple.0 is @tokens.Token::NEWLINE ||
-      triple.0 is @tokens.Token::COMMENT(_))
+      !(triple.0 is NEWLINE || triple.0 is COMMENT(_))
     })
     (@yacc_parser.structure(tokens), []) catch {
       UnexpectedEndOfInput(pos, _) =>
         (
-          @list.empty(),
+          List([]),
           [
             Report::{
-              loc: { start: pos, end: pos },
+              loc: { start: pos, end: pos, },
               msg: "Unexpected end of file.",
             },
           ],
         )
       UnexpectedToken(token, (start, end), _) =>
         (
-          @list.empty(),
-          [Report::{ loc: { start, end }, msg: "Unexpected `\{token}`." }],
+          List([]),
+          [
+            {
+              loc: { start, end, },
+              msg: "Unexpected `\{@debug.render(Debug::to_repr(token))}`.",
+            },
+          ],
         )
     }
   }
@@ -132,15 +67,14 @@ pub fn parse_string(
     MoonYacc => parse_by_moonyacc(tokens)
     Handrolled => @handrolled_parser.parse(tokens)
   }
-  attach_docstrings(docstrings, impls)
-  (impls, diagnostics)
-}
-
-///|
-pub fn parse_file(
-  path : String,
-  parser? : Parser = Handrolled,
-) -> (@syntax.Impls, Array[Report]) raise @fs.IOError {
-  let source = @fs.read_file_to_string(path)
-  parse_string(source, name=path, parser~)
+  @docstring.attach_docstrings_to_impls(docstrings[:], impls)
+  let reports = errors.filter_map(fn(error) {
+    let (start, end, err) = error
+    match err {
+      Reserved_keyword(_) => None
+      _ => Some(Report::{ loc: { start, end, }, msg: Show::to_string(err), })
+    }
+  })
+  reports.append(diagnostics)
+  (impls, reports)
 }

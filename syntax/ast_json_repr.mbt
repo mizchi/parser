@@ -5,9 +5,9 @@ fn[T] list_json_repr(
   list : @list.List[T],
   f : (T) -> Json,
 ) -> Json {
-  let childs = []
-  list.each(fn(item) { childs.push(f(item)) })
-  { "kind": kind, "loc": loc, "childs": childs }
+  let children = []
+  list.each(fn(item) { children.push(f(item)) })
+  { "kind": kind, "loc": loc, "children": children }
 }
 
 ///|
@@ -22,19 +22,19 @@ fn[T] option_json_repr(opt : T?, f : (T) -> Json) -> Json {
 fn tagged_node(
   kind : String,
   loc : Location,
-  childs : Map[String, Json],
+  children : Map[String, Json],
 ) -> Json {
-  { "kind": kind, "loc": loc, "childs": childs }
+  { "kind": kind, "loc": loc, "children": children }
 }
 
 ///|
-fn tagged_node1(kind : String, loc : Location, child_value : Json) -> Json {
-  tagged_node(kind, loc, { "0": child_value })
+fn tagged_node1(kind : String, loc : Location, value : Json) -> Json {
+  tagged_node(kind, loc, { "value": value })
 }
 
 ///|
 fn tagged_node0(kind : String, loc : Location) -> Json {
-  tagged_node(kind, loc, {})
+  tagged_node(kind, loc, Map([]))
 }
 
 ///|
@@ -114,7 +114,7 @@ fn EmbeddedCode::json_repr(self : EmbeddedCode, loc : Location) -> Json {
 fn TraitMethodDecl::json_repr(self : TraitMethodDecl) -> Json {
   tagged_node("TraitMethodDecl", self.loc, {
     "name": self.name.json_repr(),
-    "has_error": option_json_repr(self.has_error, raise_json_repr),
+    "has_error": Json::null(),
     "is_async": option_json_repr(self.is_async, async_json_repr),
     "quantifiers": list_json_repr(
       "TraitMethodDecl::QuantifierList",
@@ -130,6 +130,7 @@ fn TraitMethodDecl::json_repr(self : TraitMethodDecl) -> Json {
     ),
     "return_type": option_json_repr(self.return_type, Type::json_repr),
     "error_type": self.error_type.json_repr(self.loc),
+    "nocancel": option_json_repr(self.nocancel_, nocancel_json_repr),
     "has_default": option_json_repr(self.has_default, fn(loc) {
       tagged_node0("TraitMethodDecl::HasDefault", loc)
     }),
@@ -160,15 +161,29 @@ fn TypeDeclBinder::json_repr(self : TypeDeclBinder) -> Json {
 fn TypeDesc::json_repr(self : TypeDesc, loc : Location) -> Json {
   match self {
     Abstract => tagged_node0("TypeDesc::Abstract", loc)
-    Extern => tagged_node0("TypeDesc::Extern", loc)
-    Newtype(ty) => tagged_node1("TypeDesc::Newtype", ty.loc(), ty.json_repr())
+    ExtensibleEnum(constrs) => {
+      // Keep the wire representation compatible: a bare declaration and a
+      // deprecated empty body are both represented by an empty constructor
+      // list in JSON.
+      let constrs = constrs.unwrap_or(List([]))
+      tagged_node1(
+        "TypeDesc::ExtensibleEnum",
+        loc,
+        list_json_repr(
+          "TypeDesc::ExtensibleEnum::ConstrList",
+          loc,
+          constrs,
+          ConstrDecl::json_repr,
+        ),
+      )
+    }
     Error(exception_decl) =>
       tagged_node1("TypeDesc::Error", loc, exception_decl.json_repr(loc))
     Variant(constrs) => {
       let constrs_loc = match constrs {
-        @list.Empty => loc
-        @list.More(constr, tail=@list.Empty) => constr.loc
-        @list.More(first, tail~) => first.loc.merge(tail.last().unwrap().loc)
+        Empty => loc
+        More(constr, tail=Empty) => constr.loc
+        More(first, tail~) => first.loc.merge(tail.last().unwrap().loc)
       }
       tagged_node1(
         "TypeDesc::Variant",
@@ -181,23 +196,41 @@ fn TypeDesc::json_repr(self : TypeDesc, loc : Location) -> Json {
         ),
       )
     }
-    Record(fields) =>
-      tagged_node1(
-        "TypeDesc::Record",
-        loc,
-        list_json_repr(
+    ExtendEnum(target~, constructors~) => {
+      let loc = match constructors {
+        Empty => loc
+        More(constr, tail=Empty) => target.loc.merge(constr.loc)
+        More(_, tail~) => target.loc.merge(tail.last().unwrap().loc)
+      }
+      tagged_node("TypeDesc::ExtendEnum", loc, {
+        "target": target.json_repr(),
+        "constructors": list_json_repr(
+          "TypeDesc::ExtendEnum::ConstrList",
+          loc,
+          constructors,
+          ConstrDecl::json_repr,
+        ),
+      })
+    }
+    Record(fields~, constr_decl~) => {
+      let children : Map[String, Json] = {
+        "value": list_json_repr(
           "TypeDesc::Record::FieldList",
           loc,
           fields,
           FieldDecl::json_repr,
         ),
-      )
+      }
+      if constr_decl is Some(decl) {
+        children["constr_decl"] = decl.json_repr()
+      }
+      tagged_node("TypeDesc::Record", loc, children)
+    }
     TupleStruct(tys) => {
       let tys_loc = match tys {
-        @list.Empty => loc
-        @list.More(ty, tail=@list.Empty) => ty.loc()
-        @list.More(first, tail~) =>
-          first.loc().merge(tail.last().unwrap().loc())
+        Empty => loc
+        More(ty, tail=Empty) => ty.loc()
+        More(first, tail~) => first.loc().merge(tail.last().unwrap().loc())
       }
       tagged_node1(
         "TypeDesc::TupleStruct",
@@ -231,8 +264,6 @@ fn DerivingDirective::json_repr(self : DerivingDirective) -> Json {
 fn ExceptionDecl::json_repr(self : ExceptionDecl, loc : Location) -> Json {
   match self {
     NoPayload => tagged_node0("ExceptionDecl::NoPayload", loc)
-    SinglePayload(ty) =>
-      tagged_node1("ExceptionDecl::SinglePayload", ty.loc(), ty.json_repr())
     EnumPayload(constrs) =>
       tagged_node1(
         "ExceptionDecl::EnumPayload",
@@ -314,9 +345,22 @@ fn FieldName::json_repr(self : FieldName) -> Json {
 }
 
 ///|
+fn WhereClause::json_repr(self : WhereClause) -> Json {
+  let { fields, loc, } = self
+  tagged_node("WhereClause", loc, {
+    "fields": list_json_repr(
+      "WhereClause::FieldList",
+      loc,
+      fields,
+      FieldDef::json_repr,
+    ),
+  })
+}
+
+///|
 pub fn Expr::json_repr(self : Expr) -> Json {
   match self {
-    Apply(func~, args~, attr~, loc~) => {
+    Apply(func~, args~, loc~) => {
       let args_list = list_json_repr(
         "Expr::Apply::ArgumentList",
         loc,
@@ -326,7 +370,6 @@ pub fn Expr::json_repr(self : Expr) -> Json {
       tagged_node("Expr::Apply", loc, {
         "func": func.json_repr(),
         "args": args_list,
-        "attr": attr.json_repr(loc),
       })
     }
     Infix(op~, lhs~, rhs~, loc~) =>
@@ -340,7 +383,7 @@ pub fn Expr::json_repr(self : Expr) -> Json {
         "op": op.json_repr(),
         "expr": expr.json_repr(),
       })
-    Array(exprs~, loc~) =>
+    Array(exprs~, is_iter~, loc~) =>
       tagged_node("Expr::Array", loc, {
         "exprs": list_json_repr(
           "Expr::Array::ExprList",
@@ -348,8 +391,9 @@ pub fn Expr::json_repr(self : Expr) -> Json {
           exprs,
           Expr::json_repr,
         ),
+        "is_iter": Json::boolean(is_iter),
       })
-    ArraySpread(elems~, loc~) =>
+    ArraySpread(elems~, is_iter~, loc~) =>
       tagged_node("Expr::ArraySpread", loc, {
         "elems": list_json_repr(
           "Expr::ArraySpread::ElemList",
@@ -357,6 +401,13 @@ pub fn Expr::json_repr(self : Expr) -> Json {
           elems,
           SpreadableElem::json_repr,
         ),
+        "is_iter": Json::boolean(is_iter),
+      })
+    ListComprehension(kind~, guard_~, body~, is_iter~, loc~) =>
+      tagged_node("Expr::ListComprehension", loc, {
+        "kind": kind.json_repr(loc, is_iter~),
+        "guard": option_json_repr(guard_, Expr::json_repr),
+        "body": body.json_repr(),
       })
     ArrayGet(array~, index~, loc~) =>
       tagged_node("Expr::ArrayGet", loc, {
@@ -403,6 +454,15 @@ pub fn Expr::json_repr(self : Expr) -> Json {
           InterpElem::json_repr,
         ),
       })
+    BytesInterp(elems~, loc~) =>
+      tagged_node("Expr::BytesInterp", loc, {
+        "elems": list_json_repr(
+          "Expr::BytesInterp::ElemList",
+          loc,
+          elems,
+          InterpElem::json_repr,
+        ),
+      })
     Constraint(expr~, ty~, loc~) =>
       tagged_node("Expr::Constraint", loc, {
         "expr": expr.json_repr(),
@@ -410,6 +470,11 @@ pub fn Expr::json_repr(self : Expr) -> Json {
       })
     Constr(constr~, loc~) =>
       tagged_node("Expr::Constr", loc, { "constr": constr.json_repr() })
+    LabelledBlock(label~, body~, loc~) =>
+      tagged_node("Expr::LabelledBlock", loc, {
+        "label": label.json_repr(),
+        "body": body.json_repr(),
+      })
     While(loop_cond~, loop_body~, while_else~, label~, loc~) =>
       tagged_node("Expr::While", loc, {
         "loop_cond": loop_cond.json_repr(),
@@ -427,29 +492,42 @@ pub fn Expr::json_repr(self : Expr) -> Json {
         "ifso": ifso.json_repr(),
         "ifnot": option_json_repr(ifnot, Expr::json_repr),
       })
-    Guard(cond~, otherwise~, body~, loc~) =>
+    Guard(cond~, otherwise~, body~, exclamation~, loc~, ..) =>
       tagged_node("Expr::Guard", loc, {
         "cond": cond.json_repr(),
         "otherwise": option_json_repr(otherwise, Expr::json_repr),
         "body": body.json_repr(),
+        "exclamation": Json::boolean(exclamation),
       })
     Is(expr~, pat~, loc~) =>
       tagged_node("Expr::Is", loc, {
         "expr": expr.json_repr(),
         "pat": pat.json_repr(),
       })
-    IsLexMatch(expr~, strategy~, pat~, pat_loc~, loc~) =>
-      tagged_node("Expr::IsLexmatch", loc, {
+    RegexMatch(expr~, pat~, bindings~, loc~) =>
+      tagged_node("Expr::RegexMatch", loc, {
         "expr": expr.json_repr(),
-        "strategy": option_json_repr(strategy, Label::json_repr),
-        "pat": list_json_repr("Expr::IsLexmatch::PatternList", pat_loc, pat, fn(
-          p,
-        ) {
-          p.json_repr(pat_loc)
-        }),
+        "pat": pat.json_repr(),
+        "bindings": list_json_repr(
+          "Expr::RegexMatch::BindingList",
+          loc,
+          bindings,
+          fn(binding) {
+            let (label, binder) = binding
+            tagged_node("Expr::RegexMatch::Binding", label.loc, {
+              "label": label.json_repr(),
+              "binder": option_json_repr(binder, Binder::json_repr),
+            })
+          },
+        ),
       })
     Defer(expr~, body~, loc~) =>
       tagged_node("Expr::Defer", loc, {
+        "expr": expr.json_repr(),
+        "body": body.json_repr(),
+      })
+    ErrDefer(expr~, body~, loc~) =>
+      tagged_node("Expr::ErrDefer", loc, {
         "expr": expr.json_repr(),
         "body": body.json_repr(),
       })
@@ -457,19 +535,6 @@ pub fn Expr::json_repr(self : Expr) -> Json {
       tagged_node("Expr::LetFn", loc, {
         "name": name.json_repr(),
         "func": func.json_repr(),
-        "body": body.json_repr(),
-      })
-    LetRec(bindings~, body~, loc~) =>
-      tagged_node("Expr::LetRec", loc, {
-        "bindings": list_json_repr("Expr::LetRec::BindingList", loc, bindings, fn(
-          binding,
-        ) {
-          let (binder, func) = binding
-          tagged_node("LetRec::Binding", loc, {
-            "binder": binder.json_repr(),
-            "func": func.json_repr(),
-          })
-        }),
         "body": body.json_repr(),
       })
     LetAnd(bindings~, body~, loc~) =>
@@ -543,7 +608,7 @@ pub fn Expr::json_repr(self : Expr) -> Json {
         "type_name": type_name.json_repr(),
         "method_name": method_name.json_repr(),
       })
-    DotApply(self~, method_name~, args~, return_self~, attr~, loc~) => {
+    DotApply(self~, method_name~, args~, return_self~, loc~) => {
       let args_list = list_json_repr(
         "Expr::DotApply::ArgList",
         loc,
@@ -555,7 +620,6 @@ pub fn Expr::json_repr(self : Expr) -> Json {
         "method_name": method_name.json_repr(),
         "args": args_list,
         "return_self": Json::boolean(return_self),
-        "attr": attr.json_repr(loc),
       })
     }
     As(expr~, trait_~, loc~) =>
@@ -582,12 +646,13 @@ pub fn Expr::json_repr(self : Expr) -> Json {
         ),
       })
     }
-    LexMatch(strategy~, expr~, match_loc~, cases~, loc~) => {
+    LexScan(streaming~, strategy~, expr~, match_loc~, cases~, loc~) => {
       ignore(match_loc)
-      tagged_node("Expr::Lexmatch", loc, {
+      tagged_node("Expr::Lexscan", loc, {
+        "streaming": Json::boolean(streaming),
         "strategy": option_json_repr(strategy, Label::json_repr),
         "expr": expr.json_repr(),
-        "cases": list_json_repr("Expr::Lexmatch::CaseList", loc, cases, fn(
+        "cases": list_json_repr("Expr::Lexscan::CaseList", loc, cases, fn(
           case,
         ) {
           case.json_repr(loc)
@@ -606,6 +671,11 @@ pub fn Expr::json_repr(self : Expr) -> Json {
         "lhs": lhs.json_repr(),
         "rhs": rhs.json_repr(),
       })
+    RevPipe(lhs~, rhs~, loc~) =>
+      tagged_node("Expr::RevPipe", loc, {
+        "lhs": lhs.json_repr(),
+        "rhs": rhs.json_repr(),
+      })
     Assign(var_~, expr~, augmented_by~, loc~) =>
       tagged_node("Expr::Assign", loc, {
         "var": var_.json_repr(),
@@ -620,6 +690,25 @@ pub fn Expr::json_repr(self : Expr) -> Json {
       })
     Raise(err_value~, loc~) =>
       tagged_node("Expr::Raise", loc, { "err_value": err_value.json_repr() })
+    Quantifier(kind~, binder~, binder_ty~, body~, loc~) =>
+      tagged_node("Expr::Quantifier", loc, {
+        "kind": kind.json_repr(),
+        "binder": binder.json_repr(),
+        "binder_ty": binder_ty.json_repr(),
+        "body": body.json_repr(),
+      })
+    Implies(lhs~, rhs~, loc~) =>
+      tagged_node("Expr::Implies", loc, {
+        "lhs": lhs.json_repr(),
+        "rhs": rhs.json_repr(),
+      })
+    ProofAssert(expr~, loc~) =>
+      tagged_node("Expr::ProofAssert", loc, { "expr": expr.json_repr() })
+    ProofLet(binder~, expr~, loc~) =>
+      tagged_node("Expr::ProofLet", loc, {
+        "binder": binder.json_repr(),
+        "expr": expr.json_repr(),
+      })
     Unit(loc~, faked~) =>
       tagged_node("Expr::Unit", loc, { "faked": Json::boolean(faked) })
     Break(arg~, label~, loc~) =>
@@ -637,20 +726,16 @@ pub fn Expr::json_repr(self : Expr) -> Json {
         ),
         "label": option_json_repr(label, Label::json_repr),
       })
-    Loop(arg~, body~, label~, loop_loc~, loc~) => {
-      ignore(loop_loc)
-      tagged_node("Expr::Loop", loc, {
-        "arg": arg.json_repr(),
-        "body": list_json_repr(
-          "Expr::Loop::CaseList",
-          loc,
-          body,
-          Case::json_repr,
-        ),
-        "label": option_json_repr(label, Label::json_repr),
-      })
-    }
-    For(binders~, condition~, continue_block~, body~, for_else~, label~, loc~) =>
+    For(
+      binders~,
+      condition~,
+      continue_block~,
+      body~,
+      for_else~,
+      label~,
+      loc~,
+      where_clause~,
+    ) =>
       tagged_node("Expr::For", loc, {
         "binders": list_json_repr("Expr::For::BindingList", loc, binders, fn(
           binding,
@@ -676,30 +761,63 @@ pub fn Expr::json_repr(self : Expr) -> Json {
         ),
         "body": body.json_repr(),
         "for_else": option_json_repr(for_else, Expr::json_repr),
+        "where_clause": option_json_repr(where_clause, WhereClause::json_repr),
         "label": option_json_repr(label, Label::json_repr),
       })
-    ForEach(binders~, expr~, body~, else_block~, label~, loc~) =>
-      tagged_node("Expr::ForEach", loc, {
-        "binders": list_json_repr("Expr::ForEach::BinderList", loc, binders, fn(
-          b,
-        ) {
-          option_json_repr(b, Binder::json_repr)
-        }),
+    ForEach(
+      patterns~,
+      expr~,
+      init~,
+      continue_block~,
+      body~,
+      else_block~,
+      where_clause~,
+      label~,
+      loc~,
+    ) => {
+      let children : Map[String, Json] = {
+        "patterns": list_json_repr(
+          "Expr::ForEach::PatternList",
+          loc,
+          patterns,
+          Pattern::json_repr,
+        ),
         "expr": expr.json_repr(),
+        "init": list_json_repr("Expr::ForEach::Init", loc, init, fn(binding) {
+          let (binder, expr) = binding
+          tagged_node("ForEach::Init", loc, {
+            "init": binder.json_repr(),
+            "expr": expr.json_repr(),
+          })
+        }),
+        "continue_block": list_json_repr(
+          "Expr::ForEach::ContinueBlock",
+          loc,
+          continue_block,
+          fn(binding) {
+            let (binder, expr) = binding
+            tagged_node("ForEach::ContinueBlock", loc, {
+              "binder": binder.json_repr(),
+              "expr": expr.json_repr(),
+            })
+          },
+        ),
         "body": body.json_repr(),
         "else_block": option_json_repr(else_block, Expr::json_repr),
+        "where_clause": option_json_repr(where_clause, WhereClause::json_repr),
         "label": option_json_repr(label, Label::json_repr),
-      })
+      }
+      tagged_node("Expr::ForEach", loc, children)
+    }
     Try(
       body~,
       catch_~,
-      catch_all~,
       try_else~,
       has_try~,
       try_loc~,
       catch_loc~,
       else_loc~,
-      loc~
+      loc~,
     ) => {
       ignore(try_loc)
       ignore(catch_loc)
@@ -711,7 +829,7 @@ pub fn Expr::json_repr(self : Expr) -> Json {
           catch_,
           Case::json_repr,
         ),
-        "catch_all": Json::boolean(catch_all),
+        "catch_all": Json::boolean(false),
         "try_else": option_json_repr(try_else, fn(cases) {
           list_json_repr(
             "Expr::Try::CaseList",
@@ -744,6 +862,12 @@ pub fn Expr::json_repr(self : Expr) -> Json {
         "expr": expr.json_repr(),
         "group": group.json_repr(loc),
       })
+    TemplateWriting(expr~, template~, is_conditional~, loc~) =>
+      tagged_node("Expr::TemplateWriting", loc, {
+        "expr": expr.json_repr(),
+        "template": template.json_repr(),
+        "is_conditional": Json::boolean(is_conditional),
+      })
     StaticAssert(asserts~, body~) => {
       let loc = body.loc()
       tagged_node("Expr::StaticAssert", loc, {
@@ -757,20 +881,6 @@ pub fn Expr::json_repr(self : Expr) -> Json {
       })
     }
   }
-}
-
-///|
-fn LocalTypeDecl::json_repr(self : LocalTypeDecl) -> Json {
-  tagged_node("LocalTypeDecl", self.tycon_loc, {
-    "tycon": Json::string(self.tycon),
-    "components": self.components.json_repr(self.tycon_loc),
-    "deriving": list_json_repr(
-      "LocalTypeDecl::DerivingList",
-      self.tycon_loc,
-      self.deriving,
-      DerivingDirective::json_repr,
-    ),
-  })
 }
 
 ///|
@@ -853,6 +963,7 @@ fn TypeDecl::json_repr(self : TypeDecl) -> Json {
     ),
     "doc": self.doc,
     "type_vis": self.type_vis.json_repr(self.loc),
+    "is_declare": self.is_declare,
     "deriving": list_json_repr(
       "TypeDecl::DerivingList",
       self.loc,
@@ -863,11 +974,11 @@ fn TypeDecl::json_repr(self : TypeDecl) -> Json {
 }
 
 ///|
-fn FunDecl::json_repr(self : FunDecl, loc : Location) -> Json {
-  tagged_node("FunDecl", loc, {
+fn FunDecl::json_repr(self : FunDecl) -> Json {
+  tagged_node("FunDecl", self.loc, {
     "type_name": option_json_repr(self.type_name, TypeName::json_repr),
     "name": self.name.json_repr(),
-    "has_error": option_json_repr(self.has_error, raise_json_repr),
+    "has_error": Json::null(),
     "is_async": option_json_repr(self.is_async, async_json_repr),
     "decl_params": option_json_repr(self.decl_params, fn(params) {
       list_json_repr(
@@ -884,7 +995,7 @@ fn FunDecl::json_repr(self : FunDecl, loc : Location) -> Json {
       TypeVarBinder::json_repr,
     ),
     "return_type": option_json_repr(self.return_type, Type::json_repr),
-    "error_type": self.error_type.json_repr(loc),
+    "error_type": self.error_type.json_repr(self.loc),
     "vis": self.vis.json_repr(self.params_loc),
     "attrs": list_json_repr(
       "FunDecl::AttrList",
@@ -899,18 +1010,11 @@ fn FunDecl::json_repr(self : FunDecl, loc : Location) -> Json {
 ///|
 fn DeclBody::json_repr(self : DeclBody, loc : Location) -> Json {
   match self {
-    DeclBody(local_types~, expr~) =>
-      tagged_node("DeclBody::DeclBody", loc, {
-        "local_types": list_json_repr(
-          "DeclBody::DeclBody::LocalTypeList",
-          loc,
-          local_types,
-          LocalTypeDecl::json_repr,
-        ),
-        "expr": expr.json_repr(),
-      })
+    DeclBody(expr~) =>
+      tagged_node("DeclBody::DeclBody", loc, { "expr": expr.json_repr() })
     DeclStubs(stubs) =>
       tagged_node1("DeclBody::DeclStubs", loc, stubs.json_repr(loc))
+    DeclNone => tagged_node0("DeclBody::DeclNone", loc)
   }
 }
 
@@ -936,7 +1040,7 @@ fn Binder::json_repr(self : Binder) -> Json {
 fn Type::json_repr(self : Type) -> Json {
   match self {
     Any(loc~) => tagged_node0("Type::Any", loc)
-    Arrow(args~, res~, err~, is_async~, loc~) =>
+    Arrow(args~, res~, err~, is_async~, nocancel_~, loc~) =>
       tagged_node("Type::Arrow", loc, {
         "args": list_json_repr(
           "Type::Arrow::ArgList",
@@ -947,6 +1051,7 @@ fn Type::json_repr(self : Type) -> Json {
         "res": res.json_repr(),
         "err": err.json_repr(loc),
         "is_async": option_json_repr(is_async, async_json_repr),
+        "nocancel": option_json_repr(nocancel_, nocancel_json_repr),
       })
     Tuple(tys~, loc~) =>
       tagged_node("Type::Tuple", loc, {
@@ -1000,6 +1105,7 @@ fn TraitDecl::json_repr(self : TraitDecl) -> Json {
       TraitMethodDecl::json_repr,
     ),
     "vis": self.vis.json_repr(self.loc),
+    "is_declare": self.is_declare,
     "attrs": list_json_repr(
       "TraitDecl::AttrList",
       self.loc,
@@ -1021,9 +1127,9 @@ fn TypeName::json_repr(self : TypeName) -> Json {
 ///|
 fn TypeVarBinder::json_repr(self : TypeVarBinder) -> Json {
   let constraints_loc = match self.constraints {
-    @list.Empty => self.name_loc
-    @list.More(constraint_, tail=@list.Empty) => constraint_.loc
-    @list.More(first, tail~) => first.loc.merge(tail.last().unwrap().loc)
+    Empty => self.name_loc
+    More(constraint_, tail=Empty) => constraint_.loc
+    More(first, tail~) => first.loc.merge(tail.last().unwrap().loc)
   }
   let loc = self.name_loc.merge(constraints_loc)
   tagged_node("TypeVarBinder", loc, {
@@ -1097,15 +1203,6 @@ fn ArgumentKind::json_repr(self : ArgumentKind, loc : Location) -> Json {
 }
 
 ///|
-fn ApplyAttr::json_repr(self : ApplyAttr, loc : Location) -> Json {
-  match self {
-    NoAttr => tagged_node0("ApplyAttr::NoAttr", loc)
-    Exclamation => tagged_node0("ApplyAttr::Exclamation", loc)
-    Question => tagged_node0("ApplyAttr::Question", loc)
-  }
-}
-
-///|
 fn Var::json_repr(self : Var) -> Json {
   tagged_node("Var", self.loc, { "name": self.name.json_repr(self.loc) })
 }
@@ -1125,6 +1222,10 @@ fn Constant::json_repr(self : Constant, loc : Location) -> Json {
     Double(s) => tagged_node1("Constant::Double", loc, Json::string(s))
     String(s) =>
       tagged_node1("Constant::String", loc, string_literal_json_repr(s))
+    Regex(s) =>
+      tagged_node1("Constant::Regex", loc, string_literal_json_repr(s))
+    BytesRegex(s) =>
+      tagged_node1("Constant::BytesRegex", loc, string_literal_json_repr(s))
     BigInt(s) => tagged_node1("Constant::BigInt", loc, Json::string(s))
   }
 }
@@ -1169,7 +1270,7 @@ fn InterpElem::json_repr(self : InterpElem) -> Json {
       })
     Expr(expr~, loc~) =>
       tagged_node("InterpElem::Expr", loc, { "expr": expr.json_repr() })
-    Source({ source, loc }) =>
+    Source({ source, loc, }) =>
       tagged_node("InterpElem::Source", loc, { "source": source })
   }
 }
@@ -1194,6 +1295,11 @@ fn ConstructorExtraInfo::json_repr(
         type_name.loc,
         type_name.json_repr(),
       )
+    TypeNameWithConstrPackage(type_name~, pkg~) =>
+      tagged_node("ConstructorExtraInfo::TypeNameWithConstrPackage", loc, {
+        "type_name": type_name.json_repr(),
+        "pkg": Json::string(pkg),
+      })
     Package(s) =>
       tagged_node1("ConstructorExtraInfo::Package", loc, Json::string(s))
     NoExtraInfo => tagged_node0("ConstructorExtraInfo::NoExtraInfo", loc)
@@ -1212,8 +1318,9 @@ fn Func::json_repr(self : Func) -> Json {
     "body": self.body.json_repr(),
     "return_type": option_json_repr(self.return_type, Type::json_repr),
     "error_type": self.error_type.json_repr(self.loc),
+    "nocancel": option_json_repr(self.nocancel_, nocancel_json_repr),
     "kind": self.kind.json_repr(self.loc),
-    "has_error": option_json_repr(self.has_error, raise_json_repr),
+    "has_error": Json::null(),
     "is_async": option_json_repr(self.is_async, async_json_repr),
   })
 }
@@ -1300,6 +1407,14 @@ fn Pattern::json_repr(self : Pattern) -> Json {
         }),
         "is_open": Json::boolean(is_open),
       })
+    ConstrAny(type_name~, loc~) =>
+      tagged_node("Pattern::ConstrAny", loc, {
+        "type_name": type_name.json_repr(),
+      })
+    ConstrUnknown(type_name~, loc~) =>
+      tagged_node("Pattern::ConstrUnknown", loc, {
+        "type_name": type_name.json_repr(),
+      })
     Or(pat1~, pat2~, loc~) =>
       tagged_node("Pattern::Or", loc, {
         "pat1": pat1.json_repr(),
@@ -1341,6 +1456,23 @@ fn Pattern::json_repr(self : Pattern) -> Json {
         "rhs": rhs.json_repr(),
         "kind": kind.json_repr(loc),
       })
+    With(pat~, bindings~, loc~) =>
+      tagged_node("Pattern::With", loc, {
+        "pat": pat.json_repr(),
+        "bindings": list_json_repr(
+          "Pattern::With::BindingList",
+          loc,
+          bindings,
+          fn(binding) {
+            let (binder, expr) = binding
+            tagged_node(
+              "Pattern::With::Binding",
+              binder.loc.merge(expr.loc()),
+              { "binder": binder.json_repr(), "expr": expr.json_repr() },
+            )
+          },
+        ),
+      })
     SpecialConstr(binder~, args~, loc~) =>
       tagged_node("Pattern::SpecialConstr", loc, {
         "binder": binder.json_repr(),
@@ -1360,6 +1492,8 @@ fn RangeKind::json_repr(self : RangeKind, loc : Location) -> Json {
     Inclusive | InclusiveMissingEqual =>
       tagged_node0("RangeKind::Inclusive", loc)
     Exclusive => tagged_node0("RangeKind::Exclusive", loc)
+    InclusiveReverse => tagged_node0("RangeKind::InclusiveReverse", loc)
+    ExclusiveReverse => tagged_node0("RangeKind::ExclusiveReverse", loc)
   }
 }
 
@@ -1473,62 +1607,144 @@ fn StaticAssertion::json_repr(self : StaticAssertion) -> Json {
 }
 
 ///|
-fn LexCase::json_repr(self : LexCase, loc : Location) -> Json {
-  tagged_node("LexCase", loc, {
-    "pat": list_json_repr("LexCase::PatternList", self.pat_loc, self.pat, fn(
-      ltp,
+fn LexScanCase::json_repr(self : LexScanCase, loc : Location) -> Json {
+  tagged_node("LexscanCase", loc, {
+    "pat": self.pat.json_repr(loc),
+    "bindings": list_json_repr("LexscanCase::BindingList", loc, self.bindings, fn(
+      binding,
     ) {
-      ltp.json_repr(self.pat_loc)
+      let (label, binder) = binding
+      tagged_node("LexscanCase::Binding", label.loc, {
+        "label": label.json_repr(),
+        "binder": option_json_repr(binder, Binder::json_repr),
+      })
     }),
     "body": self.body.json_repr(),
   })
 }
 
 ///|
-fn LexTopPattern::json_repr(self : LexTopPattern, loc : Location) -> Json {
+fn LexScanCasePattern::json_repr(
+  self : LexScanCasePattern,
+  loc : Location,
+) -> Json {
   match self {
-    Pattern(pat) => tagged_node1("LexTopPattern::Pattern", loc, pat.json_repr())
+    Pattern(pat) =>
+      tagged_node1("LexscanCasePattern::Pattern", loc, pat.json_repr())
     Binder(binder) =>
-      tagged_node1("LexTopPattern::Binder", loc, binder.json_repr())
-    Wildcard(loc~) => tagged_node0("LexTopPattern::Wildcard", loc)
+      tagged_node1("LexscanCasePattern::Binder", loc, binder.json_repr())
+    Wildcard(loc~) => tagged_node0("LexscanCasePattern::Wildcard", loc)
   }
 }
 
 ///|
-fn LexPattern::json_repr(self : LexPattern) -> Json {
+fn RegexPattern::json_repr(self : RegexPattern) -> Json {
   match self {
-    Regex(lit~, loc~) =>
-      tagged_node("LexPattern::Regex", loc, { "lit": Json::string(lit) })
-    RegexInterp(elems~, loc~) =>
-      tagged_node("LexPattern::RegexInterp", loc, {
-        "elems": list_json_repr(
-          "LexPattern::RegexInterp::InterpElemList",
-          loc,
-          elems,
-          InterpElem::json_repr,
-        ),
+    Literal(lit~, recovered_=_, loc~) =>
+      tagged_node("RegexPattern::Literal", loc, { "lit": Json::string(lit) })
+    BytesLiteral(lit~, loc~) =>
+      tagged_node("RegexPattern::BytesLiteral", loc, {
+        "lit": Json::string(lit),
+      })
+    Reference(lid~, loc~) =>
+      tagged_node("RegexPattern::Reference", loc, { "lid": lid.json_repr(loc) })
+    Sequence(pat1~, pat2~, loc~) =>
+      tagged_node("RegexPattern::Sequence", loc, {
+        "pat1": pat1.json_repr(),
+        "pat2": pat2.json_repr(),
+      })
+    Alternation(pat1~, pat2~, loc~) =>
+      tagged_node("RegexPattern::Alternation", loc, {
+        "pat1": pat1.json_repr(),
+        "pat2": pat2.json_repr(),
       })
     Alias(pat~, binder~, loc~) =>
-      tagged_node("LexPattern::Alias", loc, {
+      tagged_node("RegexPattern::Alias", loc, {
         "pat": pat.json_repr(),
         "binder": binder.json_repr(),
       })
-    Sequence(pats~, loc~) =>
-      tagged_node("LexPattern::Sequence", loc, {
-        "pats": list_json_repr(
-          "LexPattern::Sequence::PatternList",
+  }
+}
+
+///|
+fn PredicateQuantifierKind::json_repr(self : PredicateQuantifierKind) -> Json {
+  match self {
+    Forall => Json::string("forall")
+    Exists => Json::string("exists")
+  }
+}
+
+///|
+fn ListComprehensionKind::json_repr(
+  self : ListComprehensionKind,
+  loc : Location,
+  is_iter~ : Bool,
+) -> Json {
+  match self {
+    Foreach(patterns~, expr~, init~, continue_block~) =>
+      tagged_node("Expr::ListComprehension::Kind::Foreach", loc, {
+        "patterns": list_json_repr(
+          "Expr::ForEach::PatternList",
           loc,
-          pats,
-          LexPattern::json_repr,
+          patterns,
+          Pattern::json_repr,
         ),
+        "expr": expr.json_repr(),
+        "init": list_json_repr("Expr::ForEach::Init", loc, init, fn(binding) {
+          let (binder, expr) = binding
+          tagged_node("ForEach::Init", loc, {
+            "init": binder.json_repr(),
+            "expr": expr.json_repr(),
+          })
+        }),
+        "continue_block": list_json_repr(
+          "Expr::ForEach::ContinueBlock",
+          loc,
+          continue_block,
+          fn(binding) {
+            let (binder, expr) = binding
+            tagged_node("ForEach::ContinueBlock", loc, {
+              "binder": binder.json_repr(),
+              "expr": expr.json_repr(),
+            })
+          },
+        ),
+        "is_iter": Json::boolean(is_iter),
       })
+    For(binders~, condition~, continue_block~, for_loc~) => {
+      ignore(for_loc)
+      tagged_node("Expr::ListComprehension::Kind::For", loc, {
+        "binders": list_json_repr("Expr::For::BindingList", loc, binders, fn(
+          binding,
+        ) {
+          let (binder, expr) = binding
+          tagged_node("For::Binding", loc, {
+            "binder": binder.json_repr(),
+            "expr": expr.json_repr(),
+          })
+        }),
+        "condition": option_json_repr(condition, Expr::json_repr),
+        "continue_block": list_json_repr(
+          "Expr::For::ContBindingList",
+          loc,
+          continue_block,
+          fn(binding) {
+            let (binder, expr) = binding
+            tagged_node("For::ContBinding", loc, {
+              "binder": binder.json_repr(),
+              "expr": expr.json_repr(),
+            })
+          },
+        ),
+        "is_iter": Json::boolean(is_iter),
+      })
+    }
   }
 }
 
 ///|
 fn TryOperatorKind::json_repr(self : TryOperatorKind, loc : Location) -> Json {
   match self {
-    Question => tagged_node0("TryOperatorKind::Question", loc)
     Exclamation => tagged_node0("TryOperatorKind::Exclamation", loc)
   }
 }
@@ -1556,41 +1772,31 @@ fn async_json_repr(is_async : Location) -> Json {
 }
 
 ///|
-fn raise_json_repr(loc : Location) -> Json {
-  tagged_node0("Raise", loc)
+fn nocancel_json_repr(nocancel_ : Location) -> Json {
+  tagged_node0("Nocancel", nocancel_)
 }
 
 ///|
 pub fn Impl::json_repr(self : Impl) -> Json {
   match self {
-    TopExpr(expr~, is_main~, local_types~, is_async~, loc~) =>
+    TopExpr(expr~, is_main~, is_async~, loc~) =>
       tagged_node("Impl::TopExpr", loc, {
         "expr": expr.json_repr(),
         "is_main": Json::boolean(is_main),
-        "local_types": list_json_repr(
-          "Impl::TopExpr::LocalTypeList",
-          loc,
-          local_types,
-          LocalTypeDecl::json_repr,
-        ),
         "is_async": option_json_repr(is_async, async_json_repr),
       })
-    TopTest(expr~, name~, params~, local_types~, is_async~, loc~, attrs~, doc~) =>
+    TopTest(expr~, name~, params~, is_async~, loc~, attrs~, doc~) =>
       tagged_node("Impl::TopTest", loc, {
         "expr": expr.json_repr(),
         "name": name.json_repr(),
-        "params": option_json_repr(params, params => list_json_repr(
-          "Impl::TopTest::ParamsList",
-          loc,
-          params,
-          Parameter::json_repr,
-        )),
-        "local_types": list_json_repr(
-          "Impl::TopTest::LocalTypeList",
-          loc,
-          local_types,
-          LocalTypeDecl::json_repr,
-        ),
+        "params": option_json_repr(params, params => {
+          list_json_repr(
+            "Impl::TopTest::ParamList",
+            loc,
+            params,
+            Parameter::json_repr,
+          )
+        }),
         "is_async": option_json_repr(is_async, async_json_repr),
         "attrs": list_json_repr(
           "Impl::TopTest::AttrList",
@@ -1602,38 +1808,30 @@ pub fn Impl::json_repr(self : Impl) -> Json {
       })
     TopTypeDef(type_decl) =>
       tagged_node1("Impl::TopTypeDef", type_decl.loc, type_decl.json_repr())
-    TopFuncDef(fun_decl~, decl_body~, loc~) =>
+    TopFuncDef(fun_decl~, decl_body~, where_clause~, loc~) =>
       tagged_node("Impl::TopFuncDef", loc, {
-        "fun_decl": fun_decl.json_repr(loc),
+        "fun_decl": fun_decl.json_repr(),
+        "where_clause": option_json_repr(where_clause, WhereClause::json_repr),
         "decl_body": decl_body.json_repr(loc),
       })
-    TopFuncAlias(pkg~, type_name~, targets~, vis~, attrs~, is_list~, doc~, loc~) =>
-      tagged_node("Impl::TopFuncAlias", loc, {
-        "pkg": option_json_repr(pkg, Label::json_repr),
-        "type_name": option_json_repr(type_name, Label::json_repr),
-        "targets": list_json_repr(
-          "Impl::TopFuncAlias::TargetList",
-          loc,
-          targets,
-          AliasTarget::json_repr,
-        ),
-        "vis": vis.json_repr(loc),
-        "attrs": list_json_repr(
-          "Impl::TopFuncAlias::AttrList",
-          loc,
-          attrs,
-          Attribute::json_repr,
-        ),
-        "is_list": is_list,
-        "doc": doc,
-      })
-    TopLetDef(binder~, ty~, expr~, vis~, is_constant~, loc~, attrs~, doc~) =>
+    TopLetDef(
+      binder~,
+      ty~,
+      expr~,
+      vis~,
+      is_constant~,
+      loc~,
+      attrs~,
+      doc~,
+      is_declare~,
+    ) =>
       tagged_node("Impl::TopLetDef", loc, {
         "binder": binder.json_repr(),
         "ty": option_json_repr(ty, Type::json_repr),
         "expr": expr.json_repr(),
         "vis": vis.json_repr(loc),
         "is_constant": is_constant,
+        "is_declare": is_declare,
         "attrs": list_json_repr(
           "Impl::TopLetDef::AttrList",
           loc,
@@ -1644,68 +1842,38 @@ pub fn Impl::json_repr(self : Impl) -> Json {
       })
     TopTrait(trait_decl) =>
       tagged_node1("Impl::TopTrait", trait_decl.loc, trait_decl.json_repr())
-    TopBatchTypeAlias(pkg~, targets~, vis~, loc~, attrs~, is_list~, doc~) =>
-      tagged_node("Impl::TopBatchTypeAlias", loc, {
-        "pkg": option_json_repr(pkg, Label::json_repr),
-        "targets": list_json_repr(
-          "Impl::TopBatchTypeAlias::TargetList",
-          loc,
-          targets,
-          AliasTarget::json_repr,
-        ),
-        "vis": vis.json_repr(loc),
-        "attrs": list_json_repr(
-          "Impl::TopBatchTypeAlias::AttrList",
-          loc,
-          attrs,
-          Attribute::json_repr,
-        ),
-        "is_list": is_list,
-        "doc": doc,
-      })
-    TopBatchTraitAlias(pkg~, targets~, vis~, loc~, attrs~, is_list~, doc~) =>
-      tagged_node("Impl::TopBatchTraitAlias", loc, {
-        "pkg": option_json_repr(pkg, Label::json_repr),
-        "targets": list_json_repr(
-          "Impl::TopBatchTraitAlias::TargetList",
-          loc,
-          targets,
-          AliasTarget::json_repr,
-        ),
-        "vis": vis.json_repr(loc),
-        "attrs": list_json_repr(
-          "Impl::TopBatchTraitAlias::AttrList",
-          loc,
-          attrs,
-          Attribute::json_repr,
-        ),
-        "is_list": is_list,
-        "doc": doc,
-      })
     TopImpl(
       self_ty~,
       trait_~,
       method_name~,
-      has_error~,
       quantifiers~,
+      method_quantifiers~,
       params~,
       ret_ty~,
       err_ty~,
+      nocancel_~,
       body~,
       vis~,
       loc~,
       attrs~,
-      doc~
-    ) =>
+      doc~,
+    ) => {
+      ignore(nocancel_)
       tagged_node("Impl::TopImpl", loc, {
         "self_ty": option_json_repr(self_ty, Type::json_repr),
         "trait": trait_.json_repr(),
         "method_name": method_name.json_repr(),
-        "has_error": option_json_repr(has_error, Location::to_json),
+        "has_error": Json::null(),
         "quantifiers": list_json_repr(
           "Impl::TopImpl::QuantifierList",
           loc,
           quantifiers,
+          TypeVarBinder::json_repr,
+        ),
+        "method_quantifiers": list_json_repr(
+          "Impl::TopImpl::MethodQuantifierList",
+          loc,
+          method_quantifiers,
           TypeVarBinder::json_repr,
         ),
         "params": list_json_repr(
@@ -1726,6 +1894,7 @@ pub fn Impl::json_repr(self : Impl) -> Json {
         ),
         "doc": doc,
       })
+    }
     TopView(
       quantifiers~,
       source_ty~,
@@ -1739,7 +1908,7 @@ pub fn Impl::json_repr(self : Impl) -> Json {
       view_func_name~,
       view_type_loc~,
       params_loc~,
-      doc~
+      doc~,
     ) => {
       ignore(view_type_loc)
       tagged_node("Impl::TopView", loc, {
@@ -1775,7 +1944,16 @@ pub fn Impl::json_repr(self : Impl) -> Json {
         "doc": doc,
       })
     }
-    TopImplRelation(self_ty~, trait_~, quantifiers~, vis~, attrs~, doc~, loc~) =>
+    TopImplRelation(
+      self_ty~,
+      trait_~,
+      quantifiers~,
+      vis~,
+      attrs~,
+      doc~,
+      loc~,
+      is_declare~,
+    ) =>
       tagged_node("Impl::TopImplRelation", loc, {
         "self_ty": self_ty.json_repr(),
         "trait": trait_.json_repr(),
@@ -1786,6 +1964,7 @@ pub fn Impl::json_repr(self : Impl) -> Json {
           TypeVarBinder::json_repr,
         ),
         "vis": vis.json_repr(loc),
+        "is_declare": is_declare,
         "attrs": list_json_repr(
           "Impl::TopImplRelation::AttrList",
           loc,
@@ -1809,5 +1988,43 @@ pub fn Impl::json_repr(self : Impl) -> Json {
         ),
         "doc": doc,
       })
+    TopExtend(type_name~, trait_~, names~, vis~, attrs~, loc~, doc~) =>
+      tagged_node("Impl::TopExtend", loc, {
+        "type_name": type_name.json_repr(),
+        "trait": trait_.json_repr(),
+        "names": list_json_repr(
+          "Impl::TopExtend::NameList",
+          loc,
+          names,
+          AliasTarget::json_repr,
+        ),
+        "vis": vis.json_repr(loc),
+        "attrs": list_json_repr(
+          "Impl::TopExtend::AttrList",
+          loc,
+          attrs,
+          Attribute::json_repr,
+        ),
+        "doc": doc,
+      })
+    TopImport(kind~, packages~, loc~, doc~) =>
+      tagged_node("Impl::TopImport", loc, {
+        "kind": option_json_repr(kind, Json::string),
+        "packages": list_json_repr(
+          "Impl::TopImport::PackageList",
+          loc,
+          packages,
+          ImportPackage::json_repr,
+        ),
+        "doc": doc,
+      })
   }
+}
+
+///|
+fn ImportPackage::json_repr(self : ImportPackage) -> Json {
+  tagged_node("ImportPackage", self.loc, {
+    "path": Json::string(self.path),
+    "alias": option_json_repr(self.alias_, Json::string),
+  })
 }

@@ -1,5 +1,5 @@
 trait Obj {
-  f(Self) -> Unit
+  fn f(Self) -> Unit
 }
 
 impl Obj for Int with f(self) { println(self) }
@@ -19,14 +19,14 @@ fn &Obj::default() -> &Obj {
 fn init {
   println("==== dot syntax ====")
   let obj = &Obj::default()
-  obj..f()..g()
+  obj..f().g()
   println("==== qualified call ====")
   &Obj::f(obj)
   &Obj::g(obj)
 }
 
 trait I {
-  f(Self) -> Int
+  fn f(Self) -> Int
 }
 
 // ok

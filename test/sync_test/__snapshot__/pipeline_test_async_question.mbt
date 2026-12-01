@@ -4,7 +4,7 @@ async fn[T, E : Error] suspend(
 
 fn run_async(f : async () -> Unit noraise) -> Unit = "%async.run"
 
-suberror Err derive(Show)
+suberror Err derive(Debug)
 
 async fn f(c : Bool) -> Int raise Err {
   suspend(fn (ok, err) {
@@ -13,10 +13,17 @@ async fn f(c : Bool) -> Int raise Err {
 }
 
 fn main {
-  run_async(fn () {
-    println(try? f(true))
-  })
-  run_async(fn () {
-    println(try? f(false))
-  })
+  run_async(() => debug(to_result_async(async fn () raise { f(true) })))
+  run_async(() => debug(to_result_async(async fn () raise { f(false) })))
+}
+
+async fn[T, E : Error] to_result_async(
+  f : async () -> T raise E
+) -> Result[T, E] noraise {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
 }

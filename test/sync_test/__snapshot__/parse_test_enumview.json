@@ -1,451 +1,753 @@
-{
-  "type": "Program",
-  "body": [
-    {
-      "type": "Impl::TopView",
-      "quantifiers": [
-        {
-          "type": "TypeVarBinder",
-          "name": "A",
-          "constraints": [
-            {
-              "type": "TypeVarConstraint",
-              "trait": {
-                "type": "LongIdent::Ident",
-                "0": "Show"
-              },
-              "loc": null
-            }
-          ],
-          "name_loc": null
-        }
-      ],
-      "source_ty": {
-        "type": "Type::Name",
-        "constr_id": {
-          "type": "ConstrId",
-          "id": {
-            "type": "LongIdent::Ident",
-            "0": "List"
-          },
-          "loc": null
-        },
-        "tys": [
+[
+  {
+    "kind": "Impl::TopView",
+    "loc": null,
+    "children": {
+      "quantifiers": {
+        "kind": "Impl::TopView::QuantifierList",
+        "loc": null,
+        "children": [
           {
-            "type": "Type::Name",
-            "constr_id": {
-              "type": "ConstrId",
-              "id": {
-                "type": "LongIdent::Ident",
-                "0": "A"
-              },
-              "loc": null
-            },
-            "tys": [],
-            "loc": null
-          }
-        ],
-        "loc": null
-      },
-      "view_constrs": [
-        {
-          "type": "ConstrDecl",
-          "name": {
-            "type": "ConstrName",
-            "name": "SNil",
-            "loc": null
-          },
-          "args": null,
-          "tag": null,
-          "attrs": [],
-          "loc": null,
-          "doc": ""
-        },
-        {
-          "type": "ConstrDecl",
-          "name": {
-            "type": "ConstrName",
-            "name": "SCons",
-            "loc": null
-          },
-          "args": [
-            {
-              "type": "ConstrParam",
-              "ty": {
-                "type": "Type::Name",
-                "constr_id": {
-                  "type": "ConstrId",
-                  "id": {
-                    "type": "LongIdent::Ident",
-                    "0": "String"
-                  },
-                  "loc": null
-                },
-                "tys": [],
-                "loc": null
-              },
-              "mut": false,
-              "label": null
-            },
-            {
-              "type": "ConstrParam",
-              "ty": {
-                "type": "Type::Name",
-                "constr_id": {
-                  "type": "ConstrId",
-                  "id": {
-                    "type": "LongIdent::Ident",
-                    "0": "List"
-                  },
-                  "loc": null
-                },
-                "tys": [
+            "kind": "TypeVarBinder",
+            "loc": null,
+            "children": {
+              "name": "A",
+              "constraints": {
+                "kind": "TypeVarBinder::TypeVarConstraintList",
+                "loc": null,
+                "children": [
                   {
-                    "type": "Type::Name",
-                    "constr_id": {
-                      "type": "ConstrId",
-                      "id": {
-                        "type": "LongIdent::Ident",
-                        "0": "A"
-                      },
-                      "loc": null
-                    },
-                    "tys": [],
-                    "loc": null
+                    "kind": "TypeVarConstraint",
+                    "loc": null,
+                    "children": {
+                      "trait": {
+                        "kind": "LongIdent::Ident",
+                        "loc": null,
+                        "children": {
+                          "value": "Show"
+                        }
+                      }
+                    }
                   }
-                ],
-                "loc": null
-              },
-              "mut": false,
-              "label": null
+                ]
+              }
             }
-          ],
-          "tag": null,
-          "attrs": [],
-          "loc": null,
-          "doc": ""
-        }
-      ],
-      "body": {
-        "type": "Expr::Match",
-        "expr": {
-          "type": "Expr::Ident",
-          "id": {
-            "type": "Var",
-            "name": {
-              "type": "LongIdent::Ident",
-              "0": "x"
-            },
-            "loc": null
+          }
+        ]
+      },
+      "source_ty": {
+        "kind": "Type::Name",
+        "loc": null,
+        "children": {
+          "constr_id": {
+            "kind": "ConstrId",
+            "loc": null,
+            "children": {
+              "id": {
+                "kind": "LongIdent::Ident",
+                "loc": null,
+                "children": {
+                  "value": "List"
+                }
+              }
+            }
           },
-          "loc": null
-        },
-        "cases": [
+          "tys": {
+            "kind": "Type::Name::TypeList",
+            "loc": null,
+            "children": [
+              {
+                "kind": "Type::Name",
+                "loc": null,
+                "children": {
+                  "constr_id": {
+                    "kind": "ConstrId",
+                    "loc": null,
+                    "children": {
+                      "id": {
+                        "kind": "LongIdent::Ident",
+                        "loc": null,
+                        "children": {
+                          "value": "A"
+                        }
+                      }
+                    }
+                  },
+                  "tys": {
+                    "kind": "Type::Name::TypeList",
+                    "loc": null,
+                    "children": []
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "view_constrs": {
+        "kind": "Impl::TopView::ConstrList",
+        "loc": null,
+        "children": [
           {
-            "type": "Case",
-            "pattern": {
-              "type": "Pattern::Constr",
-              "constr": {
-                "type": "Constructor",
-                "name": {
-                  "type": "ConstrName",
-                  "name": "Nil",
-                  "loc": null
-                },
-                "extra_info": {
-                  "type": "ConstructorExtraInfo::NoExtraInfo"
-                },
-                "loc": null
+            "kind": "ConstrDecl",
+            "loc": null,
+            "children": {
+              "name": {
+                "kind": "ConstrName",
+                "loc": null,
+                "children": {
+                  "name": "SNil"
+                }
               },
               "args": null,
-              "is_open": false,
-              "loc": null
-            },
-            "guard": null,
-            "body": {
-              "type": "Expr::Constr",
-              "constr": {
-                "type": "Constructor",
-                "name": {
-                  "type": "ConstrName",
-                  "name": "SNil",
-                  "loc": null
-                },
-                "extra_info": {
-                  "type": "ConstructorExtraInfo::NoExtraInfo"
-                },
-                "loc": null
+              "tag": null,
+              "attrs": {
+                "kind": "ConstrDecl::AttrList",
+                "loc": null,
+                "children": []
               },
-              "loc": null
+              "doc": ""
             }
           },
           {
-            "type": "Case",
-            "pattern": {
-              "type": "Pattern::Constr",
-              "constr": {
-                "type": "Constructor",
-                "name": {
-                  "type": "ConstrName",
-                  "name": "Cons",
-                  "loc": null
-                },
-                "extra_info": {
-                  "type": "ConstructorExtraInfo::NoExtraInfo"
-                },
-                "loc": null
+            "kind": "ConstrDecl",
+            "loc": null,
+            "children": {
+              "name": {
+                "kind": "ConstrName",
+                "loc": null,
+                "children": {
+                  "name": "SCons"
+                }
               },
-              "args": [
-                {
-                  "type": "ConstrPatArg",
-                  "pat": {
-                    "type": "Pattern::Var",
-                    "0": {
-                      "type": "Binder",
-                      "name": "x",
-                      "loc": null
+              "args": {
+                "kind": "ConstrDecl::ArgList",
+                "loc": null,
+                "children": [
+                  {
+                    "kind": "ConstrParam",
+                    "loc": null,
+                    "children": {
+                      "ty": {
+                        "kind": "Type::Name",
+                        "loc": null,
+                        "children": {
+                          "constr_id": {
+                            "kind": "ConstrId",
+                            "loc": null,
+                            "children": {
+                              "id": {
+                                "kind": "LongIdent::Ident",
+                                "loc": null,
+                                "children": {
+                                  "value": "String"
+                                }
+                              }
+                            }
+                          },
+                          "tys": {
+                            "kind": "Type::Name::TypeList",
+                            "loc": null,
+                            "children": []
+                          }
+                        }
+                      },
+                      "mut": false,
+                      "label": null
                     }
                   },
-                  "kind": {
-                    "type": "ArgumentKind::Positional"
-                  }
-                },
-                {
-                  "type": "ConstrPatArg",
-                  "pat": {
-                    "type": "Pattern::Var",
-                    "0": {
-                      "type": "Binder",
-                      "name": "xs",
-                      "loc": null
+                  {
+                    "kind": "ConstrParam",
+                    "loc": null,
+                    "children": {
+                      "ty": {
+                        "kind": "Type::Name",
+                        "loc": null,
+                        "children": {
+                          "constr_id": {
+                            "kind": "ConstrId",
+                            "loc": null,
+                            "children": {
+                              "id": {
+                                "kind": "LongIdent::Ident",
+                                "loc": null,
+                                "children": {
+                                  "value": "List"
+                                }
+                              }
+                            }
+                          },
+                          "tys": {
+                            "kind": "Type::Name::TypeList",
+                            "loc": null,
+                            "children": [
+                              {
+                                "kind": "Type::Name",
+                                "loc": null,
+                                "children": {
+                                  "constr_id": {
+                                    "kind": "ConstrId",
+                                    "loc": null,
+                                    "children": {
+                                      "id": {
+                                        "kind": "LongIdent::Ident",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "A"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "tys": {
+                                    "kind": "Type::Name::TypeList",
+                                    "loc": null,
+                                    "children": []
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "mut": false,
+                      "label": null
                     }
-                  },
-                  "kind": {
-                    "type": "ArgumentKind::Positional"
                   }
-                }
-              ],
-              "is_open": false,
-              "loc": null
-            },
-            "guard": null,
-            "body": {
-              "type": "Expr::Apply",
-              "func": {
-                "type": "Expr::Constr",
-                "constr": {
-                  "type": "Constructor",
-                  "name": {
-                    "type": "ConstrName",
-                    "name": "SCons",
-                    "loc": null
-                  },
-                  "extra_info": {
-                    "type": "ConstructorExtraInfo::NoExtraInfo"
-                  },
-                  "loc": null
-                },
-                "loc": null
+                ]
               },
-              "args": [
-                {
-                  "type": "Argument",
-                  "value": {
-                    "type": "Expr::DotApply",
-                    "self": {
-                      "type": "Expr::Ident",
-                      "id": {
-                        "type": "Var",
-                        "name": {
-                          "type": "LongIdent::Ident",
-                          "0": "x"
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "method_name": {
-                      "type": "Label",
-                      "name": "to_string",
-                      "loc": null
-                    },
-                    "args": [],
-                    "return_self": false,
-                    "attr": {
-                      "type": "ApplyAttr::NoAttr"
-                    },
-                    "loc": null
-                  },
-                  "kind": {
-                    "type": "ArgumentKind::Positional"
-                  }
-                },
-                {
-                  "type": "Argument",
-                  "value": {
-                    "type": "Expr::Ident",
-                    "id": {
-                      "type": "Var",
-                      "name": {
-                        "type": "LongIdent::Ident",
-                        "0": "xs"
-                      },
-                      "loc": null
-                    },
-                    "loc": null
-                  },
-                  "kind": {
-                    "type": "ArgumentKind::Positional"
-                  }
-                }
-              ],
-              "attr": {
-                "type": "ApplyAttr::NoAttr"
+              "tag": null,
+              "attrs": {
+                "kind": "ConstrDecl::AttrList",
+                "loc": null,
+                "children": []
               },
-              "loc": null
+              "doc": ""
             }
           }
-        ],
-        "match_loc": null,
-        "loc": null
+        ]
       },
-      "ty_name": "V",
-      "parameters": [
-        {
-          "type": "Parameter::Positional",
-          "binder": {
-            "type": "Binder",
-            "name": "x",
-            "loc": null
-          },
-          "ty": {
-            "type": "Type::Name",
-            "constr_id": {
-              "type": "ConstrId",
+      "body": {
+        "kind": "Expr::Match",
+        "loc": null,
+        "children": {
+          "expr": {
+            "kind": "Expr::Ident",
+            "loc": null,
+            "children": {
               "id": {
-                "type": "LongIdent::Ident",
-                "0": "List"
-              },
-              "loc": null
-            },
-            "tys": [
-              {
-                "type": "Type::Name",
-                "constr_id": {
-                  "type": "ConstrId",
-                  "id": {
-                    "type": "LongIdent::Ident",
-                    "0": "A"
-                  },
-                  "loc": null
-                },
-                "tys": [],
-                "loc": null
+                "kind": "Var",
+                "loc": null,
+                "children": {
+                  "name": {
+                    "kind": "LongIdent::Ident",
+                    "loc": null,
+                    "children": {
+                      "value": "x"
+                    }
+                  }
+                }
               }
-            ],
-            "loc": null
+            }
+          },
+          "cases": {
+            "kind": "Expr::Match::CaseList",
+            "loc": null,
+            "children": [
+              {
+                "kind": "Case",
+                "loc": null,
+                "children": {
+                  "pattern": {
+                    "kind": "Pattern::Constr",
+                    "loc": null,
+                    "children": {
+                      "constr": {
+                        "kind": "Constructor",
+                        "loc": null,
+                        "children": {
+                          "name": {
+                            "kind": "ConstrName",
+                            "loc": null,
+                            "children": {
+                              "name": "Nil"
+                            }
+                          },
+                          "extra_info": {
+                            "kind": "ConstructorExtraInfo::NoExtraInfo",
+                            "loc": null,
+                            "children": {}
+                          }
+                        }
+                      },
+                      "args": null,
+                      "is_open": false
+                    }
+                  },
+                  "guard": null,
+                  "body": {
+                    "kind": "Expr::Constr",
+                    "loc": null,
+                    "children": {
+                      "constr": {
+                        "kind": "Constructor",
+                        "loc": null,
+                        "children": {
+                          "name": {
+                            "kind": "ConstrName",
+                            "loc": null,
+                            "children": {
+                              "name": "SNil"
+                            }
+                          },
+                          "extra_info": {
+                            "kind": "ConstructorExtraInfo::NoExtraInfo",
+                            "loc": null,
+                            "children": {}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "Case",
+                "loc": null,
+                "children": {
+                  "pattern": {
+                    "kind": "Pattern::Constr",
+                    "loc": null,
+                    "children": {
+                      "constr": {
+                        "kind": "Constructor",
+                        "loc": null,
+                        "children": {
+                          "name": {
+                            "kind": "ConstrName",
+                            "loc": null,
+                            "children": {
+                              "name": "Cons"
+                            }
+                          },
+                          "extra_info": {
+                            "kind": "ConstructorExtraInfo::NoExtraInfo",
+                            "loc": null,
+                            "children": {}
+                          }
+                        }
+                      },
+                      "args": {
+                        "kind": "Pattern::Constr::ArgList",
+                        "loc": null,
+                        "children": [
+                          {
+                            "kind": "ConstrPatArg",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "Pattern::Var",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "Binder",
+                                    "loc": null,
+                                    "children": {
+                                      "name": "x"
+                                    }
+                                  }
+                                }
+                              },
+                              "kind": {
+                                "kind": "ArgumentKind::Positional",
+                                "loc": null,
+                                "children": {}
+                              }
+                            }
+                          },
+                          {
+                            "kind": "ConstrPatArg",
+                            "loc": null,
+                            "children": {
+                              "pat": {
+                                "kind": "Pattern::Var",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "Binder",
+                                    "loc": null,
+                                    "children": {
+                                      "name": "xs"
+                                    }
+                                  }
+                                }
+                              },
+                              "kind": {
+                                "kind": "ArgumentKind::Positional",
+                                "loc": null,
+                                "children": {}
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "is_open": false
+                    }
+                  },
+                  "guard": null,
+                  "body": {
+                    "kind": "Expr::Apply",
+                    "loc": null,
+                    "children": {
+                      "func": {
+                        "kind": "Expr::Constr",
+                        "loc": null,
+                        "children": {
+                          "constr": {
+                            "kind": "Constructor",
+                            "loc": null,
+                            "children": {
+                              "name": {
+                                "kind": "ConstrName",
+                                "loc": null,
+                                "children": {
+                                  "name": "SCons"
+                                }
+                              },
+                              "extra_info": {
+                                "kind": "ConstructorExtraInfo::NoExtraInfo",
+                                "loc": null,
+                                "children": {}
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "args": {
+                        "kind": "Expr::Apply::ArgumentList",
+                        "loc": null,
+                        "children": [
+                          {
+                            "kind": "Argument",
+                            "loc": null,
+                            "children": {
+                              "value": {
+                                "kind": "Expr::DotApply",
+                                "loc": null,
+                                "children": {
+                                  "self": {
+                                    "kind": "Expr::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "id": {
+                                        "kind": "Var",
+                                        "loc": null,
+                                        "children": {
+                                          "name": {
+                                            "kind": "LongIdent::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "value": "x"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "method_name": {
+                                    "kind": "Label",
+                                    "loc": null,
+                                    "children": {
+                                      "name": "to_string"
+                                    }
+                                  },
+                                  "args": {
+                                    "kind": "Expr::DotApply::ArgList",
+                                    "loc": null,
+                                    "children": []
+                                  },
+                                  "return_self": false
+                                }
+                              },
+                              "kind": {
+                                "kind": "ArgumentKind::Positional",
+                                "loc": null,
+                                "children": {}
+                              }
+                            }
+                          },
+                          {
+                            "kind": "Argument",
+                            "loc": null,
+                            "children": {
+                              "value": {
+                                "kind": "Expr::Ident",
+                                "loc": null,
+                                "children": {
+                                  "id": {
+                                    "kind": "Var",
+                                    "loc": null,
+                                    "children": {
+                                      "name": {
+                                        "kind": "LongIdent::Ident",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "xs"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "kind": {
+                                "kind": "ArgumentKind::Positional",
+                                "loc": null,
+                                "children": {}
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
-      ],
-      "func_name": {
-        "type": "Binder",
-        "name": "view",
-        "loc": null
-      },
-      "ty_loc": null,
-      "params_loc": null,
-      "vis": {
-        "type": "Visibility::Default"
-      },
-      "loc": null,
-      "attrs": [],
-      "doc": ""
-    },
-    {
-      "type": "Impl::TopView",
-      "quantifiers": [],
-      "source_ty": {
-        "type": "Type::Name",
-        "constr_id": {
-          "type": "ConstrId",
-          "id": {
-            "type": "LongIdent::Ident",
-            "0": "A"
-          },
-          "loc": null
-        },
-        "tys": [],
-        "loc": null
-      },
-      "view_constrs": [
-        {
-          "type": "ConstrDecl",
-          "name": {
-            "type": "ConstrName",
-            "name": "C",
-            "loc": null
-          },
-          "args": null,
-          "tag": null,
-          "attrs": [],
-          "loc": null,
-          "doc": ""
-        },
-        {
-          "type": "ConstrDecl",
-          "name": {
-            "type": "ConstrName",
-            "name": "D",
-            "loc": null
-          },
-          "args": null,
-          "tag": null,
-          "attrs": [],
-          "loc": null,
-          "doc": ""
-        }
-      ],
-      "body": {
-        "type": "Expr::Constr",
-        "constr": {
-          "type": "Constructor",
-          "name": {
-            "type": "ConstrName",
-            "name": "C",
-            "loc": null
-          },
-          "extra_info": {
-            "type": "ConstructorExtraInfo::NoExtraInfo"
-          },
-          "loc": null
-        },
-        "loc": null
       },
       "ty_name": "V",
-      "parameters": [
-        {
-          "type": "Parameter::Positional",
-          "binder": {
-            "type": "Binder",
-            "name": "x",
-            "loc": null
-          },
-          "ty": null
-        }
-      ],
+      "parameters": {
+        "kind": "Impl::TopView::ParameterList",
+        "loc": null,
+        "children": [
+          {
+            "kind": "Parameter::Positional",
+            "loc": null,
+            "children": {
+              "binder": {
+                "kind": "Binder",
+                "loc": null,
+                "children": {
+                  "name": "x"
+                }
+              },
+              "ty": {
+                "kind": "Type::Name",
+                "loc": null,
+                "children": {
+                  "constr_id": {
+                    "kind": "ConstrId",
+                    "loc": null,
+                    "children": {
+                      "id": {
+                        "kind": "LongIdent::Ident",
+                        "loc": null,
+                        "children": {
+                          "value": "List"
+                        }
+                      }
+                    }
+                  },
+                  "tys": {
+                    "kind": "Type::Name::TypeList",
+                    "loc": null,
+                    "children": [
+                      {
+                        "kind": "Type::Name",
+                        "loc": null,
+                        "children": {
+                          "constr_id": {
+                            "kind": "ConstrId",
+                            "loc": null,
+                            "children": {
+                              "id": {
+                                "kind": "LongIdent::Ident",
+                                "loc": null,
+                                "children": {
+                                  "value": "A"
+                                }
+                              }
+                            }
+                          },
+                          "tys": {
+                            "kind": "Type::Name::TypeList",
+                            "loc": null,
+                            "children": []
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
       "func_name": {
-        "type": "Binder",
-        "name": "view",
-        "loc": null
+        "kind": "Binder",
+        "loc": null,
+        "children": {
+          "name": "view"
+        }
       },
-      "ty_loc": null,
-      "params_loc": null,
       "vis": {
-        "type": "Visibility::Default"
+        "kind": "Visibility::Default",
+        "loc": null,
+        "children": {}
       },
-      "loc": null,
-      "attrs": [],
+      "attrs": {
+        "kind": "Impl::TopView::AttrList",
+        "loc": null,
+        "children": []
+      },
       "doc": ""
     }
-  ]
-}
+  },
+  {
+    "kind": "Impl::TopView",
+    "loc": null,
+    "children": {
+      "quantifiers": {
+        "kind": "Impl::TopView::QuantifierList",
+        "loc": null,
+        "children": []
+      },
+      "source_ty": {
+        "kind": "Type::Name",
+        "loc": null,
+        "children": {
+          "constr_id": {
+            "kind": "ConstrId",
+            "loc": null,
+            "children": {
+              "id": {
+                "kind": "LongIdent::Ident",
+                "loc": null,
+                "children": {
+                  "value": "A"
+                }
+              }
+            }
+          },
+          "tys": {
+            "kind": "Type::Name::TypeList",
+            "loc": null,
+            "children": []
+          }
+        }
+      },
+      "view_constrs": {
+        "kind": "Impl::TopView::ConstrList",
+        "loc": null,
+        "children": [
+          {
+            "kind": "ConstrDecl",
+            "loc": null,
+            "children": {
+              "name": {
+                "kind": "ConstrName",
+                "loc": null,
+                "children": {
+                  "name": "C"
+                }
+              },
+              "args": null,
+              "tag": null,
+              "attrs": {
+                "kind": "ConstrDecl::AttrList",
+                "loc": null,
+                "children": []
+              },
+              "doc": ""
+            }
+          },
+          {
+            "kind": "ConstrDecl",
+            "loc": null,
+            "children": {
+              "name": {
+                "kind": "ConstrName",
+                "loc": null,
+                "children": {
+                  "name": "D"
+                }
+              },
+              "args": null,
+              "tag": null,
+              "attrs": {
+                "kind": "ConstrDecl::AttrList",
+                "loc": null,
+                "children": []
+              },
+              "doc": ""
+            }
+          }
+        ]
+      },
+      "body": {
+        "kind": "Expr::Constr",
+        "loc": null,
+        "children": {
+          "constr": {
+            "kind": "Constructor",
+            "loc": null,
+            "children": {
+              "name": {
+                "kind": "ConstrName",
+                "loc": null,
+                "children": {
+                  "name": "C"
+                }
+              },
+              "extra_info": {
+                "kind": "ConstructorExtraInfo::NoExtraInfo",
+                "loc": null,
+                "children": {}
+              }
+            }
+          }
+        }
+      },
+      "ty_name": "V",
+      "parameters": {
+        "kind": "Impl::TopView::ParameterList",
+        "loc": null,
+        "children": [
+          {
+            "kind": "Parameter::Positional",
+            "loc": null,
+            "children": {
+              "binder": {
+                "kind": "Binder",
+                "loc": null,
+                "children": {
+                  "name": "x"
+                }
+              },
+              "ty": null
+            }
+          }
+        ]
+      },
+      "func_name": {
+        "kind": "Binder",
+        "loc": null,
+        "children": {
+          "name": "view"
+        }
+      },
+      "vis": {
+        "kind": "Visibility::Default",
+        "loc": null,
+        "children": {}
+      },
+      "attrs": {
+        "kind": "Impl::TopView::AttrList",
+        "loc": null,
+        "children": []
+      },
+      "doc": ""
+    }
+  }
+]

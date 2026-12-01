@@ -1,10 +1,12 @@
 ///|
 fn f(x : &ToJson) -> Unit {
-  println(x.to_json())
+  debug(x.to_json())
 }
 
 ///|
-suberror E Int
+suberror E {
+  E(Int)
+}
 
 ///|
 fn main {

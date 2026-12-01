@@ -3,7 +3,7 @@
 // Translated from src/ast/parsing_util.ml
 
 // Global counter for generating unique variable names
-let counter : Ref[Int] = Ref::new(0)
+let counter : Ref[Int32] = Ref(0)
 
 ///|
 /// Create constant expression with location
@@ -27,18 +27,23 @@ pub fn make_tuple_expr(loc~ : Location, exprs : @list.List[Expr]) -> Expr {
 /// Create array expression with possible spread elements
 pub fn make_array_expr(
   loc~ : Location,
+  is_iter~ : Bool,
   elems : @list.List[SpreadableElem],
 ) -> Expr {
   // Try to convert to regular array if no spread elements
-  let mut acc : @list.List[Expr] = @list.empty()
+  let mut acc : @list.List[Expr] = List([])
   for elem in elems {
     match elem {
-      Regular(e) => acc = acc.add(e)
-      Spread(_) => return ArraySpread(elems~, loc~)
+      Regular(e) => acc = acc.prepend(e)
+      Spread(_) => return ArraySpread(elems~, is_iter~, loc~)
     }
-  } else {
-    // If we have only regular elements, create a simple array
-    return Array(exprs=acc.rev(), loc~)
+  } nobreak {
+    return Array(
+      // If we have only regular elements, create a simple array
+      exprs=acc.rev(),
+      is_iter~,
+      loc~,
+    )
   }
 }
 
@@ -47,11 +52,11 @@ pub fn make_array_expr(
 pub fn make_interps(c : @tokens.InterpLiteral) -> @list.List[InterpElem] {
   let result = c.map(fn(lit) {
     match lit {
-      InterpLit(repr~, loc~) => Literal(repr~, loc~)
+      InterpLit(repr~, loc~) => InterpElem::Literal(repr~, loc~)
       InterpSource(s) => Source(s)
     }
   })
-  @list.from_array(result)
+  List(result)
 }
 
 ///|
@@ -59,6 +64,15 @@ pub fn make_interps(c : @tokens.InterpLiteral) -> @list.List[InterpElem] {
 pub fn make_interp_expr(loc~ : Location, c : @tokens.InterpLiteral) -> Expr {
   let elems = make_interps(c)
   Interp(elems~, loc~)
+}
+
+///|
+pub fn make_bytes_interp_expr(
+  loc~ : Location,
+  c : @tokens.InterpLiteral,
+) -> Expr {
+  let elems = make_interps(c)
+  BytesInterp(elems~, loc~)
 }
 
 ///|
@@ -132,24 +146,20 @@ pub fn make_field_pat(
   pattern : Pattern,
   is_pun : Bool,
 ) -> FieldPat {
-  FieldPat::{ label, pattern, is_pun, loc }
+  { label, pattern, is_pun, loc, }
 }
 
 ///|
 /// Create unary plus expression
 pub fn make_uplus(loc~ : Location, name : String, arg : Expr) -> Expr {
   match (name, arg) {
-    ("+", Constant(c=Constant::Int(_), loc=_)) => arg
-    ("+", Constant(c=Constant::Double(_), loc=_)) => arg
+    ("+", Constant(c=Int(_), loc=_)) => arg
+    ("+", Constant(c=Double(_), loc=_)) => arg
     _ => {
-      let op = Var::{ name: Ident(name="~+"), loc }
+      let op = Var::{ name: Ident(name="~+"), loc, }
       Apply(
         func=make_ident_expr(loc~, op),
-        args=@list.singleton(Argument::{
-          value: arg,
-          kind: ArgumentKind::Positional,
-        }),
-        attr=ApplyAttr::NoAttr,
+        args=@list.singleton({ value: arg, kind: Positional, }),
         loc~,
       )
     }
@@ -160,29 +170,29 @@ pub fn make_uplus(loc~ : Location, name : String, arg : Expr) -> Expr {
 /// Create unary minus expression
 pub fn make_uminus(loc~ : Location, name : String, arg : Expr) -> Expr {
   match (name, arg) {
-    ("-", Constant(c=Constant::Int(x), loc=_)) => {
+    ("-", Constant(c=Int(x), loc=_)) => {
       let new_val = match x {
-        ['-', .. num] => num.to_string()
-        _ => "-" + x
+        ['-', .. num] => num.to_owned()
+        _ => "-\{x}"
       }
-      make_constant_expr(loc~, Constant::Int(new_val))
+      make_constant_expr(loc~, Int(new_val))
     }
-    ("-", Constant(c=Constant::Int64(x), loc=_)) => {
+    ("-", Constant(c=Int64(x), loc=_)) => {
       let new_val = match x {
-        ['-', .. num] => num.to_string()
-        _ => "-" + x
+        ['-', .. num] => num.to_owned()
+        _ => "-\{x}"
       }
-      make_constant_expr(loc~, Constant::Int64(new_val))
+      make_constant_expr(loc~, Int64(new_val))
     }
-    ("-", Constant(c=Constant::Double(x), loc=_)) => {
+    ("-", Constant(c=Double(x), loc=_)) => {
       let new_val = match x {
-        ['-', .. num] => num.to_string()
-        _ => "-" + x
+        ['-', .. num] => num.to_owned()
+        _ => "-\{x}"
       }
-      make_constant_expr(loc~, Constant::Double(new_val))
+      make_constant_expr(loc~, Double(new_val))
     }
     _ => {
-      let op = Var::{ name: Ident(name~), loc }
+      let op = Var::{ name: Ident(name~), loc, }
       Unary(op~, expr=arg, loc~)
     }
   }
@@ -191,7 +201,7 @@ pub fn make_uminus(loc~ : Location, name : String, arg : Expr) -> Expr {
 ///|
 /// Create logical not expression
 pub fn make_unot(loc~ : Location, arg : Expr) -> Expr {
-  let op = Var::{ name: Ident(name="!"), loc }
+  let op = Var::{ name: Ident(name="!"), loc, }
   Unary(op~, expr=arg, loc~)
 }
 
@@ -200,7 +210,7 @@ pub fn bracket_loc(index : Expr) -> Location {
   let loc = loc_of_expression(index)
   let start = shift_col(loc.start, -1)
   let end = shift_col(loc.end, 1)
-  Location::{ start, end }
+  { start, end, }
 }
 
 ///|
@@ -208,15 +218,12 @@ pub fn bracket_loc(index : Expr) -> Location {
 pub fn desugar_array_get(loc~ : Location, obj : Expr, index : Expr) -> Expr {
   DotApply(
     self=obj,
-    method_name=Label::{
+    method_name={
       name: operators_table.get("_[_]").unwrap(),
       loc: bracket_loc(index),
     },
-    args=@list.from_array([
-      Argument::{ value: index, kind: ArgumentKind::Positional },
-    ]),
+    args=List([{ value: index, kind: Positional, }]),
     return_self=false,
-    attr=ApplyAttr::NoAttr,
     loc~,
   )
 }
@@ -231,16 +238,15 @@ pub fn desugar_array_set(
 ) -> Expr {
   DotApply(
     self=obj,
-    method_name=Label::{
+    method_name={
       name: operators_table.get("_[_]=_").unwrap(),
       loc: bracket_loc(index),
     },
-    args=@list.from_array([
-      Argument::{ value: index, kind: ArgumentKind::Positional },
-      Argument::{ value, kind: ArgumentKind::Positional },
+    args=List([
+      { value: index, kind: Positional, },
+      { value, kind: Positional, },
     ]),
     return_self=false,
-    attr=ApplyAttr::NoAttr,
     loc~,
   )
 }
@@ -257,21 +263,21 @@ pub fn desugar_array_augmented_set(
 
   // Generate unique variable names for array and index
   // Use a simple counter instead of random for reproducibility
-  let arr_name = "*array_" + counter.val.to_string()
+  let arr_name = "*array_\{counter.val}"
   counter.val = counter.val + 1
   let arr_loc = loc_of_expression(array)
-  let arr_var = Var::{ name: Ident(name=arr_name), loc: arr_loc }
+  let arr_var = Var::{ name: Ident(name=arr_name), loc: arr_loc, }
   let arr_ident = make_ident_expr(loc=arr_loc, arr_var)
-  let idx_name = "*index_" + counter.val.to_string()
+  let idx_name = "*index_\{counter.val}"
   counter.val = counter.val + 1
   let idx_loc = loc_of_expression(index)
-  let idx_var = Var::{ name: Ident(name=idx_name), loc: idx_loc }
+  let idx_var = Var::{ name: Ident(name=idx_name), loc: idx_loc, }
   let idx_ident = make_ident_expr(loc=idx_loc, idx_var)
   Let(
-    pattern=Pattern::Var(Binder::{ name: arr_name, loc: no_location }),
+    pattern=Var({ name: arr_name, loc: no_location, }),
     expr=array,
     body=Let(
-      pattern=Pattern::Var(Binder::{ name: idx_name, loc: no_location }),
+      pattern=Var({ name: idx_name, loc: no_location, }),
       expr=index,
       body=desugar_array_set(
         loc~,
@@ -331,38 +337,38 @@ pub fn make_field_def(
   expr : Expr,
   is_pun : Bool,
 ) -> FieldDef {
-  FieldDef::{ label, expr, is_pun, loc }
+  { label, expr, is_pun, loc, }
 }
 
 ///|
 /// Convert label to expression
 pub fn label_to_expr(loc~ : Location, label : Label) -> Expr {
-  make_ident_expr(loc~, Var::{ name: Ident(name=label.name), loc })
+  make_ident_expr(loc~, { name: Ident(name=label.name), loc, })
 }
 
 ///|
 /// Convert label to pattern
 pub fn label_to_pat(loc~ : Location, label : Label) -> Pattern {
-  Pattern::Var(Binder::{ name: label.name, loc })
+  Var({ name: label.name, loc, })
 }
 
 ///|
 /// Parse integer literal with suffix
 pub fn make_int(i : String) -> Constant {
   if i.has_suffix("L") {
-    let base = try! i.sub(end=i.length() - 1)
+    let base = i.exact_view(end=i.length() - 1)
     if base.has_suffix("U") {
-      let u64 = try! base.sub(end=base.length() - 1)
-      UInt64(u64.to_string())
+      let u64 = base.exact_view(end=base.length() - 1)
+      UInt64(u64.to_owned())
     } else {
-      Int64(base.to_string())
+      Int64(base.to_owned())
     }
   } else if i.has_suffix("U") {
-    let u32 = try! i.sub(end=i.length() - 1)
-    UInt(u32.to_string())
+    let u32 = i.exact_view(end=i.length() - 1)
+    UInt(u32.to_owned())
   } else if i.has_suffix("N") {
-    let bigint = try! i.sub(end=i.length() - 1)
-    BigInt(bigint.to_string())
+    let bigint = i.exact_view(end=i.length() - 1)
+    BigInt(bigint.to_owned())
   } else {
     Int(i)
   }
@@ -371,15 +377,15 @@ pub fn make_int(i : String) -> Constant {
 ///|
 /// Create double constant
 pub fn make_double(f : String) -> Constant {
-  Constant::Double(f)
+  Double(f)
 }
 
 ///|
 /// Create float constant
 pub fn make_float(f : String) -> Constant {
   if f.has_suffix("F") {
-    let base = try! f.sub(end=f.length() - 1)
-    Float(base.to_string())
+    let base = f.exact_view(end=f.length() - 1)
+    Float(base.to_owned())
   } else {
     abort("make_float: string must end with F")
   }
@@ -387,6 +393,7 @@ pub fn make_float(f : String) -> Constant {
 
 ///|
 /// Arrow function parameter type
+#derive(Debug)
 pub(all) enum ArrowFnParam {
   Named(Binder)
   Unnamed(Location)
@@ -395,7 +402,7 @@ pub(all) enum ArrowFnParam {
 ///|
 /// Convert binder to expression
 pub fn binder_to_expr(p : Binder) -> Expr {
-  make_ident_expr(loc=p.loc, Var::{ name: Ident(name=p.name), loc: p.loc })
+  make_ident_expr(loc=p.loc, { name: Ident(name=p.name), loc: p.loc, })
 }
 
 ///|
@@ -403,7 +410,7 @@ pub fn binder_to_expr(p : Binder) -> Expr {
 pub fn arrow_fn_param_to_expr(p : ArrowFnParam) -> Expr {
   match p {
     Named(b) => binder_to_expr(b)
-    Unnamed(loc) => Hole(loc~, kind=Hole::Incomplete)
+    Unnamed(loc) => Hole(loc~, kind=Incomplete)
   }
 }
 
@@ -419,17 +426,17 @@ pub fn make_arrow_fn(
     let (param, ty) = p
     match param {
       Named(binder) => Parameter::Positional(binder~, ty~)
-      Unnamed(loc) => Parameter::DiscardPositional(ty~, loc~)
+      Unnamed(loc) => DiscardPositional(ty~, loc~)
     }
   })
-  Func::{
+  {
     parameters,
     params_loc,
     body,
     return_type: None,
-    error_type: ErrorType::NoErrorType,
-    kind: FnKind::Arrow,
-    has_error: None,
+    error_type: NoErrorType,
+    nocancel_: None,
+    kind: Arrow,
     is_async: None,
     loc,
   }
@@ -457,11 +464,12 @@ pub fn Type::loc(self : Type) -> Location {
 ///|
 pub fn loc_of_expression(expr : Expr) -> Location {
   match expr {
-    Apply(func=_, args=_, attr=_, loc~) => loc
+    Apply(func=_, args=_, loc~) => loc
     Infix(op=_, lhs=_, rhs=_, loc~) => loc
     Unary(op=_, expr=_, loc~) => loc
-    Array(exprs=_, loc~) => loc
-    ArraySpread(elems=_, loc~) => loc
+    Array(exprs=_, is_iter=_, loc~) => loc
+    ArraySpread(elems=_, is_iter=_, loc~) => loc
+    ListComprehension(kind=_, guard_=_, body=_, is_iter=_, loc~) => loc
     ArrayGet(array=_, index=_, loc~) => loc
     ArrayGetSlice(array=_, start_index=_, end_index=_, index_loc=_, loc~) => loc
     ArraySet(array=_, index=_, value=_, loc~) => loc
@@ -469,18 +477,19 @@ pub fn loc_of_expression(expr : Expr) -> Location {
     Constant(c=_, loc~) => loc
     MultilineString(elems=_, loc~) => loc
     Interp(elems=_, loc~) => loc
+    BytesInterp(elems=_, loc~) => loc
     Constraint(expr=_, ty=_, loc~) => loc
     Constr(constr=_, loc~) => loc
+    LabelledBlock(label=_, body=_, loc~) => loc
     While(loop_cond=_, loop_body=_, while_else=_, label=_, loc~) => loc
     Function(func=_, loc~) => loc
     Ident(id=_, loc~) => loc
     If(cond=_, ifso=_, ifnot=_, loc~) => loc
-    Guard(cond=_, otherwise=_, body=_, loc~) => loc
+    Guard(loc~, ..) => loc
     Is(expr=_, pat=_, loc~) => loc
-    IsLexMatch(expr=_, strategy=_, pat=_, pat_loc=_, loc~) => loc
-    Defer(loc~, ..) => loc
+    RegexMatch(expr=_, pat=_, bindings=_, loc~) => loc
+    Defer(loc~, ..) | ErrDefer(loc~, ..) => loc
     LetFn(name=_, func=_, body=_, loc~) => loc
-    LetRec(bindings=_, body=_, loc~) => loc
     LetAnd(bindings=_, body=_, loc~) => loc
     Let(pattern=_, expr=_, body=_, loc~) => loc
     Sequence(exprs=_, last_expr=_, loc~) => loc
@@ -489,21 +498,25 @@ pub fn loc_of_expression(expr : Expr) -> Location {
     RecordUpdate(type_name=_, record=_, fields=_, loc~) => loc
     Field(record=_, accessor=_, loc~) => loc
     Method(type_name=_, method_name=_, loc~) => loc
-    DotApply(self=_, method_name=_, args=_, return_self=_, attr=_, loc~) => loc
+    DotApply(self=_, method_name=_, args=_, return_self=_, loc~) => loc
     As(expr=_, trait_=_, loc~) => loc
     Mutate(record=_, accessor=_, field=_, augmented_by=_, loc~) => loc
     Match(expr=_, cases=_, match_loc=_, loc~) => loc
-    LexMatch(strategy=_, expr=_, match_loc=_, cases=_, loc~) => loc
+    LexScan(loc~, ..) => loc
     LetMut(binder=_, ty=_, expr=_, body=_, loc~) => loc
     Pipe(lhs=_, rhs=_, loc~) => loc
+    RevPipe(lhs=_, rhs=_, loc~) => loc
     Assign(var_=_, expr=_, augmented_by=_, loc~) => loc
     Hole(loc~, kind=_) => loc
     Return(return_value=_, loc~) => loc
     Raise(err_value=_, loc~) => loc
+    Quantifier(kind=_, binder=_, binder_ty=_, body=_, loc~) => loc
+    Implies(lhs=_, rhs=_, loc~) => loc
+    ProofAssert(expr=_, loc~) => loc
+    ProofLet(binder=_, expr=_, loc~) => loc
     Unit(loc~, faked=_) => loc
     Break(arg=_, label=_, loc~) => loc
     Continue(args=_, label=_, loc~) => loc
-    Loop(arg=_, body=_, label=_, loop_loc=_, loc~) => loc
     For(
       binders=_,
       condition=_,
@@ -511,23 +524,34 @@ pub fn loc_of_expression(expr : Expr) -> Location {
       body=_,
       for_else=_,
       label=_,
-      loc~
+      loc~,
+      where_clause=_,
     ) => loc
-    ForEach(binders=_, expr=_, body=_, else_block=_, label=_, loc~) => loc
+    ForEach(
+      patterns=_,
+      expr=_,
+      init=_,
+      continue_block=_,
+      body=_,
+      else_block=_,
+      where_clause=_,
+      label=_,
+      loc~,
+    ) => loc
     Try(
       body=_,
       catch_=_,
-      catch_all=_,
       try_else=_,
       has_try=_,
       try_loc=_,
       catch_loc=_,
       else_loc=_,
-      loc~
+      loc~,
     ) => loc
     TryOperator(loc~, ..) => loc
     Map(elems=_, loc~) => loc
     Group(expr=_, group=_, loc~) => loc
+    TemplateWriting(expr=_, template=_, is_conditional=_, loc~) => loc
     StaticAssert(asserts=_, body=_) => no_location
   }
 }
@@ -541,12 +565,15 @@ pub fn Pattern::loc(self : Self) -> Location {
     | Tuple(loc~, ..)
     | Or(loc~, ..)
     | Constr(loc~, ..)
+    | ConstrAny(loc~, ..)
+    | ConstrUnknown(loc~, ..)
     | Constraint(loc~, ..)
     | Constant(loc~, ..)
     | Array(loc~, ..)
     | Any(loc~)
     | Alias(loc~, ..)
     | Range(loc~, ..)
+    | With(loc~, ..)
     | SpecialConstr(loc~, ..) => loc
   }
 }
@@ -556,17 +583,16 @@ pub fn Impl::loc(self : Self) -> Location {
   match self {
     TopTypeDef({ loc, .. })
     | TopFuncDef(loc~, ..)
-    | TopFuncAlias(loc~, ..)
     | TopLetDef(loc~, ..)
     | TopExpr(loc~, ..)
     | TopImplRelation(loc~, ..)
     | TopTest(loc~, ..)
     | TopTrait({ loc, .. })
-    | TopBatchTypeAlias(loc~, ..)
-    | TopBatchTraitAlias(loc~, ..)
     | TopView(loc~, ..)
     | TopImpl(loc~, ..)
-    | TopUsing(loc~, ..) => loc
+    | TopUsing(loc~, ..)
+    | TopExtend(loc~, ..)
+    | TopImport(loc~, ..) => loc
   }
 }
 
@@ -594,8 +620,8 @@ pub fn AliasTarget::loc(self : AliasTarget) -> Location {
 }
 
 ///|
-fn shift_col(pos : Position, offset : Int) -> Position {
-  Position::{
+fn shift_col(pos : Position, offset : Int32) -> Position {
+  {
     lnum: pos.lnum,
     fname: pos.fname,
     bol: pos.bol + offset,
@@ -603,10 +629,7 @@ fn shift_col(pos : Position, offset : Int) -> Position {
   }
 }
 
-// Placeholder types that need to be defined
-
 ///|
-pub(all) enum InterpolationComponent {
-  InterpLit(StringLiteral, Location)
-  InterpSource(InterpSource)
-}
+#deprecated
+#doc(hidden)
+pub extend ArrowFnParam with Debug::{to_repr}

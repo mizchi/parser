@@ -1,232 +1,222 @@
 ///|
 pub(open) trait IterVisitor {
-  base(Self) -> IterVisitorBase[Self] = _
+  fn base(Self) -> IterVisitorBase[Self] = _
 
   // Visibility
-  visit_Visibility(Self, Visibility) -> Unit = _
-  visit_Visibility_Pub(Self, attr~ : String?, loc~ : Location) -> Unit = _
-  visit_Visibility_Priv(Self, loc~ : Location) -> Unit = _
+  fn visit_Visibility(Self, Visibility) -> Unit = _
+  fn visit_Visibility_Pub(Self, attr~ : String?, loc~ : Location) -> Unit = _
+  fn visit_Visibility_Priv(Self, loc~ : Location) -> Unit = _
 
   // Constant
-  visit_Constant(Self, Constant) -> Unit = _
+  fn visit_Constant(Self, Constant) -> Unit = _
 
   // Label
-  visit_Label(Self, Label) -> Unit = _
+  fn visit_Label(Self, Label) -> Unit = _
 
   // ConstrName
-  visit_ConstrName(Self, ConstrName) -> Unit = _
+  fn visit_ConstrName(Self, ConstrName) -> Unit = _
 
   // LongIdent
-  visit_LongIdent(Self, LongIdent) -> Unit = _
-  visit_LongIdent_Ident(Self, name~ : String) -> Unit = _
-  visit_LongIdent_Dot(Self, pkg~ : String, id~ : String) -> Unit = _
+  fn visit_LongIdent(Self, LongIdent) -> Unit = _
+  fn visit_LongIdent_Ident(Self, name~ : String) -> Unit = _
+  fn visit_LongIdent_Dot(Self, pkg~ : String, id~ : String) -> Unit = _
 
   // TypeName
-  visit_TypeName(Self, TypeName) -> Unit = _
+  fn visit_TypeName(Self, TypeName) -> Unit = _
 
   // ConstrId
-  visit_ConstrId(Self, ConstrId) -> Unit = _
+  fn visit_ConstrId(Self, ConstrId) -> Unit = _
 
   // Type
-  visit_Type(Self, Type) -> Unit = _
-  visit_Type_Any(Self, loc~ : Location) -> Unit = _
-  visit_Type_Arrow(
+  fn visit_Type(Self, Type) -> Unit = _
+  fn visit_Type_Any(Self, loc~ : Location) -> Unit = _
+  fn visit_Type_Arrow(
     Self,
     args~ : @list.List[Type],
     res~ : Type,
     err~ : ErrorType,
     is_async~ : Location?,
+    nocancel_~ : Location?,
     loc~ : Location,
   ) -> Unit = _
-  visit_Type_Name(
+  fn visit_Type_Name(
     Self,
     constr_id~ : ConstrId,
     tys~ : @list.List[Type],
     loc~ : Location,
   ) -> Unit = _
-  visit_Type_Tuple(Self, tys~ : @list.List[Type], loc~ : Location) -> Unit = _
-  visit_Type_Option(Self, ty~ : Type, loc~ : Location, question_loc~ : Location) -> Unit = _
-  visit_Type_Object(Self, ConstrId) -> Unit = _
+  fn visit_Type_Tuple(Self, tys~ : @list.List[Type], loc~ : Location) -> Unit = _
+  fn visit_Type_Option(
+    Self,
+    ty~ : Type,
+    loc~ : Location,
+    question_loc~ : Location,
+  ) -> Unit = _
+  fn visit_Type_Object(Self, ConstrId) -> Unit = _
 
   // ErrorType
-  visit_ErrorType(Self, ErrorType) -> Unit = _
-  visit_ErrorType_ErrorType(Self, ty~ : Type) -> Unit = _
-  visit_ErrorType_DefaultErrorType(Self, loc~ : Location) -> Unit = _
-  visit_ErrorType_MaybeError(Self, ty~ : Type) -> Unit = _
+  fn visit_ErrorType(Self, ErrorType) -> Unit = _
+  fn visit_ErrorType_ErrorType(Self, ty~ : Type) -> Unit = _
+  fn visit_ErrorType_DefaultErrorType(Self, loc~ : Location) -> Unit = _
+  fn visit_ErrorType_Noraise(Self, loc~ : Location) -> Unit = _
+  fn visit_ErrorType_MaybeError(Self, ty~ : Type) -> Unit = _
 
   // ConstrParam
-  visit_ConstrParam(Self, ConstrParam) -> Unit = _
+  fn visit_ConstrParam(Self, ConstrParam) -> Unit = _
 
   // ConstrDecl
-  visit_ConstrDecl(Self, ConstrDecl) -> Unit = _
+  fn visit_ConstrDecl(Self, ConstrDecl) -> Unit = _
 
   // ExceptionDecl
-  visit_ExceptionDecl(Self, ExceptionDecl) -> Unit = _
-  visit_ExceptionDecl_SinglePayload(Self, Type) -> Unit = _
-  visit_ExceptionDecl_EnumPayload(Self, @list.List[ConstrDecl]) -> Unit = _
+  fn visit_ExceptionDecl(Self, ExceptionDecl) -> Unit = _
+  fn visit_ExceptionDecl_EnumPayload(Self, @list.List[ConstrDecl]) -> Unit = _
 
   // FieldName
-  visit_FieldName(Self, FieldName) -> Unit = _
+  fn visit_FieldName(Self, FieldName) -> Unit = _
 
   // FieldDecl
-  visit_FieldDecl(Self, FieldDecl) -> Unit = _
+  fn visit_FieldDecl(Self, FieldDecl) -> Unit = _
 
   // TypeDesc
-  visit_TypeDesc(Self, TypeDesc) -> Unit = _
-  visit_TypeDesc_Newtype(Self, Type) -> Unit = _
-  visit_TypeDesc_Error(Self, ExceptionDecl) -> Unit = _
-  visit_TypeDesc_Variant(Self, @list.List[ConstrDecl]) -> Unit = _
-  visit_TypeDesc_Record(Self, @list.List[FieldDecl]) -> Unit = _
-  visit_TypeDesc_TupleStruct(Self, @list.List[Type]) -> Unit = _
-  visit_TypeDesc_Alias(Self, Type) -> Unit = _
+  fn visit_TypeDesc(Self, TypeDesc) -> Unit = _
+  fn visit_TypeDesc_Error(Self, ExceptionDecl) -> Unit = _
+  fn visit_TypeDesc_Variant(Self, @list.List[ConstrDecl]) -> Unit = _
+  fn visit_TypeDesc_Record(
+    Self,
+    fields~ : @list.List[FieldDecl],
+    constr_decl~ : FunDecl?,
+  ) -> Unit = _
+  fn visit_TypeDesc_TupleStruct(Self, @list.List[Type]) -> Unit = _
+  fn visit_TypeDesc_Alias(Self, Type) -> Unit = _
 
   // Hole
-  visit_Hole(Self, Hole) -> Unit = _
+  fn visit_Hole(Self, Hole) -> Unit = _
 
   // ArgumentKind
-  visit_ArgumentKind(Self, ArgumentKind) -> Unit = _
-  visit_ArgumentKind_Labelled(Self, Label) -> Unit = _
-  visit_ArgumentKind_LabelledPun(Self, Label) -> Unit = _
-  visit_ArgumentKind_LabelledOption(
+  fn visit_ArgumentKind(Self, ArgumentKind) -> Unit = _
+  fn visit_ArgumentKind_Labelled(Self, Label) -> Unit = _
+  fn visit_ArgumentKind_LabelledPun(Self, Label) -> Unit = _
+  fn visit_ArgumentKind_LabelledOption(
     Self,
     label~ : Label,
     question_loc~ : Location,
   ) -> Unit = _
-  visit_ArgumentKind_LabelledOptionPun(
+  fn visit_ArgumentKind_LabelledOptionPun(
     Self,
     label~ : Label,
     question_loc~ : Location,
   ) -> Unit = _
 
   // FnKind
-  visit_FnKind(Self, FnKind) -> Unit = _
+  fn visit_FnKind(Self, FnKind) -> Unit = _
 
   // Group
-  visit_Group(Self, Group) -> Unit = _
+  fn visit_Group(Self, Group) -> Unit = _
 
   // TrailingMark
-  visit_TrailingMark(Self, TrailingMark) -> Unit = _
-
-  // ApplyAttr
-  visit_ApplyAttr(Self, ApplyAttr) -> Unit = _
+  fn visit_TrailingMark(Self, TrailingMark) -> Unit = _
 
   // TypeVarConstraint
-  visit_TypeVarConstraint(Self, TypeVarConstraint) -> Unit = _
+  fn visit_TypeVarConstraint(Self, TypeVarConstraint) -> Unit = _
 
   // TypeVarBinder
-  visit_TypeVarBinder(Self, TypeVarBinder) -> Unit = _
+  fn visit_TypeVarBinder(Self, TypeVarBinder) -> Unit = _
 
   // TypeDeclBinder
-  visit_TypeDeclBinder(Self, TypeDeclBinder) -> Unit = _
+  fn visit_TypeDeclBinder(Self, TypeDeclBinder) -> Unit = _
 
   // Binder
-  visit_Binder(Self, Binder) -> Unit = _
+  fn visit_Binder(Self, Binder) -> Unit = _
 
   // Var
-  visit_Var(Self, Var) -> Unit = _
+  fn visit_Var(Self, Var) -> Unit = _
 
   // ConstructorExtraInfo
-  visit_ConstructorExtraInfo(Self, ConstructorExtraInfo) -> Unit = _
-  visit_ConstructorExtraInfo_TypeName(Self, TypeName) -> Unit = _
-  visit_ConstructorExtraInfo_Package(Self, String) -> Unit = _
+  fn visit_ConstructorExtraInfo(Self, ConstructorExtraInfo) -> Unit = _
+  fn visit_ConstructorExtraInfo_TypeName(Self, TypeName) -> Unit = _
+  fn visit_ConstructorExtraInfo_Package(Self, String) -> Unit = _
 
   // Constructor
-  visit_Constructor(Self, Constructor) -> Unit = _
+  fn visit_Constructor(Self, Constructor) -> Unit = _
 
   // Accessor
-  visit_Accessor(Self, Accessor) -> Unit = _
-  visit_Accessor_Label(Self, Label) -> Unit = _
-  visit_Accessor_Index(Self, tuple_index~ : Int, loc~ : Location) -> Unit = _
-  visit_Accessor_Newtype(Self, loc~ : Location) -> Unit = _
+  fn visit_Accessor(Self, Accessor) -> Unit = _
+  fn visit_Accessor_Label(Self, Label) -> Unit = _
+  fn visit_Accessor_Index(Self, tuple_index~ : Int32, loc~ : Location) -> Unit = _
+  fn visit_Accessor_Newtype(Self, loc~ : Location) -> Unit = _
 
   // AliasTarget
-  visit_AliasTarget(Self, AliasTarget) -> Unit = _
+  fn visit_AliasTarget(Self, AliasTarget) -> Unit = _
 
   // Argument
-  visit_Argument(Self, Argument) -> Unit = _
+  fn visit_Argument(Self, Argument) -> Unit = _
 
   // Parameter
-  visit_Parameter(Self, Parameter) -> Unit = _
-  visit_Parameter_DiscardPositional(Self, ty~ : Type?, loc~ : Location) -> Unit = _
-  visit_Parameter_Positional(Self, binder~ : Binder, ty~ : Type?) -> Unit = _
-  visit_Parameter_Labelled(Self, binder~ : Binder, ty~ : Type?) -> Unit = _
-  visit_Parameter_Optional(Self, binder~ : Binder, default~ : Expr, ty~ : Type?) -> Unit = _
-  visit_Parameter_QuestionOptional(Self, binder~ : Binder, ty~ : Type?) -> Unit = _
+  fn visit_Parameter(Self, Parameter) -> Unit = _
+  fn visit_Parameter_DiscardPositional(Self, ty~ : Type?, loc~ : Location) -> Unit = _
+  fn visit_Parameter_Positional(Self, binder~ : Binder, ty~ : Type?) -> Unit = _
+  fn visit_Parameter_Labelled(Self, binder~ : Binder, ty~ : Type?) -> Unit = _
+  fn visit_Parameter_Optional(
+    Self,
+    binder~ : Binder,
+    default~ : Expr,
+    ty~ : Type?,
+  ) -> Unit = _
+  fn visit_Parameter_QuestionOptional(Self, binder~ : Binder, ty~ : Type?) -> Unit = _
 
   // Case
-  visit_Case(Self, Case) -> Unit = _
-
-  // LexCase
-  visit_LexCase(Self, LexCase) -> Unit = _
-
-  // LexTopPattern
-  visit_LexTopPattern(Self, LexTopPattern) -> Unit = _
-  visit_LexTopPattern_Pattern(Self, LexPattern) -> Unit = _
-  visit_LexTopPattern_Binder(Self, Binder) -> Unit = _
-  visit_LexTopPattern_Wildcard(Self, loc~ : Location) -> Unit = _
-
-  // LexPattern
-  visit_LexPattern(Self, LexPattern) -> Unit = _
-  visit_LexPattern_Regex(Self, lit~ : String, loc~ : Location) -> Unit = _
-  visit_LexPattern_RegexInterp(
-    Self,
-    elems~ : @list.List[InterpElem],
-    loc~ : Location,
-  ) -> Unit = _
-  visit_LexPattern_Alias(
-    Self,
-    pat~ : LexPattern,
-    binder~ : Binder,
-    loc~ : Location,
-  ) -> Unit = _
-  visit_LexPattern_Sequence(
-    Self,
-    pats~ : @list.List[LexPattern],
-    loc~ : Location,
-  ) -> Unit = _
+  fn visit_Case(Self, Case) -> Unit = _
 
   // SpreadableElem
-  visit_SpreadableElem(Self, SpreadableElem) -> Unit = _
-  visit_SpreadableElem_Regular(Self, Expr) -> Unit = _
-  visit_SpreadableElem_Spread(Self, expr~ : Expr, loc~ : Location) -> Unit = _
+  fn visit_SpreadableElem(Self, SpreadableElem) -> Unit = _
+  fn visit_SpreadableElem_Regular(Self, Expr) -> Unit = _
+  fn visit_SpreadableElem_Spread(Self, expr~ : Expr, loc~ : Location) -> Unit = _
 
   // MapExprElem
-  visit_MapExprElem(Self, MapExprElem) -> Unit = _
+  fn visit_MapExprElem(Self, MapExprElem) -> Unit = _
 
   // StaticAssertion
-  visit_StaticAssertion(Self, StaticAssertion) -> Unit = _
+  fn visit_StaticAssertion(Self, StaticAssertion) -> Unit = _
 
   // Func
-  visit_Func(Self, Func) -> Unit = _
+  fn visit_Func(Self, Func) -> Unit = _
 
   // FieldDef
-  visit_FieldDef(Self, FieldDef) -> Unit = _
+  fn visit_FieldDef(Self, FieldDef) -> Unit = _
 
   // InterpElem
-  visit_InterpElem(Self, InterpElem) -> Unit = _
-  visit_InterpElem_Literal(Self, repr~ : StringLiteral, loc~ : Location) -> Unit = _
-  visit_InterpElem_Expr(Self, expr~ : Expr, loc~ : Location) -> Unit = _
-  visit_InterpElem_Source(Self, InterpSource) -> Unit = _
+  fn visit_InterpElem(Self, InterpElem) -> Unit = _
+  fn visit_InterpElem_Literal(Self, repr~ : StringLiteral, loc~ : Location) -> Unit = _
+  fn visit_InterpElem_Expr(Self, expr~ : Expr, loc~ : Location) -> Unit = _
+  fn visit_InterpElem_Source(Self, InterpSource) -> Unit = _
 
   // MultilineStringElem
-  visit_MultilineStringElem(Self, MultilineStringElem) -> Unit = _
-  visit_MultilineStringElem_String(Self, String) -> Unit = _
-  visit_MultilineStringElem_Interp(Self, @list.List[InterpElem]) -> Unit = _
+  fn visit_MultilineStringElem(Self, MultilineStringElem) -> Unit = _
+  fn visit_MultilineStringElem_String(Self, String) -> Unit = _
+  fn visit_MultilineStringElem_Interp(Self, @list.List[InterpElem]) -> Unit = _
 
   // TryOperatorKind
-  visit_TryOperatorKind(Self, TryOperatorKind) -> Unit = _
+  fn visit_TryOperatorKind(Self, TryOperatorKind) -> Unit = _
 
   // DotDotBinder
-  visit_DotDotBinder(Self, DotDotBinder) -> Unit = _
-  visit_DotDotBinder_BinderAs(Self, Binder) -> Unit = _
-  visit_DotDotBinder_Binder(Self, Binder) -> Unit = _
+  fn visit_DotDotBinder(Self, DotDotBinder) -> Unit = _
+  fn visit_DotDotBinder_BinderAs(Self, Binder) -> Unit = _
+  fn visit_DotDotBinder_Binder(Self, Binder) -> Unit = _
 
   // ArrayPattern
-  visit_ArrayPattern(Self, ArrayPattern) -> Unit = _
-  visit_ArrayPattern_Pattern(Self, Pattern) -> Unit = _
-  visit_ArrayPattern_StringSpread(Self, str~ : StringLiteral, loc~ : Location) -> Unit = _
-  visit_ArrayPattern_BytesSpread(Self, bytes~ : BytesLiteral, loc~ : Location) -> Unit = _
-  visit_ArrayPattern_ConstSpread(
+  fn visit_ArrayPattern(Self, ArrayPattern) -> Unit = _
+  fn visit_ArrayPattern_Pattern(Self, Pattern) -> Unit = _
+  fn visit_ArrayPattern_StringSpread(
+    Self,
+    str~ : StringLiteral,
+    loc~ : Location,
+  ) -> Unit = _
+  fn visit_ArrayPattern_BytesSpread(
+    Self,
+    bytes~ : BytesLiteral,
+    loc~ : Location,
+  ) -> Unit = _
+  fn visit_ArrayPattern_ConstSpread(
     Self,
     binder~ : Binder,
     pkg~ : String?,
@@ -234,156 +224,153 @@ pub(open) trait IterVisitor {
   ) -> Unit = _
 
   // ArrayPatterns
-  visit_ArrayPatterns(Self, ArrayPatterns) -> Unit = _
-  visit_ArrayPatterns_Closed(Self, @list.List[ArrayPattern]) -> Unit = _
-  visit_ArrayPatterns_Open(
+  fn visit_ArrayPatterns(Self, ArrayPatterns) -> Unit = _
+  fn visit_ArrayPatterns_Closed(Self, @list.List[ArrayPattern]) -> Unit = _
+  fn visit_ArrayPatterns_Open(
     Self,
     @list.List[ArrayPattern],
     @list.List[ArrayPattern],
     DotDotBinder,
   ) -> Unit = _
 
+  // WhereClause
+  fn visit_WhereClause(Self, WhereClause) -> Unit = _
+
   // FieldPat
-  visit_FieldPat(Self, FieldPat) -> Unit = _
+  fn visit_FieldPat(Self, FieldPat) -> Unit = _
 
   // ConstrPatArg
-  visit_ConstrPatArg(Self, ConstrPatArg) -> Unit = _
+  fn visit_ConstrPatArg(Self, ConstrPatArg) -> Unit = _
 
   // MapPatElem
-  visit_MapPatElem(Self, MapPatElem) -> Unit = _
+  fn visit_MapPatElem(Self, MapPatElem) -> Unit = _
 
   // RangeKind
-  visit_RangeKind(Self, RangeKind) -> Unit = _
+  fn visit_RangeKind(Self, RangeKind) -> Unit = _
 
   // Pattern
-  visit_Pattern(Self, Pattern) -> Unit = _
-  visit_Pattern_Alias(Self, pat~ : Pattern, alias_~ : Binder, loc~ : Location) -> Unit = _
-  visit_Pattern_Any(Self, loc~ : Location) -> Unit = _
-  visit_Pattern_Array(Self, pats~ : ArrayPatterns, loc~ : Location) -> Unit = _
-  visit_Pattern_Constant(Self, c~ : Constant, loc~ : Location) -> Unit = _
-  visit_Pattern_Constraint(Self, pat~ : Pattern, ty~ : Type, loc~ : Location) -> Unit = _
-  visit_Pattern_Constr(
+  fn visit_Pattern(Self, Pattern) -> Unit = _
+  fn visit_Pattern_Alias(
+    Self,
+    pat~ : Pattern,
+    alias_~ : Binder,
+    loc~ : Location,
+  ) -> Unit = _
+  fn visit_Pattern_Any(Self, loc~ : Location) -> Unit = _
+  fn visit_Pattern_Array(Self, pats~ : ArrayPatterns, loc~ : Location) -> Unit = _
+  fn visit_Pattern_Constant(Self, c~ : Constant, loc~ : Location) -> Unit = _
+  fn visit_Pattern_Constraint(Self, pat~ : Pattern, ty~ : Type, loc~ : Location) -> Unit = _
+  fn visit_Pattern_Constr(
     Self,
     constr~ : Constructor,
     args~ : @list.List[ConstrPatArg]?,
     is_open~ : Bool,
     loc~ : Location,
   ) -> Unit = _
-  visit_Pattern_Or(Self, pat1~ : Pattern, pat2~ : Pattern, loc~ : Location) -> Unit = _
-  visit_Pattern_Tuple(Self, pats~ : @list.List[Pattern], loc~ : Location) -> Unit = _
-  visit_Pattern_Var(Self, Binder) -> Unit = _
-  visit_Pattern_Record(
+  fn visit_Pattern_ConstrAny(Self, type_name~ : TypeName, loc~ : Location) -> Unit = _
+  fn visit_Pattern_ConstrUnknown(Self, type_name~ : TypeName, loc~ : Location) -> Unit = _
+  fn visit_Pattern_Or(Self, pat1~ : Pattern, pat2~ : Pattern, loc~ : Location) -> Unit = _
+  fn visit_Pattern_Tuple(Self, pats~ : @list.List[Pattern], loc~ : Location) -> Unit = _
+  fn visit_Pattern_Var(Self, Binder) -> Unit = _
+  fn visit_Pattern_Record(
     Self,
     fields~ : @list.List[FieldPat],
     is_closed~ : Bool,
     loc~ : Location,
   ) -> Unit = _
-  visit_Pattern_Map(
+  fn visit_Pattern_Map(
     Self,
     elems~ : @list.List[MapPatElem],
     is_closed~ : Bool,
     loc~ : Location,
   ) -> Unit = _
-  visit_Pattern_Range(
+  fn visit_Pattern_Range(
     Self,
     lhs~ : Pattern,
     rhs~ : Pattern,
     kind~ : RangeKind,
     loc~ : Location,
   ) -> Unit = _
-  visit_Pattern_SpecialConstr(
+  fn visit_Pattern_With(
+    Self,
+    pat~ : Pattern,
+    bindings~ : @list.List[(Binder, Expr)],
+    loc~ : Location,
+  ) -> Unit = _
+  fn visit_Pattern_SpecialConstr(
     Self,
     binder~ : Binder,
     args~ : @list.List[ConstrPatArg],
     loc~ : Location,
   ) -> Unit = _
 
-  // LocalTypeDecl
-  visit_LocalTypeDecl(Self, LocalTypeDecl) -> Unit = _
-
   // DerivingDirective
-  visit_DerivingDirective(Self, DerivingDirective) -> Unit = _
+  fn visit_DerivingDirective(Self, DerivingDirective) -> Unit = _
 
   // TypeDecl
-  visit_TypeDecl(Self, TypeDecl) -> Unit = _
+  fn visit_TypeDecl(Self, TypeDecl) -> Unit = _
 
   // FuncStubs
-  visit_FuncStubs(Self, FuncStubs) -> Unit = _
-  visit_FuncStubs_Import(
+  fn visit_FuncStubs(Self, FuncStubs) -> Unit = _
+  fn visit_FuncStubs_Import(
     Self,
     module_name~ : StringLiteral,
     func_name~ : StringLiteral,
     language~ : StringLiteral?,
   ) -> Unit = _
-  visit_FuncStubs_Embedded(
+  fn visit_FuncStubs_Embedded(
     Self,
     language~ : StringLiteral?,
     code~ : EmbeddedCode,
   ) -> Unit = _
 
   // EmbeddedCode
-  visit_EmbeddedCode(Self, EmbeddedCode) -> Unit = _
-  visit_EmbeddedCode_CodeString(Self, StringLiteral) -> Unit = _
-  visit_EmbeddedCode_CodeMultilineString(Self, @list.List[String]) -> Unit = _
+  fn visit_EmbeddedCode(Self, EmbeddedCode) -> Unit = _
+  fn visit_EmbeddedCode_CodeString(Self, StringLiteral) -> Unit = _
+  fn visit_EmbeddedCode_CodeMultilineString(Self, @list.List[String]) -> Unit = _
 
   // DeclBody
-  visit_DeclBody(Self, DeclBody) -> Unit = _
-  visit_DeclBody_DeclBody(
-    Self,
-    local_types~ : @list.List[LocalTypeDecl],
-    expr~ : Expr,
-  ) -> Unit = _
-  visit_DeclBody_DeclStubs(Self, FuncStubs) -> Unit = _
+  fn visit_DeclBody(Self, DeclBody) -> Unit = _
+  fn visit_DeclBody_DeclBody(Self, expr~ : Expr) -> Unit = _
+  fn visit_DeclBody_DeclStubs(Self, FuncStubs) -> Unit = _
 
   // FuncDecl
-  visit_FunDecl(Self, FunDecl) -> Unit = _
+  fn visit_FunDecl(Self, FunDecl) -> Unit = _
 
   // TraitMethodDecl
-  visit_TraitMethodDecl(Self, TraitMethodDecl) -> Unit = _
+  fn visit_TraitMethodDecl(Self, TraitMethodDecl) -> Unit = _
 
   // TraitDecl
-  visit_TraitDecl(Self, TraitDecl) -> Unit = _
+  fn visit_TraitDecl(Self, TraitDecl) -> Unit = _
 
   // Impl
-  visit_Impl(Self, Impl) -> Unit = _
-  visit_Impl_TopExpr(
+  fn visit_Impl(Self, Impl) -> Unit = _
+  fn visit_Impl_TopExpr(
     Self,
     expr~ : Expr,
     is_main~ : Bool,
-    local_types~ : @list.List[LocalTypeDecl],
     is_async~ : Location?,
     loc~ : Location,
   ) -> Unit = _
-  visit_Impl_TopTest(
+  fn visit_Impl_TopTest(
     Self,
     expr~ : Expr,
     name~ : TestName,
     params~ : Parameters?,
-    local_types~ : @list.List[LocalTypeDecl],
     is_async~ : Location?,
     loc~ : Location,
     attrs~ : @list.List[Attribute],
     doc~ : DocString,
   ) -> Unit = _
-  visit_Impl_TopTypeDef(Self, TypeDecl) -> Unit = _
-  visit_Impl_TopFuncDef(
+  fn visit_Impl_TopTypeDef(Self, TypeDecl) -> Unit = _
+  fn visit_Impl_TopFuncDef(
     Self,
     fun_decl~ : FunDecl,
     decl_body~ : DeclBody,
+    where_clause~ : WhereClause?,
     loc~ : Location,
   ) -> Unit = _
-  visit_Impl_TopFuncAlias(
-    Self,
-    pkg~ : Label?,
-    type_name~ : Label?,
-    targets~ : @list.List[AliasTarget],
-    vis~ : Visibility,
-    attrs~ : @list.List[Attribute],
-    is_list~ : Bool,
-    doc~ : DocString,
-    loc~ : Location,
-  ) -> Unit = _
-  visit_Impl_TopLetDef(
+  fn visit_Impl_TopLetDef(
     Self,
     binder~ : Binder,
     ty~ : Type?,
@@ -393,45 +380,27 @@ pub(open) trait IterVisitor {
     loc~ : Location,
     attrs~ : @list.List[Attribute],
     doc~ : DocString,
+    is_declare~ : Bool,
   ) -> Unit = _
-  visit_Impl_TopTrait(Self, TraitDecl) -> Unit = _
-  visit_Impl_TopBatchTypeAlias(
-    Self,
-    pkg~ : Label?,
-    targets~ : @list.List[AliasTarget],
-    vis~ : Visibility,
-    loc~ : Location,
-    attrs~ : @list.List[Attribute],
-    is_list~ : Bool,
-    doc~ : DocString,
-  ) -> Unit = _
-  visit_Impl_TopBatchTraitAlias(
-    Self,
-    pkg~ : Label?,
-    targets~ : @list.List[AliasTarget],
-    vis~ : Visibility,
-    loc~ : Location,
-    attrs~ : @list.List[Attribute],
-    is_list~ : Bool,
-    doc~ : DocString,
-  ) -> Unit = _
-  visit_Impl_TopImpl(
+  fn visit_Impl_TopTrait(Self, TraitDecl) -> Unit = _
+  fn visit_Impl_TopImpl(
     Self,
     self_ty~ : Type?,
     trait_~ : TypeName,
     method_name~ : Binder,
-    has_error~ : Location?,
     quantifiers~ : @list.List[TypeVarBinder],
+    method_quantifiers~ : @list.List[TypeVarBinder],
     params~ : Parameters,
     ret_ty~ : Type?,
     err_ty~ : ErrorType,
+    nocancel_~ : Location?,
     body~ : DeclBody,
     vis~ : Visibility,
     loc~ : Location,
     attrs~ : @list.List[Attribute],
     doc~ : DocString,
   ) -> Unit = _
-  visit_Impl_TopView(
+  fn visit_Impl_TopView(
     Self,
     quantifiers~ : @list.List[TypeVarBinder],
     source_ty~ : Type,
@@ -447,7 +416,7 @@ pub(open) trait IterVisitor {
     attrs~ : @list.List[Attribute],
     doc~ : DocString,
   ) -> Unit = _
-  visit_Impl_TopImplRelation(
+  fn visit_Impl_TopImplRelation(
     Self,
     self_ty~ : Type,
     trait_~ : TypeName,
@@ -456,8 +425,9 @@ pub(open) trait IterVisitor {
     attrs~ : @list.List[Attribute],
     loc~ : Location,
     doc~ : DocString,
+    is_declare~ : Bool,
   ) -> Unit = _
-  visit_Impl_TopUsing(
+  fn visit_Impl_TopUsing(
     Self,
     pkg~ : Label,
     names~ : @list.List[(AliasTarget, UsingKind)],
@@ -466,29 +436,60 @@ pub(open) trait IterVisitor {
     loc~ : Location,
     doc~ : DocString,
   ) -> Unit = _
+  fn visit_Impl_TopExtend(
+    Self,
+    type_name~ : TypeName,
+    trait_~ : TypeName,
+    names~ : @list.List[AliasTarget],
+    vis~ : Visibility,
+    attrs~ : @list.List[Attribute],
+    loc~ : Location,
+    doc~ : DocString,
+  ) -> Unit = _
+  fn visit_Impl_TopImport(
+    Self,
+    kind~ : StringLiteral?,
+    packages~ : @list.List[ImportPackage],
+    loc~ : Location,
+    doc~ : DocString,
+  ) -> Unit = _
 
   // UsingKind
-  visit_UsingKind(Self, UsingKind) -> Unit = _
+  fn visit_UsingKind(Self, UsingKind) -> Unit = _
+
+  // ImportPackage
+  fn visit_ImportPackage(Self, ImportPackage) -> Unit = _
 
   // Expr
-  visit_Expr(Self, Expr) -> Unit = _
-  visit_Expr_Apply(
+  fn visit_Expr(Self, Expr) -> Unit = _
+  fn visit_Expr_Apply(
     Self,
     func~ : Expr,
     args~ : @list.List[Argument],
-    attr~ : ApplyAttr,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Infix(Self, op~ : Var, lhs~ : Expr, rhs~ : Expr, loc~ : Location) -> Unit = _
-  visit_Expr_Unary(Self, op~ : Var, expr~ : Expr, loc~ : Location) -> Unit = _
-  visit_Expr_Array(Self, exprs~ : @list.List[Expr], loc~ : Location) -> Unit = _
-  visit_Expr_ArraySpread(
+  fn visit_Expr_Infix(
+    Self,
+    op~ : Var,
+    lhs~ : Expr,
+    rhs~ : Expr,
+    loc~ : Location,
+  ) -> Unit = _
+  fn visit_Expr_Unary(Self, op~ : Var, expr~ : Expr, loc~ : Location) -> Unit = _
+  fn visit_Expr_Array(
+    Self,
+    exprs~ : @list.List[Expr],
+    is_iter~ : Bool,
+    loc~ : Location,
+  ) -> Unit = _
+  fn visit_Expr_ArraySpread(
     Self,
     elems~ : @list.List[SpreadableElem],
+    is_iter~ : Bool,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_ArrayGet(Self, array~ : Expr, index~ : Expr, loc~ : Location) -> Unit = _
-  visit_Expr_ArrayGetSlice(
+  fn visit_Expr_ArrayGet(Self, array~ : Expr, index~ : Expr, loc~ : Location) -> Unit = _
+  fn visit_Expr_ArrayGetSlice(
     Self,
     array~ : Expr,
     start_index~ : Expr?,
@@ -496,14 +497,14 @@ pub(open) trait IterVisitor {
     index_loc~ : Location,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_ArraySet(
+  fn visit_Expr_ArraySet(
     Self,
     array~ : Expr,
     index~ : Expr,
     value~ : Expr,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_ArrayAugmentedSet(
+  fn visit_Expr_ArrayAugmentedSet(
     Self,
     op~ : Var,
     array~ : Expr,
@@ -511,16 +512,27 @@ pub(open) trait IterVisitor {
     value~ : Expr,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Constant(Self, c~ : Constant, loc~ : Location) -> Unit = _
-  visit_Expr_MultilineString(
+  fn visit_Expr_Constant(Self, c~ : Constant, loc~ : Location) -> Unit = _
+  fn visit_Expr_MultilineString(
     Self,
     elems~ : @list.List[MultilineStringElem],
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Interp(Self, elems~ : @list.List[InterpElem], loc~ : Location) -> Unit = _
-  visit_Expr_Constraint(Self, expr~ : Expr, ty~ : Type, loc~ : Location) -> Unit = _
-  visit_Expr_Constr(Self, constr~ : Constructor, loc~ : Location) -> Unit = _
-  visit_Expr_While(
+  fn visit_Expr_Interp(Self, elems~ : @list.List[InterpElem], loc~ : Location) -> Unit = _
+  fn visit_Expr_BytesInterp(
+    Self,
+    elems~ : @list.List[InterpElem],
+    loc~ : Location,
+  ) -> Unit = _
+  fn visit_Expr_Constraint(Self, expr~ : Expr, ty~ : Type, loc~ : Location) -> Unit = _
+  fn visit_Expr_Constr(Self, constr~ : Constructor, loc~ : Location) -> Unit = _
+  fn visit_Expr_LabelledBlock(
+    Self,
+    label~ : Label,
+    body~ : Expr,
+    loc~ : Location,
+  ) -> Unit = _
+  fn visit_Expr_While(
     Self,
     loop_cond~ : Expr,
     loop_body~ : Expr,
@@ -528,97 +540,90 @@ pub(open) trait IterVisitor {
     label~ : Label?,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Function(Self, func~ : Func, loc~ : Location) -> Unit = _
-  visit_Expr_Ident(Self, id~ : Var, loc~ : Location) -> Unit = _
-  visit_Expr_If(
+  fn visit_Expr_Function(Self, func~ : Func, loc~ : Location) -> Unit = _
+  fn visit_Expr_Ident(Self, id~ : Var, loc~ : Location) -> Unit = _
+  fn visit_Expr_If(
     Self,
     cond~ : Expr,
     ifso~ : Expr,
     ifnot~ : Expr?,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Guard(
+  fn visit_Expr_Guard(
     Self,
     cond~ : Expr,
     otherwise~ : Expr?,
     body~ : Expr,
+    exclamation~ : Bool,
+    guard_loc~ : Location,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Is(Self, expr~ : Expr, pat~ : Pattern, loc~ : Location) -> Unit = _
-  visit_Expr_IsLexMatch(
-    Self,
-    expr~ : Expr,
-    strategy~ : Label?,
-    pat~ : @list.List[LexTopPattern],
-    pat_loc~ : Location,
-    loc~ : Location,
-  ) -> Unit = _
-  visit_Expr_Defer(Self, expr~ : Expr, body~ : Expr, loc~ : Location) -> Unit = _
-  visit_Expr_LetFn(
+  fn visit_Expr_Is(Self, expr~ : Expr, pat~ : Pattern, loc~ : Location) -> Unit = _
+  fn visit_Expr_Defer(Self, expr~ : Expr, body~ : Expr, loc~ : Location) -> Unit = _
+  fn visit_Expr_ErrDefer(Self, expr~ : Expr, body~ : Expr, loc~ : Location) -> Unit = _
+  fn visit_Expr_LetFn(
     Self,
     name~ : Binder,
     func~ : Func,
     body~ : Expr,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_LetRec(
-    Self,
-    bindings~ : @list.List[(Binder, Func)],
-    body~ : Expr,
-    loc~ : Location,
-  ) -> Unit = _
-  visit_Expr_LetAnd(
+  fn visit_Expr_LetAnd(
     Self,
     bindings~ : @list.List[(Binder, Type?, Func)],
     body~ : Expr,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Let(
+  fn visit_Expr_Let(
     Self,
     pattern~ : Pattern,
     expr~ : Expr,
     body~ : Expr,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Sequence(
+  fn visit_Expr_Sequence(
     Self,
     exprs~ : @list.List[Expr],
     last_expr~ : Expr,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Tuple(Self, exprs~ : @list.List[Expr], loc~ : Location) -> Unit = _
-  visit_Expr_Record(
+  fn visit_Expr_Tuple(Self, exprs~ : @list.List[Expr], loc~ : Location) -> Unit = _
+  fn visit_Expr_Record(
     Self,
     type_name~ : TypeName?,
     fields~ : @list.List[FieldDef],
     trailing~ : TrailingMark,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_RecordUpdate(
+  fn visit_Expr_RecordUpdate(
     Self,
     type_name~ : TypeName?,
     record~ : Expr,
     fields~ : @list.List[FieldDef],
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Field(Self, record~ : Expr, accessor~ : Accessor, loc~ : Location) -> Unit = _
-  visit_Expr_Method(
+  fn visit_Expr_Field(
+    Self,
+    record~ : Expr,
+    accessor~ : Accessor,
+    loc~ : Location,
+  ) -> Unit = _
+  fn visit_Expr_Method(
     Self,
     type_name~ : TypeName,
     method_name~ : Label,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_DotApply(
+  fn visit_Expr_DotApply(
     Self,
     self~ : Expr,
     method_name~ : Label,
     args~ : @list.List[Argument],
     return_self~ : Bool,
-    attr~ : ApplyAttr,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_As(Self, expr~ : Expr, trait_~ : TypeName, loc~ : Location) -> Unit = _
-  visit_Expr_Mutate(
+  fn visit_Expr_As(Self, expr~ : Expr, trait_~ : TypeName, loc~ : Location) -> Unit = _
+  fn visit_Expr_Mutate(
     Self,
     record~ : Expr,
     accessor~ : Accessor,
@@ -626,22 +631,28 @@ pub(open) trait IterVisitor {
     augmented_by~ : Var?,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Match(
+  fn visit_Expr_Match(
     Self,
     expr~ : Expr,
     cases~ : @list.List[Case],
     match_loc~ : Location,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_LexMatch(
+  fn visit_Expr_LexScan(
     Self,
+    streaming~ : Bool,
     strategy~ : Label?,
     expr~ : Expr,
     match_loc~ : Location,
-    cases~ : @list.List[LexCase],
+    cases~ : @list.List[LexScanCase],
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_LetMut(
+  fn visit_LexScanCase(Self, LexScanCase) -> Unit = _
+  fn visit_LexScanCasePattern(Self, LexScanCasePattern) -> Unit = _
+  fn visit_LexScanCasePattern_Pattern(Self, RegexPattern) -> Unit = _
+  fn visit_LexScanCasePattern_Binder(Self, Binder) -> Unit = _
+  fn visit_LexScanCasePattern_Wildcard(Self, loc~ : Location) -> Unit = _
+  fn visit_Expr_LetMut(
     Self,
     binder~ : Binder,
     ty~ : Type?,
@@ -649,34 +660,26 @@ pub(open) trait IterVisitor {
     body~ : Expr,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Pipe(Self, lhs~ : Expr, rhs~ : Expr, loc~ : Location) -> Unit = _
-  visit_Expr_Assign(
+  fn visit_Expr_Pipe(Self, lhs~ : Expr, rhs~ : Expr, loc~ : Location) -> Unit = _
+  fn visit_Expr_Assign(
     Self,
     var_~ : Var,
     expr~ : Expr,
     augmented_by~ : Var?,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Hole(Self, loc~ : Location, kind~ : Hole) -> Unit = _
-  visit_Expr_Return(Self, return_value~ : Expr?, loc~ : Location) -> Unit = _
-  visit_Expr_Raise(Self, err_value~ : Expr, loc~ : Location) -> Unit = _
-  visit_Expr_Unit(Self, loc~ : Location, faked~ : Bool) -> Unit = _
-  visit_Expr_Break(Self, arg~ : Expr?, label~ : Label?, loc~ : Location) -> Unit = _
-  visit_Expr_Continue(
+  fn visit_Expr_Hole(Self, loc~ : Location, kind~ : Hole) -> Unit = _
+  fn visit_Expr_Return(Self, return_value~ : Expr?, loc~ : Location) -> Unit = _
+  fn visit_Expr_Raise(Self, err_value~ : Expr, loc~ : Location) -> Unit = _
+  fn visit_Expr_Unit(Self, loc~ : Location, faked~ : Bool) -> Unit = _
+  fn visit_Expr_Break(Self, arg~ : Expr?, label~ : Label?, loc~ : Location) -> Unit = _
+  fn visit_Expr_Continue(
     Self,
     args~ : @list.List[Expr],
     label~ : Label?,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Loop(
-    Self,
-    arg~ : Expr,
-    body~ : @list.List[Case],
-    label~ : Label?,
-    loop_loc~ : Location,
-    loc~ : Location,
-  ) -> Unit = _
-  visit_Expr_For(
+  fn visit_Expr_For(
     Self,
     binders~ : @list.List[(Binder, Expr)],
     condition~ : Expr?,
@@ -685,21 +688,24 @@ pub(open) trait IterVisitor {
     for_else~ : Expr?,
     label~ : Label?,
     loc~ : Location,
+    where_clause~ : WhereClause?,
   ) -> Unit = _
-  visit_Expr_ForEach(
+  fn visit_Expr_ForEach(
     Self,
-    binders~ : @list.List[Binder?],
+    patterns~ : @list.List[Pattern],
     expr~ : Expr,
+    init~ : @list.List[(Binder, Expr)],
+    continue_block~ : @list.List[(Binder, Expr)],
     body~ : Expr,
     else_block~ : Expr?,
+    where_clause~ : WhereClause?,
     label~ : Label?,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Try(
+  fn visit_Expr_Try(
     Self,
     body~ : Expr,
     catch_~ : @list.List[Case],
-    catch_all~ : Bool,
     try_else~ : @list.List[Case]?,
     has_try~ : Bool,
     try_loc~ : Location,
@@ -707,16 +713,16 @@ pub(open) trait IterVisitor {
     else_loc~ : Location,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_TryOperator(
+  fn visit_Expr_TryOperator(
     Self,
     body~ : Expr,
     kind~ : TryOperatorKind,
     try_loc~ : Location,
     loc~ : Location,
   ) -> Unit = _
-  visit_Expr_Map(Self, elems~ : @list.List[MapExprElem], loc~ : Location) -> Unit = _
-  visit_Expr_Group(Self, expr~ : Expr, group~ : Group, loc~ : Location) -> Unit = _
-  visit_Expr_StaticAssert(
+  fn visit_Expr_Map(Self, elems~ : @list.List[MapExprElem], loc~ : Location) -> Unit = _
+  fn visit_Expr_Group(Self, expr~ : Expr, group~ : Group, loc~ : Location) -> Unit = _
+  fn visit_Expr_StaticAssert(
     Self,
     asserts~ : @list.List[StaticAssertion],
     body~ : Expr,
@@ -724,52 +730,42 @@ pub(open) trait IterVisitor {
 }
 
 ///|
-impl IterVisitor with base(self) -> IterVisitorBase[Self] {
-  IterVisitorBase::IterVisitorBase(self)
+impl IterVisitor with fn base(self) -> IterVisitorBase[Self] {
+  IterVisitorBase(self)
 }
 
 ///|
-impl IterVisitor with visit_Impl(env, impl_) {
-  IterVisitorBase::visit_Impl(env, impl_)
+impl IterVisitor with fn visit_Impl(env, impl_) {
+  IterVisitor::visit_Impl(env.base(), impl_)
 }
 
 ///|
-impl IterVisitor with visit_Impl_TopExpr(
+impl IterVisitor with fn visit_Impl_TopExpr(
   env,
   expr~,
   is_main~,
-  local_types~,
   is_async~,
   loc~,
 ) {
-  IterVisitorBase::visit_Impl_TopExpr(
-    env,
-    expr~,
-    is_main~,
-    local_types~,
-    is_async~,
-    loc~,
-  )
+  IterVisitor::visit_Impl_TopExpr(env.base(), expr~, is_main~, is_async~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Impl_TopTest(
+impl IterVisitor with fn visit_Impl_TopTest(
   env,
   expr~,
   name~,
   params~,
-  local_types~,
   is_async~,
   loc~,
   attrs~,
   doc~,
 ) {
-  IterVisitorBase::visit_Impl_TopTest(
-    env,
+  IterVisitor::visit_Impl_TopTest(
+    env.base(),
     expr~,
     name~,
     params~,
-    local_types~,
     is_async~,
     loc~,
     attrs~,
@@ -778,42 +774,29 @@ impl IterVisitor with visit_Impl_TopTest(
 }
 
 ///|
-impl IterVisitor with visit_Impl_TopTypeDef(env, type_decl) {
-  IterVisitorBase::visit_Impl_TopTypeDef(env, type_decl)
+impl IterVisitor with fn visit_Impl_TopTypeDef(env, type_decl) {
+  IterVisitor::visit_Impl_TopTypeDef(env.base(), type_decl)
 }
 
 ///|
-impl IterVisitor with visit_Impl_TopFuncDef(env, fun_decl~, decl_body~, loc~) {
-  IterVisitorBase::visit_Impl_TopFuncDef(env, fun_decl~, decl_body~, loc~)
-}
-
-///|
-impl IterVisitor with visit_Impl_TopFuncAlias(
+impl IterVisitor with fn visit_Impl_TopFuncDef(
   env,
-  pkg~,
-  type_name~,
-  targets~,
-  vis~,
-  attrs~,
-  is_list~,
-  doc~,
+  fun_decl~,
+  decl_body~,
+  where_clause~,
   loc~,
 ) {
-  IterVisitorBase::visit_Impl_TopFuncAlias(
-    env,
-    pkg~,
-    type_name~,
-    targets~,
-    vis~,
-    attrs~,
-    is_list~,
-    doc~,
+  IterVisitor::visit_Impl_TopFuncDef(
+    env.base(),
+    fun_decl~,
+    decl_body~,
+    where_clause~,
     loc~,
   )
 }
 
 ///|
-impl IterVisitor with visit_Impl_TopLetDef(
+impl IterVisitor with fn visit_Impl_TopLetDef(
   env,
   binder~,
   ty~,
@@ -823,9 +806,10 @@ impl IterVisitor with visit_Impl_TopLetDef(
   loc~,
   attrs~,
   doc~,
+  is_declare~,
 ) {
-  IterVisitorBase::visit_Impl_TopLetDef(
-    env,
+  IterVisitor::visit_Impl_TopLetDef(
+    env.base(),
     binder~,
     ty~,
     expr~,
@@ -834,87 +818,44 @@ impl IterVisitor with visit_Impl_TopLetDef(
     loc~,
     attrs~,
     doc~,
+    is_declare~,
   )
 }
 
 ///|
-impl IterVisitor with visit_Impl_TopTrait(env, trait_decl) {
-  IterVisitorBase::visit_Impl_TopTrait(env, trait_decl)
+impl IterVisitor with fn visit_Impl_TopTrait(env, trait_decl) {
+  IterVisitor::visit_Impl_TopTrait(env.base(), trait_decl)
 }
 
 ///|
-impl IterVisitor with visit_Impl_TopBatchTypeAlias(
-  env,
-  pkg~,
-  targets~,
-  vis~,
-  loc~,
-  attrs~,
-  is_list~,
-  doc~,
-) {
-  IterVisitorBase::visit_Impl_TopBatchTypeAlias(
-    env,
-    pkg~,
-    targets~,
-    vis~,
-    loc~,
-    attrs~,
-    is_list~,
-    doc~,
-  )
-}
-
-///|
-impl IterVisitor with visit_Impl_TopBatchTraitAlias(
-  env,
-  pkg~,
-  targets~,
-  vis~,
-  loc~,
-  attrs~,
-  is_list~,
-  doc~,
-) {
-  IterVisitorBase::visit_Impl_TopBatchTraitAlias(
-    env,
-    pkg~,
-    targets~,
-    vis~,
-    loc~,
-    attrs~,
-    is_list~,
-    doc~,
-  )
-}
-
-///|
-impl IterVisitor with visit_Impl_TopImpl(
+impl IterVisitor with fn visit_Impl_TopImpl(
   env,
   self_ty~,
   trait_~,
   method_name~,
-  has_error~,
   quantifiers~,
+  method_quantifiers~,
   params~,
   ret_ty~,
   err_ty~,
+  nocancel_~,
   body~,
   vis~,
   loc~,
   attrs~,
   doc~,
 ) {
-  IterVisitorBase::visit_Impl_TopImpl(
-    env,
+  IterVisitor::visit_Impl_TopImpl(
+    env.base(),
     self_ty~,
     trait_~,
     method_name~,
-    has_error~,
     quantifiers~,
+    method_quantifiers~,
     params~,
     ret_ty~,
     err_ty~,
+    nocancel_~,
     body~,
     vis~,
     loc~,
@@ -924,7 +865,7 @@ impl IterVisitor with visit_Impl_TopImpl(
 }
 
 ///|
-impl IterVisitor with visit_Impl_TopView(
+impl IterVisitor with fn visit_Impl_TopView(
   env,
   quantifiers~,
   source_ty~,
@@ -940,8 +881,8 @@ impl IterVisitor with visit_Impl_TopView(
   attrs~,
   doc~,
 ) {
-  IterVisitorBase::visit_Impl_TopView(
-    env,
+  IterVisitor::visit_Impl_TopView(
+    env.base(),
     quantifiers~,
     source_ty~,
     view_type_name~,
@@ -959,7 +900,7 @@ impl IterVisitor with visit_Impl_TopView(
 }
 
 ///|
-impl IterVisitor with visit_Impl_TopImplRelation(
+impl IterVisitor with fn visit_Impl_TopImplRelation(
   env,
   self_ty~,
   trait_~,
@@ -968,9 +909,10 @@ impl IterVisitor with visit_Impl_TopImplRelation(
   attrs~,
   loc~,
   doc~,
+  is_declare~,
 ) {
-  IterVisitorBase::visit_Impl_TopImplRelation(
-    env,
+  IterVisitor::visit_Impl_TopImplRelation(
+    env.base(),
     self_ty~,
     trait_~,
     quantifiers~,
@@ -978,11 +920,12 @@ impl IterVisitor with visit_Impl_TopImplRelation(
     attrs~,
     loc~,
     doc~,
+    is_declare~,
   )
 }
 
 ///|
-impl IterVisitor with visit_Impl_TopUsing(
+impl IterVisitor with fn visit_Impl_TopUsing(
   env,
   pkg~,
   names~,
@@ -991,8 +934,8 @@ impl IterVisitor with visit_Impl_TopUsing(
   loc~,
   doc~,
 ) {
-  IterVisitorBase::visit_Impl_TopUsing(
-    env,
+  IterVisitor::visit_Impl_TopUsing(
+    env.base(),
     pkg~,
     names~,
     vis~,
@@ -1003,47 +946,80 @@ impl IterVisitor with visit_Impl_TopUsing(
 }
 
 ///|
-impl IterVisitor with visit_UsingKind(env, using_kind) {
-  IterVisitorBase::visit_UsingKind(env, using_kind)
+impl IterVisitor with fn visit_Impl_TopExtend(
+  env,
+  type_name~,
+  trait_~,
+  names~,
+  vis~,
+  attrs~,
+  loc~,
+  doc~,
+) {
+  IterVisitor::visit_Impl_TopExtend(
+    env.base(),
+    type_name~,
+    trait_~,
+    names~,
+    vis~,
+    attrs~,
+    loc~,
+    doc~,
+  )
 }
 
 ///|
-impl IterVisitor with visit_Expr(env, expr) {
-  IterVisitorBase::visit_Expr(env, expr)
+impl IterVisitor with fn visit_Impl_TopImport(env, kind~, packages~, loc~, doc~) {
+  IterVisitor::visit_Impl_TopImport(env.base(), kind~, packages~, loc~, doc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Apply(env, func~, args~, attr~, loc~) {
-  IterVisitorBase::visit_Expr_Apply(env, func~, args~, attr~, loc~)
+impl IterVisitor with fn visit_UsingKind(env, using_kind) {
+  IterVisitor::visit_UsingKind(env.base(), using_kind)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Infix(env, op~, lhs~, rhs~, loc~) {
-  IterVisitorBase::visit_Expr_Infix(env, op~, lhs~, rhs~, loc~)
+impl IterVisitor with fn visit_ImportPackage(env, import_package) {
+  IterVisitor::visit_ImportPackage(env.base(), import_package)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Unary(env, op~, expr~, loc~) {
-  IterVisitorBase::visit_Expr_Unary(env, op~, expr~, loc~)
+impl IterVisitor with fn visit_Expr(env, expr) {
+  IterVisitor::visit_Expr(env.base(), expr)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Array(env, exprs~, loc~) {
-  IterVisitorBase::visit_Expr_Array(env, exprs~, loc~)
+impl IterVisitor with fn visit_Expr_Apply(env, func~, args~, loc~) {
+  IterVisitor::visit_Expr_Apply(env.base(), func~, args~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_ArraySpread(env, elems~, loc~) {
-  IterVisitorBase::visit_Expr_ArraySpread(env, elems~, loc~)
+impl IterVisitor with fn visit_Expr_Infix(env, op~, lhs~, rhs~, loc~) {
+  IterVisitor::visit_Expr_Infix(env.base(), op~, lhs~, rhs~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_ArrayGet(env, array~, index~, loc~) {
-  IterVisitorBase::visit_Expr_ArrayGet(env, array~, index~, loc~)
+impl IterVisitor with fn visit_Expr_Unary(env, op~, expr~, loc~) {
+  IterVisitor::visit_Expr_Unary(env.base(), op~, expr~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_ArrayGetSlice(
+impl IterVisitor with fn visit_Expr_Array(env, exprs~, is_iter~, loc~) {
+  IterVisitor::visit_Expr_Array(env.base(), exprs~, is_iter~, loc~)
+}
+
+///|
+impl IterVisitor with fn visit_Expr_ArraySpread(env, elems~, is_iter~, loc~) {
+  IterVisitor::visit_Expr_ArraySpread(env.base(), elems~, is_iter~, loc~)
+}
+
+///|
+impl IterVisitor with fn visit_Expr_ArrayGet(env, array~, index~, loc~) {
+  IterVisitor::visit_Expr_ArrayGet(env.base(), array~, index~, loc~)
+}
+
+///|
+impl IterVisitor with fn visit_Expr_ArrayGetSlice(
   env,
   array~,
   start_index~,
@@ -1051,8 +1027,8 @@ impl IterVisitor with visit_Expr_ArrayGetSlice(
   index_loc~,
   loc~,
 ) {
-  IterVisitorBase::visit_Expr_ArrayGetSlice(
-    env,
+  IterVisitor::visit_Expr_ArrayGetSlice(
+    env.base(),
     array~,
     start_index~,
     end_index~,
@@ -1062,12 +1038,12 @@ impl IterVisitor with visit_Expr_ArrayGetSlice(
 }
 
 ///|
-impl IterVisitor with visit_Expr_ArraySet(env, array~, index~, value~, loc~) {
-  IterVisitorBase::visit_Expr_ArraySet(env, array~, index~, value~, loc~)
+impl IterVisitor with fn visit_Expr_ArraySet(env, array~, index~, value~, loc~) {
+  IterVisitor::visit_Expr_ArraySet(env.base(), array~, index~, value~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_ArrayAugmentedSet(
+impl IterVisitor with fn visit_Expr_ArrayAugmentedSet(
   env,
   op~,
   array~,
@@ -1075,8 +1051,8 @@ impl IterVisitor with visit_Expr_ArrayAugmentedSet(
   value~,
   loc~,
 ) {
-  IterVisitorBase::visit_Expr_ArrayAugmentedSet(
-    env,
+  IterVisitor::visit_Expr_ArrayAugmentedSet(
+    env.base(),
     op~,
     array~,
     index~,
@@ -1086,32 +1062,42 @@ impl IterVisitor with visit_Expr_ArrayAugmentedSet(
 }
 
 ///|
-impl IterVisitor with visit_Expr_Constant(env, c~, loc~) {
-  IterVisitorBase::visit_Expr_Constant(env, c~, loc~)
+impl IterVisitor with fn visit_Expr_Constant(env, c~, loc~) {
+  IterVisitor::visit_Expr_Constant(env.base(), c~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_MultilineString(env, elems~, loc~) {
-  IterVisitorBase::visit_Expr_MultilineString(env, elems~, loc~)
+impl IterVisitor with fn visit_Expr_MultilineString(env, elems~, loc~) {
+  IterVisitor::visit_Expr_MultilineString(env.base(), elems~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Interp(env, elems~, loc~) {
-  IterVisitorBase::visit_Expr_Interp(env, elems~, loc~)
+impl IterVisitor with fn visit_Expr_Interp(env, elems~, loc~) {
+  IterVisitor::visit_Expr_Interp(env.base(), elems~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Constraint(env, expr~, ty~, loc~) {
-  IterVisitorBase::visit_Expr_Constraint(env, expr~, ty~, loc~)
+impl IterVisitor with fn visit_Expr_BytesInterp(env, elems~, loc~) {
+  IterVisitor::visit_Expr_BytesInterp(env.base(), elems~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Constr(env, constr~, loc~) {
-  IterVisitorBase::visit_Expr_Constr(env, constr~, loc~)
+impl IterVisitor with fn visit_Expr_Constraint(env, expr~, ty~, loc~) {
+  IterVisitor::visit_Expr_Constraint(env.base(), expr~, ty~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_While(
+impl IterVisitor with fn visit_Expr_Constr(env, constr~, loc~) {
+  IterVisitor::visit_Expr_Constr(env.base(), constr~, loc~)
+}
+
+///|
+impl IterVisitor with fn visit_Expr_LabelledBlock(env, label~, body~, loc~) {
+  IterVisitor::visit_Expr_LabelledBlock(env.base(), label~, body~, loc~)
+}
+
+///|
+impl IterVisitor with fn visit_Expr_While(
   env,
   loop_cond~,
   loop_body~,
@@ -1119,8 +1105,8 @@ impl IterVisitor with visit_Expr_While(
   label~,
   loc~,
 ) {
-  IterVisitorBase::visit_Expr_While(
-    env,
+  IterVisitor::visit_Expr_While(
+    env.base(),
     loop_cond~,
     loop_body~,
     while_else~,
@@ -1130,86 +1116,108 @@ impl IterVisitor with visit_Expr_While(
 }
 
 ///|
-impl IterVisitor with visit_Expr_Function(env, func~, loc~) {
-  IterVisitorBase::visit_Expr_Function(env, func~, loc~)
+impl IterVisitor with fn visit_Expr_Function(env, func~, loc~) {
+  IterVisitor::visit_Expr_Function(env.base(), func~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Ident(env, id~, loc~) {
-  IterVisitorBase::visit_Expr_Ident(env, id~, loc~)
+impl IterVisitor with fn visit_Expr_Ident(env, id~, loc~) {
+  IterVisitor::visit_Expr_Ident(env.base(), id~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_If(env, cond~, ifso~, ifnot~, loc~) {
-  IterVisitorBase::visit_Expr_If(env, cond~, ifso~, ifnot~, loc~)
+impl IterVisitor with fn visit_Expr_If(env, cond~, ifso~, ifnot~, loc~) {
+  IterVisitor::visit_Expr_If(env.base(), cond~, ifso~, ifnot~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Guard(env, cond~, otherwise~, body~, loc~) {
-  IterVisitorBase::visit_Expr_Guard(env, cond~, otherwise~, body~, loc~)
+impl IterVisitor with fn visit_Expr_Guard(
+  env,
+  cond~,
+  otherwise~,
+  body~,
+  exclamation~,
+  guard_loc~,
+  loc~,
+) {
+  IterVisitor::visit_Expr_Guard(
+    env.base(),
+    cond~,
+    otherwise~,
+    body~,
+    exclamation~,
+    guard_loc~,
+    loc~,
+  )
 }
 
 ///|
-impl IterVisitor with visit_Expr_Is(env, expr~, pat~, loc~) {
-  IterVisitorBase::visit_Expr_Is(env, expr~, pat~, loc~)
+impl IterVisitor with fn visit_Expr_Is(env, expr~, pat~, loc~) {
+  IterVisitor::visit_Expr_Is(env.base(), expr~, pat~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Defer(env, expr~, body~, loc~) {
-  IterVisitorBase::visit_Expr_Defer(env, expr~, body~, loc~)
+impl IterVisitor with fn visit_Expr_Defer(env, expr~, body~, loc~) {
+  IterVisitor::visit_Expr_Defer(env.base(), expr~, body~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_LetFn(env, name~, func~, body~, loc~) {
-  IterVisitorBase::visit_Expr_LetFn(env, name~, func~, body~, loc~)
+impl IterVisitor with fn visit_Expr_ErrDefer(env, expr~, body~, loc~) {
+  IterVisitor::visit_Expr_ErrDefer(env.base(), expr~, body~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_LetRec(env, bindings~, body~, loc~) {
-  IterVisitorBase::visit_Expr_LetRec(env, bindings~, body~, loc~)
+impl IterVisitor with fn visit_Expr_LetFn(env, name~, func~, body~, loc~) {
+  IterVisitor::visit_Expr_LetFn(env.base(), name~, func~, body~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_LetAnd(env, bindings~, body~, loc~) {
-  IterVisitorBase::visit_Expr_LetAnd(env, bindings~, body~, loc~)
+impl IterVisitor with fn visit_Expr_LetAnd(env, bindings~, body~, loc~) {
+  IterVisitor::visit_Expr_LetAnd(env.base(), bindings~, body~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Let(env, pattern~, expr~, body~, loc~) {
-  IterVisitorBase::visit_Expr_Let(env, pattern~, expr~, body~, loc~)
+impl IterVisitor with fn visit_Expr_Let(env, pattern~, expr~, body~, loc~) {
+  IterVisitor::visit_Expr_Let(env.base(), pattern~, expr~, body~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Sequence(env, exprs~, last_expr~, loc~) {
-  IterVisitorBase::visit_Expr_Sequence(env, exprs~, last_expr~, loc~)
+impl IterVisitor with fn visit_Expr_Sequence(env, exprs~, last_expr~, loc~) {
+  IterVisitor::visit_Expr_Sequence(env.base(), exprs~, last_expr~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Tuple(env, exprs~, loc~) {
-  IterVisitorBase::visit_Expr_Tuple(env, exprs~, loc~)
+impl IterVisitor with fn visit_Expr_Tuple(env, exprs~, loc~) {
+  IterVisitor::visit_Expr_Tuple(env.base(), exprs~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Record(
+impl IterVisitor with fn visit_Expr_Record(
   env,
   type_name~,
   fields~,
   trailing~,
   loc~,
 ) {
-  IterVisitorBase::visit_Expr_Record(env, type_name~, fields~, trailing~, loc~)
+  IterVisitor::visit_Expr_Record(
+    env.base(),
+    type_name~,
+    fields~,
+    trailing~,
+    loc~,
+  )
 }
 
 ///|
-impl IterVisitor with visit_Expr_RecordUpdate(
+impl IterVisitor with fn visit_Expr_RecordUpdate(
   env,
   type_name~,
   record~,
   fields~,
   loc~,
 ) {
-  IterVisitorBase::visit_Expr_RecordUpdate(
-    env,
+  IterVisitor::visit_Expr_RecordUpdate(
+    env.base(),
     type_name~,
     record~,
     fields~,
@@ -1218,43 +1226,41 @@ impl IterVisitor with visit_Expr_RecordUpdate(
 }
 
 ///|
-impl IterVisitor with visit_Expr_Field(env, record~, accessor~, loc~) {
-  IterVisitorBase::visit_Expr_Field(env, record~, accessor~, loc~)
+impl IterVisitor with fn visit_Expr_Field(env, record~, accessor~, loc~) {
+  IterVisitor::visit_Expr_Field(env.base(), record~, accessor~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Method(env, type_name~, method_name~, loc~) {
-  IterVisitorBase::visit_Expr_Method(env, type_name~, method_name~, loc~)
+impl IterVisitor with fn visit_Expr_Method(env, type_name~, method_name~, loc~) {
+  IterVisitor::visit_Expr_Method(env.base(), type_name~, method_name~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_DotApply(
+impl IterVisitor with fn visit_Expr_DotApply(
   env,
   self~,
   method_name~,
   args~,
   return_self~,
-  attr~,
   loc~,
 ) {
-  IterVisitorBase::visit_Expr_DotApply(
-    env,
+  IterVisitor::visit_Expr_DotApply(
+    env.base(),
     self~,
     method_name~,
     args~,
     return_self~,
-    attr~,
     loc~,
   )
 }
 
 ///|
-impl IterVisitor with visit_Expr_As(env, expr~, trait_~, loc~) {
-  IterVisitorBase::visit_Expr_As(env, expr~, trait_~, loc~)
+impl IterVisitor with fn visit_Expr_As(env, expr~, trait_~, loc~) {
+  IterVisitor::visit_Expr_As(env.base(), expr~, trait_~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Mutate(
+impl IterVisitor with fn visit_Expr_Mutate(
   env,
   record~,
   accessor~,
@@ -1262,8 +1268,8 @@ impl IterVisitor with visit_Expr_Mutate(
   augmented_by~,
   loc~,
 ) {
-  IterVisitorBase::visit_Expr_Mutate(
-    env,
+  IterVisitor::visit_Expr_Mutate(
+    env.base(),
     record~,
     accessor~,
     field~,
@@ -1273,62 +1279,70 @@ impl IterVisitor with visit_Expr_Mutate(
 }
 
 ///|
-impl IterVisitor with visit_Expr_Match(env, expr~, cases~, match_loc~, loc~) {
-  IterVisitorBase::visit_Expr_Match(env, expr~, cases~, match_loc~, loc~)
+impl IterVisitor with fn visit_Expr_Match(env, expr~, cases~, match_loc~, loc~) {
+  IterVisitor::visit_Expr_Match(env.base(), expr~, cases~, match_loc~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_LetMut(env, binder~, ty~, expr~, body~, loc~) {
-  IterVisitorBase::visit_Expr_LetMut(env, binder~, ty~, expr~, body~, loc~)
+impl IterVisitor with fn visit_Expr_LetMut(
+  env,
+  binder~,
+  ty~,
+  expr~,
+  body~,
+  loc~,
+) {
+  IterVisitor::visit_Expr_LetMut(env.base(), binder~, ty~, expr~, body~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Pipe(env, lhs~, rhs~, loc~) {
-  IterVisitorBase::visit_Expr_Pipe(env, lhs~, rhs~, loc~)
+impl IterVisitor with fn visit_Expr_Pipe(env, lhs~, rhs~, loc~) {
+  IterVisitor::visit_Expr_Pipe(env.base(), lhs~, rhs~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Assign(env, var_~, expr~, augmented_by~, loc~) {
-  IterVisitorBase::visit_Expr_Assign(env, var_~, expr~, augmented_by~, loc~)
+impl IterVisitor with fn visit_Expr_Assign(
+  env,
+  var_~,
+  expr~,
+  augmented_by~,
+  loc~,
+) {
+  IterVisitor::visit_Expr_Assign(env.base(), var_~, expr~, augmented_by~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Hole(env, loc~, kind~) {
-  IterVisitorBase::visit_Expr_Hole(env, loc~, kind~)
+impl IterVisitor with fn visit_Expr_Hole(env, loc~, kind~) {
+  IterVisitor::visit_Expr_Hole(env.base(), loc~, kind~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Return(env, return_value~, loc~) {
-  IterVisitorBase::visit_Expr_Return(env, return_value~, loc~)
+impl IterVisitor with fn visit_Expr_Return(env, return_value~, loc~) {
+  IterVisitor::visit_Expr_Return(env.base(), return_value~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Raise(env, err_value~, loc~) {
-  IterVisitorBase::visit_Expr_Raise(env, err_value~, loc~)
+impl IterVisitor with fn visit_Expr_Raise(env, err_value~, loc~) {
+  IterVisitor::visit_Expr_Raise(env.base(), err_value~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Unit(env, loc~, faked~) {
-  IterVisitorBase::visit_Expr_Unit(env, loc~, faked~)
+impl IterVisitor with fn visit_Expr_Unit(env, loc~, faked~) {
+  IterVisitor::visit_Expr_Unit(env.base(), loc~, faked~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Break(env, arg~, label~, loc~) {
-  IterVisitorBase::visit_Expr_Break(env, arg~, label~, loc~)
+impl IterVisitor with fn visit_Expr_Break(env, arg~, label~, loc~) {
+  IterVisitor::visit_Expr_Break(env.base(), arg~, label~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Continue(env, args~, label~, loc~) {
-  IterVisitorBase::visit_Expr_Continue(env, args~, label~, loc~)
+impl IterVisitor with fn visit_Expr_Continue(env, args~, label~, loc~) {
+  IterVisitor::visit_Expr_Continue(env.base(), args~, label~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Loop(env, arg~, body~, label~, loop_loc~, loc~) {
-  IterVisitorBase::visit_Expr_Loop(env, arg~, body~, label~, loop_loc~, loc~)
-}
-
-///|
-impl IterVisitor with visit_Expr_For(
+impl IterVisitor with fn visit_Expr_For(
   env,
   binders~,
   condition~,
@@ -1337,9 +1351,10 @@ impl IterVisitor with visit_Expr_For(
   for_else~,
   label~,
   loc~,
+  where_clause~,
 ) {
-  IterVisitorBase::visit_Expr_For(
-    env,
+  IterVisitor::visit_Expr_For(
+    env.base(),
     binders~,
     condition~,
     continue_block~,
@@ -1347,36 +1362,42 @@ impl IterVisitor with visit_Expr_For(
     for_else~,
     label~,
     loc~,
+    where_clause~,
   )
 }
 
 ///|
-impl IterVisitor with visit_Expr_ForEach(
+impl IterVisitor with fn visit_Expr_ForEach(
   env,
-  binders~,
+  patterns~,
   expr~,
+  init~,
+  continue_block~,
   body~,
   else_block~,
+  where_clause~,
   label~,
   loc~,
 ) {
-  IterVisitorBase::visit_Expr_ForEach(
-    env,
-    binders~,
+  IterVisitor::visit_Expr_ForEach(
+    env.base(),
+    patterns~,
     expr~,
+    init~,
+    continue_block~,
     body~,
     else_block~,
+    where_clause~,
     label~,
     loc~,
   )
 }
 
 ///|
-impl IterVisitor with visit_Expr_Try(
+impl IterVisitor with fn visit_Expr_Try(
   env,
   body~,
   catch_~,
-  catch_all~,
   try_else~,
   has_try~,
   try_loc~,
@@ -1384,11 +1405,10 @@ impl IterVisitor with visit_Expr_Try(
   else_loc~,
   loc~,
 ) {
-  IterVisitorBase::visit_Expr_Try(
-    env,
+  IterVisitor::visit_Expr_Try(
+    env.base(),
     body~,
     catch_~,
-    catch_all~,
     try_else~,
     has_try~,
     try_loc~,
@@ -1399,633 +1419,678 @@ impl IterVisitor with visit_Expr_Try(
 }
 
 ///|
-impl IterVisitor with visit_Expr_TryOperator(env, body~, kind~, try_loc~, loc~) {
-  IterVisitorBase::visit_Expr_TryOperator(env, body~, kind~, try_loc~, loc~)
+impl IterVisitor with fn visit_Expr_TryOperator(
+  env,
+  body~,
+  kind~,
+  try_loc~,
+  loc~,
+) {
+  IterVisitor::visit_Expr_TryOperator(env.base(), body~, kind~, try_loc~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Map(env, elems~, loc~) {
-  IterVisitorBase::visit_Expr_Map(env, elems~, loc~)
+impl IterVisitor with fn visit_Expr_Map(env, elems~, loc~) {
+  IterVisitor::visit_Expr_Map(env.base(), elems~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_Group(env, expr~, group~, loc~) {
-  IterVisitorBase::visit_Expr_Group(env, expr~, group~, loc~)
+impl IterVisitor with fn visit_Expr_Group(env, expr~, group~, loc~) {
+  IterVisitor::visit_Expr_Group(env.base(), expr~, group~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Expr_StaticAssert(env, asserts~, body~) {
-  IterVisitorBase::visit_Expr_StaticAssert(env, asserts~, body~)
+impl IterVisitor with fn visit_Expr_StaticAssert(env, asserts~, body~) {
+  IterVisitor::visit_Expr_StaticAssert(env.base(), asserts~, body~)
 }
 
 ///|
-impl IterVisitor with visit_Visibility(env, visibility) {
-  IterVisitorBase::visit_Visibility(env, visibility)
+impl IterVisitor with fn visit_Visibility(env, visibility) {
+  IterVisitor::visit_Visibility(env.base(), visibility)
 }
 
 ///|
-impl IterVisitor with visit_Visibility_Pub(env, attr~, loc~) {
-  IterVisitorBase::visit_Visibility_Pub(env, attr~, loc~)
+impl IterVisitor with fn visit_Visibility_Pub(env, attr~, loc~) {
+  IterVisitor::visit_Visibility_Pub(env.base(), attr~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Visibility_Priv(env, loc~) {
-  IterVisitorBase::visit_Visibility_Priv(env, loc~)
+impl IterVisitor with fn visit_Visibility_Priv(env, loc~) {
+  IterVisitor::visit_Visibility_Priv(env.base(), loc~)
 }
 
 ///|
-impl IterVisitor with visit_Constant(env, constant) {
-  IterVisitorBase::visit_Constant(env, constant)
+impl IterVisitor with fn visit_Constant(env, constant) {
+  IterVisitor::visit_Constant(env.base(), constant)
 }
 
 ///|
-impl IterVisitor with visit_Label(env, label) {
-  IterVisitorBase::visit_Label(env, label)
+impl IterVisitor with fn visit_Label(env, label) {
+  IterVisitor::visit_Label(env.base(), label)
 }
 
 ///|
-impl IterVisitor with visit_ConstrName(env, constr_name) {
-  IterVisitorBase::visit_ConstrName(env, constr_name)
+impl IterVisitor with fn visit_ConstrName(env, constr_name) {
+  IterVisitor::visit_ConstrName(env.base(), constr_name)
 }
 
 ///|
-impl IterVisitor with visit_LongIdent(env, long_ident) {
-  IterVisitorBase::visit_LongIdent(env, long_ident)
+impl IterVisitor with fn visit_LongIdent(env, long_ident) {
+  IterVisitor::visit_LongIdent(env.base(), long_ident)
 }
 
 ///|
-impl IterVisitor with visit_LongIdent_Ident(env, name~) {
-  IterVisitorBase::visit_LongIdent_Ident(env, name~)
+impl IterVisitor with fn visit_LongIdent_Ident(env, name~) {
+  IterVisitor::visit_LongIdent_Ident(env.base(), name~)
 }
 
 ///|
-impl IterVisitor with visit_LongIdent_Dot(env, pkg~, id~) {
-  IterVisitorBase::visit_LongIdent_Dot(env, pkg~, id~)
+impl IterVisitor with fn visit_LongIdent_Dot(env, pkg~, id~) {
+  IterVisitor::visit_LongIdent_Dot(env.base(), pkg~, id~)
 }
 
 ///|
-impl IterVisitor with visit_TypeName(env, type_name) {
-  IterVisitorBase::visit_TypeName(env, type_name)
+impl IterVisitor with fn visit_TypeName(env, type_name) {
+  IterVisitor::visit_TypeName(env.base(), type_name)
 }
 
 ///|
-impl IterVisitor with visit_ConstrId(env, constr_id) {
-  IterVisitorBase::visit_ConstrId(env, constr_id)
+impl IterVisitor with fn visit_ConstrId(env, constr_id) {
+  IterVisitor::visit_ConstrId(env.base(), constr_id)
 }
 
 ///|
-impl IterVisitor with visit_Type(env, type_) {
-  IterVisitorBase::visit_Type(env, type_)
+impl IterVisitor with fn visit_Type(env, type_) {
+  IterVisitor::visit_Type(env.base(), type_)
 }
 
 ///|
-impl IterVisitor with visit_Type_Any(env, loc~) {
-  IterVisitorBase::visit_Type_Any(env, loc~)
+impl IterVisitor with fn visit_Type_Any(env, loc~) {
+  IterVisitor::visit_Type_Any(env.base(), loc~)
 }
 
 ///|
-impl IterVisitor with visit_Type_Arrow(env, args~, res~, err~, is_async~, loc~) {
-  IterVisitorBase::visit_Type_Arrow(env, args~, res~, err~, is_async~, loc~)
+impl IterVisitor with fn visit_Type_Arrow(
+  env,
+  args~,
+  res~,
+  err~,
+  is_async~,
+  nocancel_~,
+  loc~,
+) {
+  IterVisitor::visit_Type_Arrow(
+    env.base(),
+    args~,
+    res~,
+    err~,
+    is_async~,
+    nocancel_~,
+    loc~,
+  )
 }
 
 ///|
-impl IterVisitor with visit_Type_Tuple(env, tys~, loc~) {
-  IterVisitorBase::visit_Type_Tuple(env, tys~, loc~)
+impl IterVisitor with fn visit_Type_Tuple(env, tys~, loc~) {
+  IterVisitor::visit_Type_Tuple(env.base(), tys~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Type_Name(env, constr_id~, tys~, loc~) {
-  IterVisitorBase::visit_Type_Name(env, constr_id~, tys~, loc~)
+impl IterVisitor with fn visit_Type_Name(env, constr_id~, tys~, loc~) {
+  IterVisitor::visit_Type_Name(env.base(), constr_id~, tys~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Type_Option(env, ty~, loc~, question_loc~) {
-  IterVisitorBase::visit_Type_Option(env, ty~, loc~, question_loc~)
+impl IterVisitor with fn visit_Type_Option(env, ty~, loc~, question_loc~) {
+  IterVisitor::visit_Type_Option(env.base(), ty~, loc~, question_loc~)
 }
 
 ///|
-impl IterVisitor with visit_Type_Object(env, constr_id) {
-  IterVisitorBase::visit_Type_Object(env, constr_id)
+impl IterVisitor with fn visit_Type_Object(env, constr_id) {
+  IterVisitor::visit_Type_Object(env.base(), constr_id)
 }
 
 ///|
-impl IterVisitor with visit_ErrorType(env, error_type) {
-  IterVisitorBase::visit_ErrorType(env, error_type)
+impl IterVisitor with fn visit_ErrorType(env, error_type) {
+  IterVisitor::visit_ErrorType(env.base(), error_type)
 }
 
 ///|
-impl IterVisitor with visit_ErrorType_ErrorType(env, ty~) {
-  IterVisitorBase::visit_ErrorType_ErrorType(env, ty~)
+impl IterVisitor with fn visit_ErrorType_ErrorType(env, ty~) {
+  IterVisitor::visit_ErrorType_ErrorType(env.base(), ty~)
 }
 
 ///|
-impl IterVisitor with visit_ErrorType_DefaultErrorType(env, loc~) {
-  IterVisitorBase::visit_ErrorType_DefaultErrorType(env, loc~)
+impl IterVisitor with fn visit_ErrorType_DefaultErrorType(env, loc~) {
+  IterVisitor::visit_ErrorType_DefaultErrorType(env.base(), loc~)
 }
 
 ///|
-impl IterVisitor with visit_ErrorType_MaybeError(env, ty~) {
-  IterVisitorBase::visit_ErrorType_MaybeError(env, ty~)
+impl IterVisitor with fn visit_ErrorType_Noraise(env, loc~) {
+  IterVisitor::visit_ErrorType_Noraise(env.base(), loc~)
 }
 
 ///|
-impl IterVisitor with visit_ConstrParam(env, constr_param) {
-  IterVisitorBase::visit_ConstrParam(env, constr_param)
+impl IterVisitor with fn visit_ErrorType_MaybeError(env, ty~) {
+  IterVisitor::visit_ErrorType_MaybeError(env.base(), ty~)
 }
 
 ///|
-impl IterVisitor with visit_ConstrDecl(env, constr_decl) {
-  IterVisitorBase::visit_ConstrDecl(env, constr_decl)
+impl IterVisitor with fn visit_ConstrParam(env, constr_param) {
+  IterVisitor::visit_ConstrParam(env.base(), constr_param)
 }
 
 ///|
-impl IterVisitor with visit_ExceptionDecl(env, exception_decl) {
-  IterVisitorBase::visit_ExceptionDecl(env, exception_decl)
+impl IterVisitor with fn visit_ConstrDecl(env, constr_decl) {
+  IterVisitor::visit_ConstrDecl(env.base(), constr_decl)
 }
 
 ///|
-impl IterVisitor with visit_ExceptionDecl_SinglePayload(env, type_) {
-  IterVisitorBase::visit_ExceptionDecl_SinglePayload(env, type_)
+impl IterVisitor with fn visit_ExceptionDecl(env, exception_decl) {
+  IterVisitor::visit_ExceptionDecl(env.base(), exception_decl)
 }
 
 ///|
-impl IterVisitor with visit_ExceptionDecl_EnumPayload(env, constr_decls) {
-  IterVisitorBase::visit_ExceptionDecl_EnumPayload(env, constr_decls)
+impl IterVisitor with fn visit_ExceptionDecl_EnumPayload(env, constr_decls) {
+  IterVisitor::visit_ExceptionDecl_EnumPayload(env.base(), constr_decls)
 }
 
 ///|
-impl IterVisitor with visit_FieldName(env, field_name) {
-  IterVisitorBase::visit_FieldName(env, field_name)
+impl IterVisitor with fn visit_FieldName(env, field_name) {
+  IterVisitor::visit_FieldName(env.base(), field_name)
 }
 
 ///|
-impl IterVisitor with visit_FieldDecl(env, field_decl) {
-  IterVisitorBase::visit_FieldDecl(env, field_decl)
+impl IterVisitor with fn visit_FieldDecl(env, field_decl) {
+  IterVisitor::visit_FieldDecl(env.base(), field_decl)
 }
 
 ///|
-impl IterVisitor with visit_TypeDesc(env, type_desc) {
-  IterVisitorBase::visit_TypeDesc(env, type_desc)
+impl IterVisitor with fn visit_TypeDesc(env, type_desc) {
+  IterVisitor::visit_TypeDesc(env.base(), type_desc)
 }
 
 ///|
-impl IterVisitor with visit_TypeDesc_Newtype(env, type_) {
-  IterVisitorBase::visit_TypeDesc_Newtype(env, type_)
+impl IterVisitor with fn visit_TypeDesc_Error(env, exception_decl) {
+  IterVisitor::visit_TypeDesc_Error(env.base(), exception_decl)
 }
 
 ///|
-impl IterVisitor with visit_TypeDesc_Error(env, exception_decl) {
-  IterVisitorBase::visit_TypeDesc_Error(env, exception_decl)
+impl IterVisitor with fn visit_TypeDesc_Variant(env, constr_decls) {
+  IterVisitor::visit_TypeDesc_Variant(env.base(), constr_decls)
 }
 
 ///|
-impl IterVisitor with visit_TypeDesc_Variant(env, constr_decls) {
-  IterVisitorBase::visit_TypeDesc_Variant(env, constr_decls)
+impl IterVisitor with fn visit_TypeDesc_Record(env, fields~, constr_decl~) {
+  IterVisitor::visit_TypeDesc_Record(env.base(), fields~, constr_decl~)
 }
 
 ///|
-impl IterVisitor with visit_TypeDesc_Record(env, field_decls) {
-  IterVisitorBase::visit_TypeDesc_Record(env, field_decls)
+impl IterVisitor with fn visit_TypeDesc_TupleStruct(env, types) {
+  IterVisitor::visit_TypeDesc_TupleStruct(env.base(), types)
 }
 
 ///|
-impl IterVisitor with visit_TypeDesc_TupleStruct(env, types) {
-  IterVisitorBase::visit_TypeDesc_TupleStruct(env, types)
+impl IterVisitor with fn visit_TypeDesc_Alias(env, type_) {
+  IterVisitor::visit_TypeDesc_Alias(env.base(), type_)
 }
 
 ///|
-impl IterVisitor with visit_TypeDesc_Alias(env, type_) {
-  IterVisitorBase::visit_TypeDesc_Alias(env, type_)
+impl IterVisitor with fn visit_Hole(env, hole) {
+  IterVisitor::visit_Hole(env.base(), hole)
 }
 
 ///|
-impl IterVisitor with visit_Hole(env, hole) {
-  IterVisitorBase::visit_Hole(env, hole)
+impl IterVisitor with fn visit_ArgumentKind(env, argument_kind) {
+  IterVisitor::visit_ArgumentKind(env.base(), argument_kind)
 }
 
 ///|
-impl IterVisitor with visit_ArgumentKind(env, argument_kind) {
-  IterVisitorBase::visit_ArgumentKind(env, argument_kind)
+impl IterVisitor with fn visit_ArgumentKind_Labelled(env, label) {
+  IterVisitor::visit_ArgumentKind_Labelled(env.base(), label)
 }
 
 ///|
-impl IterVisitor with visit_ArgumentKind_Labelled(env, label) {
-  IterVisitorBase::visit_ArgumentKind_Labelled(env, label)
+impl IterVisitor with fn visit_ArgumentKind_LabelledPun(env, label) {
+  IterVisitor::visit_ArgumentKind_LabelledPun(env.base(), label)
 }
 
 ///|
-impl IterVisitor with visit_ArgumentKind_LabelledPun(env, label) {
-  IterVisitorBase::visit_ArgumentKind_LabelledPun(env, label)
-}
-
-///|
-impl IterVisitor with visit_ArgumentKind_LabelledOption(
+impl IterVisitor with fn visit_ArgumentKind_LabelledOption(
   env,
   label~,
   question_loc~,
 ) {
-  IterVisitorBase::visit_ArgumentKind_LabelledOption(env, label~, question_loc~)
-}
-
-///|
-impl IterVisitor with visit_ArgumentKind_LabelledOptionPun(
-  env,
-  label~,
-  question_loc~,
-) {
-  IterVisitorBase::visit_ArgumentKind_LabelledOptionPun(
-    env,
+  IterVisitor::visit_ArgumentKind_LabelledOption(
+    env.base(),
     label~,
     question_loc~,
   )
 }
 
 ///|
-impl IterVisitor with visit_FnKind(env, fn_kind) {
-  IterVisitorBase::visit_FnKind(env, fn_kind)
+impl IterVisitor with fn visit_ArgumentKind_LabelledOptionPun(
+  env,
+  label~,
+  question_loc~,
+) {
+  IterVisitor::visit_ArgumentKind_LabelledOptionPun(
+    env.base(),
+    label~,
+    question_loc~,
+  )
 }
 
 ///|
-impl IterVisitor with visit_Group(env, group) {
-  IterVisitorBase::visit_Group(env, group)
+impl IterVisitor with fn visit_FnKind(env, fn_kind) {
+  IterVisitor::visit_FnKind(env.base(), fn_kind)
 }
 
 ///|
-impl IterVisitor with visit_TrailingMark(env, trailing_mark) {
-  IterVisitorBase::visit_TrailingMark(env, trailing_mark)
+impl IterVisitor with fn visit_Group(env, group) {
+  IterVisitor::visit_Group(env.base(), group)
 }
 
 ///|
-impl IterVisitor with visit_ApplyAttr(env, apply_attr) {
-  IterVisitorBase::visit_ApplyAttr(env, apply_attr)
+impl IterVisitor with fn visit_TrailingMark(env, trailing_mark) {
+  IterVisitor::visit_TrailingMark(env.base(), trailing_mark)
 }
 
 ///|
-impl IterVisitor with visit_TypeVarConstraint(env, type_var_constraint) {
-  IterVisitorBase::visit_TypeVarConstraint(env, type_var_constraint)
+impl IterVisitor with fn visit_TypeVarConstraint(env, type_var_constraint) {
+  IterVisitor::visit_TypeVarConstraint(env.base(), type_var_constraint)
 }
 
 ///|
-impl IterVisitor with visit_TypeVarBinder(env, type_var_binder) {
-  IterVisitorBase::visit_TypeVarBinder(env, type_var_binder)
+impl IterVisitor with fn visit_TypeVarBinder(env, type_var_binder) {
+  IterVisitor::visit_TypeVarBinder(env.base(), type_var_binder)
 }
 
 ///|
-impl IterVisitor with visit_TypeDeclBinder(env, type_decl_binder) {
-  IterVisitorBase::visit_TypeDeclBinder(env, type_decl_binder)
+impl IterVisitor with fn visit_TypeDeclBinder(env, type_decl_binder) {
+  IterVisitor::visit_TypeDeclBinder(env.base(), type_decl_binder)
 }
 
 ///|
-impl IterVisitor with visit_Binder(env, binder) {
-  IterVisitorBase::visit_Binder(env, binder)
+impl IterVisitor with fn visit_Binder(env, binder) {
+  IterVisitor::visit_Binder(env.base(), binder)
 }
 
 ///|
-impl IterVisitor with visit_Var(env, var_) {
-  IterVisitorBase::visit_Var(env, var_)
+impl IterVisitor with fn visit_Var(env, var_) {
+  IterVisitor::visit_Var(env.base(), var_)
 }
 
 ///|
-impl IterVisitor with visit_ConstructorExtraInfo(env, constructor_extra_info) {
-  IterVisitorBase::visit_ConstructorExtraInfo(env, constructor_extra_info)
+impl IterVisitor with fn visit_ConstructorExtraInfo(env, constructor_extra_info) {
+  IterVisitor::visit_ConstructorExtraInfo(env.base(), constructor_extra_info)
 }
 
 ///|
-impl IterVisitor with visit_ConstructorExtraInfo_TypeName(env, type_name) {
-  IterVisitorBase::visit_ConstructorExtraInfo_TypeName(env, type_name)
+impl IterVisitor with fn visit_ConstructorExtraInfo_TypeName(env, type_name) {
+  IterVisitor::visit_ConstructorExtraInfo_TypeName(env.base(), type_name)
 }
 
 ///|
-impl IterVisitor with visit_ConstructorExtraInfo_Package(env, package_) {
-  IterVisitorBase::visit_ConstructorExtraInfo_Package(env, package_)
+impl IterVisitor with fn visit_ConstructorExtraInfo_Package(env, package_) {
+  IterVisitor::visit_ConstructorExtraInfo_Package(env.base(), package_)
 }
 
 ///|
-impl IterVisitor with visit_Constructor(env, constructor_) {
-  IterVisitorBase::visit_Constructor(env, constructor_)
+impl IterVisitor with fn visit_Constructor(env, constructor_) {
+  IterVisitor::visit_Constructor(env.base(), constructor_)
 }
 
 ///|
-impl IterVisitor with visit_Accessor(env, accessor) {
-  IterVisitorBase::visit_Accessor(env, accessor)
+impl IterVisitor with fn visit_Accessor(env, accessor) {
+  IterVisitor::visit_Accessor(env.base(), accessor)
 }
 
 ///|
-impl IterVisitor with visit_Accessor_Label(env, label) {
-  IterVisitorBase::visit_Accessor_Label(env, label)
+impl IterVisitor with fn visit_Accessor_Label(env, label) {
+  IterVisitor::visit_Accessor_Label(env.base(), label)
 }
 
 ///|
-impl IterVisitor with visit_Accessor_Index(env, tuple_index~, loc~) {
-  IterVisitorBase::visit_Accessor_Index(env, tuple_index~, loc~)
+impl IterVisitor with fn visit_Accessor_Index(env, tuple_index~, loc~) {
+  IterVisitor::visit_Accessor_Index(env.base(), tuple_index~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Accessor_Newtype(env, loc~) {
-  IterVisitorBase::visit_Accessor_Newtype(env, loc~)
+impl IterVisitor with fn visit_Accessor_Newtype(env, loc~) {
+  IterVisitor::visit_Accessor_Newtype(env.base(), loc~)
 }
 
 ///|
-impl IterVisitor with visit_AliasTarget(env, alias_target) {
-  IterVisitorBase::visit_AliasTarget(env, alias_target)
+impl IterVisitor with fn visit_AliasTarget(env, alias_target) {
+  IterVisitor::visit_AliasTarget(env.base(), alias_target)
 }
 
 ///|
-impl IterVisitor with visit_Argument(env, argument) {
-  IterVisitorBase::visit_Argument(env, argument)
+impl IterVisitor with fn visit_Argument(env, argument) {
+  IterVisitor::visit_Argument(env.base(), argument)
 }
 
 ///|
-impl IterVisitor with visit_Parameter(env, parameter) {
-  IterVisitorBase::visit_Parameter(env, parameter)
+impl IterVisitor with fn visit_Parameter(env, parameter) {
+  IterVisitor::visit_Parameter(env.base(), parameter)
 }
 
 ///|
-impl IterVisitor with visit_Parameter_DiscardPositional(env, ty~, loc~) {
-  IterVisitorBase::visit_Parameter_DiscardPositional(env, ty~, loc~)
+impl IterVisitor with fn visit_Parameter_DiscardPositional(env, ty~, loc~) {
+  IterVisitor::visit_Parameter_DiscardPositional(env.base(), ty~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Parameter_Positional(env, binder~, ty~) {
-  IterVisitorBase::visit_Parameter_Positional(env, binder~, ty~)
+impl IterVisitor with fn visit_Parameter_Positional(env, binder~, ty~) {
+  IterVisitor::visit_Parameter_Positional(env.base(), binder~, ty~)
 }
 
 ///|
-impl IterVisitor with visit_Parameter_Labelled(env, binder~, ty~) {
-  IterVisitorBase::visit_Parameter_Labelled(env, binder~, ty~)
+impl IterVisitor with fn visit_Parameter_Labelled(env, binder~, ty~) {
+  IterVisitor::visit_Parameter_Labelled(env.base(), binder~, ty~)
 }
 
 ///|
-impl IterVisitor with visit_Parameter_Optional(env, binder~, default~, ty~) {
-  IterVisitorBase::visit_Parameter_Optional(env, binder~, default~, ty~)
+impl IterVisitor with fn visit_Parameter_Optional(env, binder~, default~, ty~) {
+  IterVisitor::visit_Parameter_Optional(env.base(), binder~, default~, ty~)
 }
 
 ///|
-impl IterVisitor with visit_Parameter_QuestionOptional(env, binder~, ty~) {
-  IterVisitorBase::visit_Parameter_QuestionOptional(env, binder~, ty~)
+impl IterVisitor with fn visit_Parameter_QuestionOptional(env, binder~, ty~) {
+  IterVisitor::visit_Parameter_QuestionOptional(env.base(), binder~, ty~)
 }
 
 ///|
-impl IterVisitor with visit_Case(env, case) {
-  IterVisitorBase::visit_Case(env, case)
+impl IterVisitor with fn visit_Case(env, case) {
+  IterVisitor::visit_Case(env.base(), case)
 }
 
 ///|
-impl IterVisitor with visit_SpreadableElem(env, spreadable_elem) {
-  IterVisitorBase::visit_SpreadableElem(env, spreadable_elem)
+impl IterVisitor with fn visit_SpreadableElem(env, spreadable_elem) {
+  IterVisitor::visit_SpreadableElem(env.base(), spreadable_elem)
 }
 
 ///|
-impl IterVisitor with visit_SpreadableElem_Regular(env, expr) {
-  IterVisitorBase::visit_SpreadableElem_Regular(env, expr)
+impl IterVisitor with fn visit_SpreadableElem_Regular(env, expr) {
+  IterVisitor::visit_SpreadableElem_Regular(env.base(), expr)
 }
 
 ///|
-impl IterVisitor with visit_SpreadableElem_Spread(env, expr~, loc~) {
-  IterVisitorBase::visit_SpreadableElem_Spread(env, expr~, loc~)
+impl IterVisitor with fn visit_SpreadableElem_Spread(env, expr~, loc~) {
+  IterVisitor::visit_SpreadableElem_Spread(env.base(), expr~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_MapExprElem(env, map_pat_elem) {
-  IterVisitorBase::visit_MapExprElem(env, map_pat_elem)
+impl IterVisitor with fn visit_MapExprElem(env, map_pat_elem) {
+  IterVisitor::visit_MapExprElem(env.base(), map_pat_elem)
 }
 
 ///|
-impl IterVisitor with visit_StaticAssertion(env, static_assertion) {
-  IterVisitorBase::visit_StaticAssertion(env, static_assertion)
+impl IterVisitor with fn visit_StaticAssertion(env, static_assertion) {
+  IterVisitor::visit_StaticAssertion(env.base(), static_assertion)
 }
 
 ///|
-impl IterVisitor with visit_Func(env, func) {
-  IterVisitorBase::visit_Func(env, func)
+impl IterVisitor with fn visit_Func(env, func) {
+  IterVisitor::visit_Func(env.base(), func)
 }
 
 ///|
-impl IterVisitor with visit_FieldDef(env, field_def) {
-  IterVisitorBase::visit_FieldDef(env, field_def)
+impl IterVisitor with fn visit_FieldDef(env, field_def) {
+  IterVisitor::visit_FieldDef(env.base(), field_def)
 }
 
 ///|
-impl IterVisitor with visit_InterpElem(env, interp_elem) {
-  IterVisitorBase::visit_InterpElem(env, interp_elem)
+impl IterVisitor with fn visit_InterpElem(env, interp_elem) {
+  IterVisitor::visit_InterpElem(env.base(), interp_elem)
 }
 
 ///|
-impl IterVisitor with visit_InterpElem_Literal(env, repr~, loc~) {
-  IterVisitorBase::visit_InterpElem_Literal(env, repr~, loc~)
+impl IterVisitor with fn visit_InterpElem_Literal(env, repr~, loc~) {
+  IterVisitor::visit_InterpElem_Literal(env.base(), repr~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_InterpElem_Expr(env, expr~, loc~) {
-  IterVisitorBase::visit_InterpElem_Expr(env, expr~, loc~)
+impl IterVisitor with fn visit_InterpElem_Expr(env, expr~, loc~) {
+  IterVisitor::visit_InterpElem_Expr(env.base(), expr~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_InterpElem_Source(env, interp_source) {
-  IterVisitorBase::visit_InterpElem_Source(env, interp_source)
+impl IterVisitor with fn visit_InterpElem_Source(env, interp_source) {
+  IterVisitor::visit_InterpElem_Source(env.base(), interp_source)
 }
 
 ///|
-impl IterVisitor with visit_MultilineStringElem(env, multiline_string_elem) {
-  IterVisitorBase::visit_MultilineStringElem(env, multiline_string_elem)
+impl IterVisitor with fn visit_MultilineStringElem(env, multiline_string_elem) {
+  IterVisitor::visit_MultilineStringElem(env.base(), multiline_string_elem)
 }
 
 ///|
-impl IterVisitor with visit_MultilineStringElem_String(env, string_val) {
-  IterVisitorBase::visit_MultilineStringElem_String(env, string_val)
+impl IterVisitor with fn visit_MultilineStringElem_String(env, string_val) {
+  IterVisitor::visit_MultilineStringElem_String(env.base(), string_val)
 }
 
 ///|
-impl IterVisitor with visit_MultilineStringElem_Interp(env, interp_elems) {
-  IterVisitorBase::visit_MultilineStringElem_Interp(env, interp_elems)
+impl IterVisitor with fn visit_MultilineStringElem_Interp(env, interp_elems) {
+  IterVisitor::visit_MultilineStringElem_Interp(env.base(), interp_elems)
 }
 
 ///|
-impl IterVisitor with visit_TryOperatorKind(env, try_operator_kind) {
-  IterVisitorBase::visit_TryOperatorKind(env, try_operator_kind)
+impl IterVisitor with fn visit_TryOperatorKind(env, try_operator_kind) {
+  IterVisitor::visit_TryOperatorKind(env.base(), try_operator_kind)
 }
 
 ///|
-impl IterVisitor with visit_DotDotBinder(env, dot_dot_binder) {
-  IterVisitorBase::visit_DotDotBinder(env, dot_dot_binder)
+impl IterVisitor with fn visit_DotDotBinder(env, dot_dot_binder) {
+  IterVisitor::visit_DotDotBinder(env.base(), dot_dot_binder)
 }
 
 ///|
-impl IterVisitor with visit_DotDotBinder_BinderAs(env, binder) {
-  IterVisitorBase::visit_DotDotBinder_BinderAs(env, binder)
+impl IterVisitor with fn visit_DotDotBinder_BinderAs(env, binder) {
+  IterVisitor::visit_DotDotBinder_BinderAs(env.base(), binder)
 }
 
 ///|
-impl IterVisitor with visit_DotDotBinder_Binder(env, binder) {
-  IterVisitorBase::visit_DotDotBinder_Binder(env, binder)
+impl IterVisitor with fn visit_DotDotBinder_Binder(env, binder) {
+  IterVisitor::visit_DotDotBinder_Binder(env.base(), binder)
 }
 
 ///|
-impl IterVisitor with visit_ArrayPattern(env, array_pattern) {
-  IterVisitorBase::visit_ArrayPattern(env, array_pattern)
+impl IterVisitor with fn visit_ArrayPattern(env, array_pattern) {
+  IterVisitor::visit_ArrayPattern(env.base(), array_pattern)
 }
 
 ///|
-impl IterVisitor with visit_ArrayPattern_Pattern(env, pattern) {
-  IterVisitorBase::visit_ArrayPattern_Pattern(env, pattern)
+impl IterVisitor with fn visit_ArrayPattern_Pattern(env, pattern) {
+  IterVisitor::visit_ArrayPattern_Pattern(env.base(), pattern)
 }
 
 ///|
-impl IterVisitor with visit_ArrayPattern_StringSpread(env, str~, loc~) {
-  IterVisitorBase::visit_ArrayPattern_StringSpread(env, str~, loc~)
+impl IterVisitor with fn visit_ArrayPattern_StringSpread(env, str~, loc~) {
+  IterVisitor::visit_ArrayPattern_StringSpread(env.base(), str~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_ArrayPattern_BytesSpread(env, bytes~, loc~) {
-  IterVisitorBase::visit_ArrayPattern_BytesSpread(env, bytes~, loc~)
+impl IterVisitor with fn visit_ArrayPattern_BytesSpread(env, bytes~, loc~) {
+  IterVisitor::visit_ArrayPattern_BytesSpread(env.base(), bytes~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_ArrayPattern_ConstSpread(env, binder~, pkg~, loc~) {
-  IterVisitorBase::visit_ArrayPattern_ConstSpread(env, binder~, pkg~, loc~)
+impl IterVisitor with fn visit_ArrayPattern_ConstSpread(
+  env,
+  binder~,
+  pkg~,
+  loc~,
+) {
+  IterVisitor::visit_ArrayPattern_ConstSpread(env.base(), binder~, pkg~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_ArrayPatterns(env, array_patterns) {
-  IterVisitorBase::visit_ArrayPatterns(env, array_patterns)
+impl IterVisitor with fn visit_ArrayPatterns(env, array_patterns) {
+  IterVisitor::visit_ArrayPatterns(env.base(), array_patterns)
 }
 
 ///|
-impl IterVisitor with visit_ArrayPatterns_Closed(env, array_patterns) {
-  IterVisitorBase::visit_ArrayPatterns_Closed(env, array_patterns)
+impl IterVisitor with fn visit_ArrayPatterns_Closed(env, array_patterns) {
+  IterVisitor::visit_ArrayPatterns_Closed(env.base(), array_patterns)
 }
 
 ///|
-impl IterVisitor with visit_ArrayPatterns_Open(
+impl IterVisitor with fn visit_ArrayPatterns_Open(
   env,
   prefix_patterns,
   suffix_patterns,
   dot_dot_binder,
 ) {
-  IterVisitorBase::visit_ArrayPatterns_Open(
-    env, prefix_patterns, suffix_patterns, dot_dot_binder,
+  IterVisitor::visit_ArrayPatterns_Open(
+    env.base(),
+    prefix_patterns,
+    suffix_patterns,
+    dot_dot_binder,
   )
 }
 
 ///|
-impl IterVisitor with visit_FieldPat(env, field_pat) {
-  IterVisitorBase::visit_FieldPat(env, field_pat)
+impl IterVisitor with fn visit_WhereClause(env, where_clause) {
+  IterVisitor::visit_WhereClause(env.base(), where_clause)
 }
 
 ///|
-impl IterVisitor with visit_ConstrPatArg(env, constr_pat_arg) {
-  IterVisitorBase::visit_ConstrPatArg(env, constr_pat_arg)
+impl IterVisitor with fn visit_FieldPat(env, field_pat) {
+  IterVisitor::visit_FieldPat(env.base(), field_pat)
 }
 
 ///|
-impl IterVisitor with visit_MapPatElem(env, map_pat_elem) {
-  IterVisitorBase::visit_MapPatElem(env, map_pat_elem)
+impl IterVisitor with fn visit_ConstrPatArg(env, constr_pat_arg) {
+  IterVisitor::visit_ConstrPatArg(env.base(), constr_pat_arg)
 }
 
 ///|
-impl IterVisitor with visit_RangeKind(env, kind) {
-  IterVisitorBase::visit_RangeKind(env, kind)
+impl IterVisitor with fn visit_MapPatElem(env, map_pat_elem) {
+  IterVisitor::visit_MapPatElem(env.base(), map_pat_elem)
 }
 
 ///|
-impl IterVisitor with visit_Pattern(env, pattern) {
-  IterVisitorBase::visit_Pattern(env, pattern)
+impl IterVisitor with fn visit_RangeKind(env, kind) {
+  IterVisitor::visit_RangeKind(env.base(), kind)
 }
 
 ///|
-impl IterVisitor with visit_Pattern_Alias(env, pat~, alias_~, loc~) {
-  IterVisitorBase::visit_Pattern_Alias(env, pat~, alias_~, loc~)
+impl IterVisitor with fn visit_Pattern(env, pattern) {
+  IterVisitor::visit_Pattern(env.base(), pattern)
 }
 
 ///|
-impl IterVisitor with visit_Pattern_Any(env, loc~) {
-  IterVisitorBase::visit_Pattern_Any(env, loc~)
+impl IterVisitor with fn visit_Pattern_Alias(env, pat~, alias_~, loc~) {
+  IterVisitor::visit_Pattern_Alias(env.base(), pat~, alias_~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Pattern_Array(env, pats~, loc~) {
-  IterVisitorBase::visit_Pattern_Array(env, pats~, loc~)
+impl IterVisitor with fn visit_Pattern_Any(env, loc~) {
+  IterVisitor::visit_Pattern_Any(env.base(), loc~)
 }
 
 ///|
-impl IterVisitor with visit_Pattern_Constant(env, c~, loc~) {
-  IterVisitorBase::visit_Pattern_Constant(env, c~, loc~)
+impl IterVisitor with fn visit_Pattern_Array(env, pats~, loc~) {
+  IterVisitor::visit_Pattern_Array(env.base(), pats~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Pattern_Constraint(env, pat~, ty~, loc~) {
-  IterVisitorBase::visit_Pattern_Constraint(env, pat~, ty~, loc~)
+impl IterVisitor with fn visit_Pattern_Constant(env, c~, loc~) {
+  IterVisitor::visit_Pattern_Constant(env.base(), c~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Pattern_Constr(env, constr~, args~, is_open~, loc~) {
-  IterVisitorBase::visit_Pattern_Constr(env, constr~, args~, is_open~, loc~)
+impl IterVisitor with fn visit_Pattern_Constraint(env, pat~, ty~, loc~) {
+  IterVisitor::visit_Pattern_Constraint(env.base(), pat~, ty~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Pattern_Or(env, pat1~, pat2~, loc~) {
-  IterVisitorBase::visit_Pattern_Or(env, pat1~, pat2~, loc~)
+impl IterVisitor with fn visit_Pattern_Constr(
+  env,
+  constr~,
+  args~,
+  is_open~,
+  loc~,
+) {
+  IterVisitor::visit_Pattern_Constr(env.base(), constr~, args~, is_open~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Pattern_Tuple(env, pats~, loc~) {
-  IterVisitorBase::visit_Pattern_Tuple(env, pats~, loc~)
+impl IterVisitor with fn visit_Pattern_ConstrAny(env, type_name~, loc~) {
+  IterVisitor::visit_Pattern_ConstrAny(env.base(), type_name~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Pattern_Var(env, binder) {
-  IterVisitorBase::visit_Pattern_Var(env, binder)
+impl IterVisitor with fn visit_Pattern_ConstrUnknown(env, type_name~, loc~) {
+  IterVisitor::visit_Pattern_ConstrUnknown(env.base(), type_name~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Pattern_Record(env, fields~, is_closed~, loc~) {
-  IterVisitorBase::visit_Pattern_Record(env, fields~, is_closed~, loc~)
+impl IterVisitor with fn visit_Pattern_Or(env, pat1~, pat2~, loc~) {
+  IterVisitor::visit_Pattern_Or(env.base(), pat1~, pat2~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Pattern_Map(env, elems~, is_closed~, loc~) {
-  IterVisitorBase::visit_Pattern_Map(env, elems~, is_closed~, loc~)
+impl IterVisitor with fn visit_Pattern_Tuple(env, pats~, loc~) {
+  IterVisitor::visit_Pattern_Tuple(env.base(), pats~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_Pattern_Range(env, lhs~, rhs~, kind~, loc~) {
-  IterVisitorBase::visit_Pattern_Range(env, lhs~, rhs~, kind~, loc~)
+impl IterVisitor with fn visit_Pattern_Var(env, binder) {
+  IterVisitor::visit_Pattern_Var(env.base(), binder)
 }
 
 ///|
-impl IterVisitor with visit_Pattern_SpecialConstr(env, binder~, args~, loc~) {
-  IterVisitorBase::visit_Pattern_SpecialConstr(env, binder~, args~, loc~)
+impl IterVisitor with fn visit_Pattern_Record(env, fields~, is_closed~, loc~) {
+  IterVisitor::visit_Pattern_Record(env.base(), fields~, is_closed~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_LocalTypeDecl(env, local_type_decl) {
-  IterVisitorBase::visit_LocalTypeDecl(env, local_type_decl)
+impl IterVisitor with fn visit_Pattern_Map(env, elems~, is_closed~, loc~) {
+  IterVisitor::visit_Pattern_Map(env.base(), elems~, is_closed~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_DerivingDirective(env, deriving_directive) {
-  IterVisitorBase::visit_DerivingDirective(env, deriving_directive)
+impl IterVisitor with fn visit_Pattern_Range(env, lhs~, rhs~, kind~, loc~) {
+  IterVisitor::visit_Pattern_Range(env.base(), lhs~, rhs~, kind~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_TypeDecl(env, type_decl) {
-  IterVisitorBase::visit_TypeDecl(env, type_decl)
+impl IterVisitor with fn visit_Pattern_With(env, pat~, bindings~, loc~) {
+  IterVisitor::visit_Pattern_With(env.base(), pat~, bindings~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_FuncStubs(env, func_stubs) {
-  IterVisitorBase::visit_FuncStubs(env, func_stubs)
+impl IterVisitor with fn visit_Pattern_SpecialConstr(env, binder~, args~, loc~) {
+  IterVisitor::visit_Pattern_SpecialConstr(env.base(), binder~, args~, loc~)
 }
 
 ///|
-impl IterVisitor with visit_FuncStubs_Import(
+impl IterVisitor with fn visit_DerivingDirective(env, deriving_directive) {
+  IterVisitor::visit_DerivingDirective(env.base(), deriving_directive)
+}
+
+///|
+impl IterVisitor with fn visit_TypeDecl(env, type_decl) {
+  IterVisitor::visit_TypeDecl(env.base(), type_decl)
+}
+
+///|
+impl IterVisitor with fn visit_FuncStubs(env, func_stubs) {
+  IterVisitor::visit_FuncStubs(env.base(), func_stubs)
+}
+
+///|
+impl IterVisitor with fn visit_FuncStubs_Import(
   env,
   module_name~,
   func_name~,
   language~,
 ) {
-  IterVisitorBase::visit_FuncStubs_Import(
-    env,
+  IterVisitor::visit_FuncStubs_Import(
+    env.base(),
     module_name~,
     func_name~,
     language~,
@@ -2033,85 +2098,68 @@ impl IterVisitor with visit_FuncStubs_Import(
 }
 
 ///|
-impl IterVisitor with visit_FuncStubs_Embedded(env, language~, code~) {
-  IterVisitorBase::visit_FuncStubs_Embedded(env, language~, code~)
+impl IterVisitor with fn visit_FuncStubs_Embedded(env, language~, code~) {
+  IterVisitor::visit_FuncStubs_Embedded(env.base(), language~, code~)
 }
 
 ///|
-impl IterVisitor with visit_EmbeddedCode(env, embedded_code) {
-  IterVisitorBase::visit_EmbeddedCode(env, embedded_code)
+impl IterVisitor with fn visit_EmbeddedCode(env, embedded_code) {
+  IterVisitor::visit_EmbeddedCode(env.base(), embedded_code)
 }
 
 ///|
-impl IterVisitor with visit_EmbeddedCode_CodeString(env, string_literal) {
-  IterVisitorBase::visit_EmbeddedCode_CodeString(env, string_literal)
+impl IterVisitor with fn visit_EmbeddedCode_CodeString(env, string_literal) {
+  IterVisitor::visit_EmbeddedCode_CodeString(env.base(), string_literal)
 }
 
 ///|
-impl IterVisitor with visit_EmbeddedCode_CodeMultilineString(env, strings) {
-  IterVisitorBase::visit_EmbeddedCode_CodeMultilineString(env, strings)
+impl IterVisitor with fn visit_EmbeddedCode_CodeMultilineString(env, strings) {
+  IterVisitor::visit_EmbeddedCode_CodeMultilineString(env.base(), strings)
 }
 
 ///|
-impl IterVisitor with visit_DeclBody(env, decl_body) {
-  IterVisitorBase::visit_DeclBody(env, decl_body)
+impl IterVisitor with fn visit_DeclBody(env, decl_body) {
+  IterVisitor::visit_DeclBody(env.base(), decl_body)
 }
 
 ///|
-impl IterVisitor with visit_DeclBody_DeclBody(env, local_types~, expr~) {
-  IterVisitorBase::visit_DeclBody_DeclBody(env, local_types~, expr~)
+impl IterVisitor with fn visit_DeclBody_DeclBody(env, expr~) {
+  IterVisitor::visit_DeclBody_DeclBody(env.base(), expr~)
 }
 
 ///|
-impl IterVisitor with visit_DeclBody_DeclStubs(env, func_stubs) {
-  IterVisitorBase::visit_DeclBody_DeclStubs(env, func_stubs)
+impl IterVisitor with fn visit_DeclBody_DeclStubs(env, func_stubs) {
+  IterVisitor::visit_DeclBody_DeclStubs(env.base(), func_stubs)
 }
 
 ///|
-impl IterVisitor with visit_FunDecl(env, fun_decl) {
-  IterVisitorBase::visit_FunDecl(env, fun_decl)
+impl IterVisitor with fn visit_FunDecl(env, fun_decl) {
+  IterVisitor::visit_FunDecl(env.base(), fun_decl)
 }
 
 ///|
-impl IterVisitor with visit_TraitMethodDecl(env, trait_method_decl) {
-  IterVisitorBase::visit_TraitMethodDecl(env, trait_method_decl)
+impl IterVisitor with fn visit_TraitMethodDecl(env, trait_method_decl) {
+  IterVisitor::visit_TraitMethodDecl(env.base(), trait_method_decl)
 }
 
 ///|
-impl IterVisitor with visit_TraitDecl(env, trait_decl) {
-  IterVisitorBase::visit_TraitDecl(env, trait_decl)
+impl IterVisitor with fn visit_TraitDecl(env, trait_decl) {
+  IterVisitor::visit_TraitDecl(env.base(), trait_decl)
 }
 
 ///|
-impl IterVisitor with visit_Expr_IsLexMatch(
+impl IterVisitor with fn visit_Expr_LexScan(
   env,
-  expr~ : Expr,
-  strategy~,
-  pat~,
-  pat_loc~,
-  loc~,
-) {
-  IterVisitorBase::visit_Expr_IsLexMatch(
-    env,
-    expr~,
-    strategy~,
-    pat~,
-    pat_loc~,
-    loc~,
-  )
-}
-
-///|
-impl IterVisitor with visit_Expr_LexMatch(
-  env,
+  streaming~,
   strategy~,
   expr~,
   match_loc~,
   cases~,
   loc~,
 ) {
-  IterVisitorBase::visit_Expr_LexMatch(
-    env,
+  IterVisitor::visit_Expr_LexScan(
+    env.base(),
+    streaming~,
     strategy~,
     expr~,
     match_loc~,
@@ -2121,60 +2169,35 @@ impl IterVisitor with visit_Expr_LexMatch(
 }
 
 ///|
-impl IterVisitor with visit_LexCase(env, lex_case) {
-  IterVisitorBase::visit_LexCase(env, lex_case)
+impl IterVisitor with fn visit_LexScanCase(env, lex_scan_case) {
+  IterVisitor::visit_LexScanCase(env.base(), lex_scan_case)
 }
 
 ///|
-impl IterVisitor with visit_LexTopPattern(env, lex_top_pattern) {
-  IterVisitorBase::visit_LexTopPattern(env, lex_top_pattern)
+impl IterVisitor with fn visit_LexScanCasePattern(env, lex_scan_case_pattern) {
+  IterVisitor::visit_LexScanCasePattern(env.base(), lex_scan_case_pattern)
 }
 
 ///|
-impl IterVisitor with visit_LexTopPattern_Pattern(env, lex_pattern) {
-  IterVisitorBase::visit_LexTopPattern_Pattern(env, lex_pattern)
+impl IterVisitor with fn visit_LexScanCasePattern_Pattern(env, regex_pattern) {
+  IterVisitor::visit_LexScanCasePattern_Pattern(env.base(), regex_pattern)
 }
 
 ///|
-impl IterVisitor with visit_LexTopPattern_Binder(env, binder) {
-  IterVisitorBase::visit_LexTopPattern_Binder(env, binder)
+impl IterVisitor with fn visit_LexScanCasePattern_Binder(env, binder) {
+  IterVisitor::visit_LexScanCasePattern_Binder(env.base(), binder)
 }
 
 ///|
-impl IterVisitor with visit_LexTopPattern_Wildcard(env, loc~) {
-  IterVisitorBase::visit_LexTopPattern_Wildcard(env, loc~)
-}
-
-///|
-impl IterVisitor with visit_LexPattern(env, lex_pattern) {
-  IterVisitorBase::visit_LexPattern(env, lex_pattern)
-}
-
-///|
-impl IterVisitor with visit_LexPattern_Regex(env, lit~, loc~) {
-  IterVisitorBase::visit_LexPattern_Regex(env, lit~, loc~)
-}
-
-///|
-impl IterVisitor with visit_LexPattern_RegexInterp(env, elems~, loc~) {
-  IterVisitorBase::visit_LexPattern_RegexInterp(env, elems~, loc~)
-}
-
-///|
-impl IterVisitor with visit_LexPattern_Alias(env, pat~, binder~, loc~) {
-  IterVisitorBase::visit_LexPattern_Alias(env, pat~, binder~, loc~)
-}
-
-///|
-impl IterVisitor with visit_LexPattern_Sequence(env, pats~, loc~) {
-  IterVisitorBase::visit_LexPattern_Sequence(env, pats~, loc~)
+impl IterVisitor with fn visit_LexScanCasePattern_Wildcard(env, loc~) {
+  IterVisitor::visit_LexScanCasePattern_Wildcard(env.base(), loc~)
 }
 
 ///|
 pub struct IterVisitorBase[T](T)
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Impl(
   env,
   impl_,
 ) {
@@ -2192,7 +2215,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl(
       vis~,
       attrs~,
       loc~,
-      doc~
+      doc~,
     ) =>
       env.0.visit_Impl_TopView(
         quantifiers~,
@@ -2213,54 +2236,46 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl(
       self_ty~,
       trait_~,
       method_name~,
-      has_error~,
       quantifiers~,
+      method_quantifiers~,
       params~,
       ret_ty~,
       err_ty~,
+      nocancel_~,
       body~,
       vis~,
       loc~,
       attrs~,
-      doc~
+      doc~,
     ) =>
       env.0.visit_Impl_TopImpl(
         self_ty~,
         trait_~,
         method_name~,
-        has_error~,
         quantifiers~,
+        method_quantifiers~,
         params~,
         ret_ty~,
         err_ty~,
+        nocancel_~,
         body~,
         vis~,
         loc~,
         attrs~,
         doc~,
       )
-    TopBatchTraitAlias(pkg~, targets~, vis~, loc~, attrs~, is_list~, doc~) =>
-      env.0.visit_Impl_TopBatchTraitAlias(
-        pkg~,
-        targets~,
-        vis~,
-        loc~,
-        attrs~,
-        is_list~,
-        doc~,
-      )
-    TopBatchTypeAlias(pkg~, targets~, vis~, loc~, attrs~, is_list~, doc~) =>
-      env.0.visit_Impl_TopBatchTypeAlias(
-        pkg~,
-        targets~,
-        vis~,
-        loc~,
-        attrs~,
-        is_list~,
-        doc~,
-      )
     TopTrait(trait_decl) => env.0.visit_Impl_TopTrait(trait_decl)
-    TopLetDef(binder~, ty~, expr~, vis~, is_constant~, loc~, attrs~, doc~) =>
+    TopLetDef(
+      binder~,
+      ty~,
+      expr~,
+      vis~,
+      is_constant~,
+      loc~,
+      attrs~,
+      doc~,
+      is_declare~,
+    ) =>
       env.0.visit_Impl_TopLetDef(
         binder~,
         ty~,
@@ -2270,35 +2285,33 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl(
         loc~,
         attrs~,
         doc~,
+        is_declare~,
       )
-    TopFuncAlias(pkg~, type_name~, targets~, vis~, attrs~, is_list~, doc~, loc~) =>
-      env.0.visit_Impl_TopFuncAlias(
-        pkg~,
-        type_name~,
-        targets~,
-        vis~,
-        attrs~,
-        is_list~,
-        doc~,
-        loc~,
-      )
-    TopFuncDef(fun_decl~, decl_body~, loc~) =>
-      env.0.visit_Impl_TopFuncDef(fun_decl~, decl_body~, loc~)
+    TopFuncDef(fun_decl~, decl_body~, where_clause~, loc~) =>
+      env.0.visit_Impl_TopFuncDef(fun_decl~, decl_body~, where_clause~, loc~)
     TopTypeDef(type_decl) => env.0.visit_Impl_TopTypeDef(type_decl)
-    TopTest(expr~, name~, params~, local_types~, is_async~, loc~, attrs~, doc~) =>
+    TopTest(expr~, name~, params~, is_async~, loc~, attrs~, doc~) =>
       env.0.visit_Impl_TopTest(
         expr~,
         name~,
         params~,
-        local_types~,
         is_async~,
         loc~,
         attrs~,
         doc~,
       )
-    TopExpr(expr~, is_main~, local_types~, is_async~, loc~) =>
-      env.0.visit_Impl_TopExpr(expr~, is_main~, local_types~, is_async~, loc~)
-    TopImplRelation(self_ty~, trait_~, quantifiers~, vis~, attrs~, loc~, doc~) =>
+    TopExpr(expr~, is_main~, is_async~, loc~) =>
+      env.0.visit_Impl_TopExpr(expr~, is_main~, is_async~, loc~)
+    TopImplRelation(
+      self_ty~,
+      trait_~,
+      quantifiers~,
+      vis~,
+      attrs~,
+      loc~,
+      doc~,
+      is_declare~,
+    ) =>
       env.0.visit_Impl_TopImplRelation(
         self_ty~,
         trait_~,
@@ -2307,14 +2320,27 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl(
         attrs~,
         loc~,
         doc~,
+        is_declare~,
       )
     TopUsing(pkg~, names~, vis~, attrs~, loc~, doc~) =>
       env.0.visit_Impl_TopUsing(pkg~, names~, vis~, attrs~, loc~, doc~)
+    TopExtend(type_name~, trait_~, names~, vis~, attrs~, loc~, doc~) =>
+      env.0.visit_Impl_TopExtend(
+        type_name~,
+        trait_~,
+        names~,
+        vis~,
+        attrs~,
+        loc~,
+        doc~,
+      )
+    TopImport(kind~, packages~, loc~, doc~) =>
+      env.0.visit_Impl_TopImport(kind~, packages~, loc~, doc~)
   }
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Visibility(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Visibility(
   env,
   visibility,
 ) {
@@ -2326,7 +2352,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Visibili
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Visibility_Pub(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Visibility_Pub(
   _,
   attr~,
   loc~,
@@ -2336,7 +2362,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Visibili
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Visibility_Priv(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Visibility_Priv(
   _,
   loc~,
 ) {
@@ -2344,7 +2370,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Visibili
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Constant(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Constant(
   _,
   _,
 ) {
@@ -2352,7 +2378,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Constant
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Label(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Label(
   _,
   _,
 ) {
@@ -2360,7 +2386,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Label(
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ConstrName(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ConstrName(
   _,
   _,
 ) {
@@ -2368,7 +2394,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ConstrNa
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LongIdent(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_LongIdent(
   env,
   long_ident,
 ) {
@@ -2379,7 +2405,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LongIden
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LongIdent_Ident(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_LongIdent_Ident(
   _,
   name~,
 ) {
@@ -2387,7 +2413,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LongIden
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LongIdent_Dot(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_LongIdent_Dot(
   _,
   pkg~,
   id~,
@@ -2397,7 +2423,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LongIden
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeName(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TypeName(
   env,
   type_name,
 ) {
@@ -2405,7 +2431,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeName
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ConstrId(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ConstrId(
   env,
   constr_id,
 ) {
@@ -2413,14 +2439,14 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ConstrId
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Type(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Type(
   env,
   type_,
 ) {
   match type_ {
     Any(loc~) => env.0.visit_Type_Any(loc~)
-    Arrow(args~, res~, err~, is_async~, loc~) =>
-      env.0.visit_Type_Arrow(args~, res~, err~, is_async~, loc~)
+    Arrow(args~, res~, err~, is_async~, nocancel_~, loc~) =>
+      env.0.visit_Type_Arrow(args~, res~, err~, is_async~, nocancel_~, loc~)
     Tuple(tys~, loc~) => env.0.visit_Type_Tuple(tys~, loc~)
     Name(constr_id~, tys~, loc~) =>
       env.0.visit_Type_Name(constr_id~, tys~, loc~)
@@ -2431,7 +2457,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Type(
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Type_Any(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Type_Any(
   _,
   loc~,
 ) {
@@ -2439,33 +2465,35 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Type_Any
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Type_Arrow(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Type_Arrow(
   env,
   args~,
   res~,
   err~,
   is_async~,
+  nocancel_~,
   loc~,
 ) {
   ignore(is_async)
+  ignore(nocancel_)
   ignore(loc)
-  args.each(env.0.visit_Type(_))
+  args.each(x => env.0.visit_Type(x))
   env.0.visit_Type(res)
   env.0.visit_ErrorType(err)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Type_Tuple(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Type_Tuple(
   env,
   tys~,
   loc~,
 ) {
   ignore(loc)
-  tys.each(env.0.visit_Type(_))
+  tys.each(x => env.0.visit_Type(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Type_Name(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Type_Name(
   env,
   constr_id~,
   tys~,
@@ -2473,11 +2501,11 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Type_Nam
 ) {
   ignore(loc)
   env.0.visit_ConstrId(constr_id)
-  tys.each(env.0.visit_Type(_))
+  tys.each(x => env.0.visit_Type(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Type_Option(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Type_Option(
   env,
   ty~,
   loc~,
@@ -2489,7 +2517,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Type_Opt
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Type_Object(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Type_Object(
   env,
   constr_id,
 ) {
@@ -2497,7 +2525,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Type_Obj
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ErrorType(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ErrorType(
   env,
   error_type,
 ) {
@@ -2505,13 +2533,13 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ErrorTyp
     ErrorType(ty~) => env.0.visit_ErrorType_ErrorType(ty~)
     DefaultErrorType(loc~) => env.0.visit_ErrorType_DefaultErrorType(loc~)
     NoErrorType => ()
-    Noraise(loc~) => ignore(loc)
+    Noraise(loc~) => env.0.visit_ErrorType_Noraise(loc~)
     MaybeError(ty~) => env.0.visit_ErrorType_MaybeError(ty~)
   }
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ErrorType_ErrorType(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ErrorType_ErrorType(
   env,
   ty~,
 ) {
@@ -2519,7 +2547,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ErrorTyp
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ErrorType_DefaultErrorType(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ErrorType_DefaultErrorType(
   _,
   loc~,
 ) {
@@ -2527,7 +2555,15 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ErrorTyp
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ErrorType_MaybeError(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ErrorType_Noraise(
+  _,
+  loc~,
+) {
+  ignore(loc)
+}
+
+///|
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ErrorType_MaybeError(
   env,
   ty~,
 ) {
@@ -2535,54 +2571,45 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ErrorTyp
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ConstrParam(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ConstrParam(
   env,
   constr_param,
 ) {
   env.0.visit_Type(constr_param.ty)
-  constr_param.label.each(env.0.visit_Label(_))
+  constr_param.label.each(x => env.0.visit_Label(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ConstrDecl(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ConstrDecl(
   env,
   constr_decl,
 ) {
   env.0.visit_ConstrName(constr_decl.name)
-  constr_decl.args.each(args => args.each(env.0.visit_ConstrParam(_)))
+  constr_decl.args.each(args => args.each(x => env.0.visit_ConstrParam(x)))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ExceptionDecl(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ExceptionDecl(
   env,
   exception_decl,
 ) {
   match exception_decl {
     NoPayload => ()
-    SinglePayload(type_) => env.0.visit_ExceptionDecl_SinglePayload(type_)
     EnumPayload(constr_decls) =>
       env.0.visit_ExceptionDecl_EnumPayload(constr_decls)
   }
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ExceptionDecl_SinglePayload(
-  env,
-  type_,
-) {
-  env.0.visit_Type(type_)
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ExceptionDecl_EnumPayload(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ExceptionDecl_EnumPayload(
   env,
   constr_decls,
 ) {
-  constr_decls.each(env.0.visit_ConstrDecl(_))
+  constr_decls.each(x => env.0.visit_ConstrDecl(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FieldName(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_FieldName(
   _,
   _,
 ) {
@@ -2590,7 +2617,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FieldNam
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FieldDecl(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_FieldDecl(
   env,
   field_decl,
 ) {
@@ -2600,32 +2627,29 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FieldDec
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeDesc(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TypeDesc(
   env,
   type_desc,
 ) {
   match type_desc {
     Abstract => ()
-    Extern => ()
-    Newtype(type_) => env.0.visit_TypeDesc_Newtype(type_)
+    ExtensibleEnum(constr_decls) =>
+      constr_decls.each(constrs => constrs.each(x => env.0.visit_ConstrDecl(x)))
     Error(exception_decl) => env.0.visit_TypeDesc_Error(exception_decl)
     Variant(constr_decls) => env.0.visit_TypeDesc_Variant(constr_decls)
-    Record(field_decls) => env.0.visit_TypeDesc_Record(field_decls)
+    ExtendEnum(target~, constructors~) => {
+      env.0.visit_TypeName(target)
+      constructors.each(x => env.0.visit_ConstrDecl(x))
+    }
+    Record(fields~, constr_decl~) =>
+      env.0.visit_TypeDesc_Record(fields~, constr_decl~)
     TupleStruct(types) => env.0.visit_TypeDesc_TupleStruct(types)
     Alias(type_) => env.0.visit_TypeDesc_Alias(type_)
   }
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeDesc_Newtype(
-  env,
-  type_,
-) {
-  env.0.visit_Type(type_)
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeDesc_Error(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TypeDesc_Error(
   env,
   exception_decl,
 ) {
@@ -2633,31 +2657,33 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeDesc
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeDesc_Variant(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TypeDesc_Variant(
   env,
   constr_decls,
 ) {
-  constr_decls.each(env.0.visit_ConstrDecl(_))
+  constr_decls.each(x => env.0.visit_ConstrDecl(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeDesc_Record(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TypeDesc_Record(
   env,
-  field_decls,
+  fields~,
+  constr_decl~,
 ) {
-  field_decls.each(env.0.visit_FieldDecl(_))
+  fields.each(x => env.0.visit_FieldDecl(x))
+  constr_decl.each(x => env.0.visit_FunDecl(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeDesc_TupleStruct(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TypeDesc_TupleStruct(
   env,
   types,
 ) {
-  types.each(env.0.visit_Type(_))
+  types.each(x => env.0.visit_Type(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeDesc_Alias(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TypeDesc_Alias(
   env,
   type_,
 ) {
@@ -2665,7 +2691,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeDesc
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Hole(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Hole(
   _,
   hole,
 ) {
@@ -2673,7 +2699,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Hole(
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArgumentKind(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ArgumentKind(
   env,
   argument_kind,
 ) {
@@ -2689,7 +2715,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Argument
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArgumentKind_Labelled(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ArgumentKind_Labelled(
   _,
   label,
 ) {
@@ -2697,7 +2723,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Argument
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArgumentKind_LabelledPun(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ArgumentKind_LabelledPun(
   _,
   label,
 ) {
@@ -2705,7 +2731,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Argument
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArgumentKind_LabelledOption(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ArgumentKind_LabelledOption(
   _,
   label~,
   question_loc~,
@@ -2715,7 +2741,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Argument
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArgumentKind_LabelledOptionPun(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ArgumentKind_LabelledOptionPun(
   _,
   label~,
   question_loc~,
@@ -2725,7 +2751,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Argument
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FnKind(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_FnKind(
   _,
   _,
 ) {
@@ -2733,7 +2759,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FnKind(
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Group(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Group(
   _,
   _,
 ) {
@@ -2741,15 +2767,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Group(
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TrailingMark(
-  _,
-  _,
-) {
-  ()
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ApplyAttr(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TrailingMark(
   _,
   _,
 ) {
@@ -2759,7 +2777,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ApplyAtt
 // Continue with remaining IterVisitorBase implementations that are missing
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeVarConstraint(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TypeVarConstraint(
   env,
   type_var_constraint,
 ) {
@@ -2767,15 +2785,15 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeVarC
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeVarBinder(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TypeVarBinder(
   env,
   type_var_binder,
 ) {
-  type_var_binder.constraints.each(env.0.visit_TypeVarConstraint(_))
+  type_var_binder.constraints.each(x => env.0.visit_TypeVarConstraint(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeDeclBinder(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TypeDeclBinder(
   _,
   _,
 ) {
@@ -2783,7 +2801,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeDecl
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Binder(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Binder(
   _,
   _,
 ) {
@@ -2791,7 +2809,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Binder(
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Var(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Var(
   env,
   var_,
 ) {
@@ -2799,19 +2817,23 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Var(
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ConstructorExtraInfo(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ConstructorExtraInfo(
   env,
   constructor_extra_info,
 ) {
   match constructor_extra_info {
     TypeName(type_name) => env.0.visit_ConstructorExtraInfo_TypeName(type_name)
+    TypeNameWithConstrPackage(type_name~, pkg~) => {
+      env.0.visit_TypeName(type_name)
+      ignore(pkg)
+    }
     Package(package_) => env.0.visit_ConstructorExtraInfo_Package(package_)
     NoExtraInfo => ()
   }
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ConstructorExtraInfo_TypeName(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ConstructorExtraInfo_TypeName(
   env,
   type_name,
 ) {
@@ -2819,7 +2841,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Construc
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ConstructorExtraInfo_Package(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ConstructorExtraInfo_Package(
   _,
   _,
 ) {
@@ -2827,7 +2849,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Construc
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Constructor(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Constructor(
   env,
   constructor_,
 ) {
@@ -2836,7 +2858,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Construc
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Accessor(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Accessor(
   env,
   accessor,
 ) {
@@ -2848,7 +2870,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Accessor
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Accessor_Label(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Accessor_Label(
   env,
   label,
 ) {
@@ -2856,7 +2878,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Accessor
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Accessor_Index(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Accessor_Index(
   _,
   tuple_index~,
   loc~,
@@ -2866,7 +2888,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Accessor
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Accessor_Newtype(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Accessor_Newtype(
   _,
   loc~,
 ) {
@@ -2874,7 +2896,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Accessor
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_AliasTarget(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_AliasTarget(
   env,
   alias_target,
 ) {
@@ -2882,7 +2904,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_AliasTar
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Argument(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Argument(
   env,
   argument,
 ) {
@@ -2891,7 +2913,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Argument
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Parameter(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Parameter(
   env,
   parameter,
 ) {
@@ -2908,27 +2930,27 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Paramete
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Parameter_DiscardPositional(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Parameter_DiscardPositional(
   env,
   ty~,
   loc~,
 ) {
   ignore(loc)
-  ty.each(env.0.visit_Type(_))
+  ty.each(x => env.0.visit_Type(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Parameter_Positional(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Parameter_Positional(
   env,
   binder~,
   ty~,
 ) {
   env.0.visit_Binder(binder)
-  ty.each(env.0.visit_Type(_))
+  ty.each(x => env.0.visit_Type(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Parameter_Labelled(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Parameter_Labelled(
   env,
   binder~,
   ty~,
@@ -2938,7 +2960,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Paramete
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Parameter_Optional(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Parameter_Optional(
   env,
   binder~,
   default~,
@@ -2946,31 +2968,31 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Paramete
 ) {
   env.0.visit_Binder(binder)
   env.0.visit_Expr(default)
-  ty.each(env.0.visit_Type(_))
+  ty.each(x => env.0.visit_Type(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Parameter_QuestionOptional(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Parameter_QuestionOptional(
   env,
   binder~,
   ty~,
 ) {
   env.0.visit_Binder(binder)
-  ty.each(env.0.visit_Type(_))
+  ty.each(x => env.0.visit_Type(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Case(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Case(
   env,
   case,
 ) {
   env.0.visit_Pattern(case.pattern)
-  case.guard_.each(env.0.visit_Expr(_))
+  case.guard_.each(x => env.0.visit_Expr(x))
   env.0.visit_Expr(case.body)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_SpreadableElem(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_SpreadableElem(
   env,
   spreadable_elem,
 ) {
@@ -2981,7 +3003,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Spreadab
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_SpreadableElem_Regular(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_SpreadableElem_Regular(
   env,
   expr,
 ) {
@@ -2989,7 +3011,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Spreadab
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_SpreadableElem_Spread(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_SpreadableElem_Spread(
   env,
   expr~,
   loc~,
@@ -2999,7 +3021,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Spreadab
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_MapExprElem(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_MapExprElem(
   env,
   map_expr_elem,
 ) {
@@ -3008,7 +3030,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_MapExprE
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_StaticAssertion(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_StaticAssertion(
   env,
   static_assertion,
 ) {
@@ -3017,25 +3039,25 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_StaticAs
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Func(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Func(
   env,
   func,
 ) {
   let {
     is_async,
+    nocancel_,
     parameters,
     params_loc,
     body,
     return_type,
     error_type,
     kind,
-    has_error,
     loc,
   } = func
   ignore(is_async)
+  ignore(nocancel_)
   ignore(params_loc)
   ignore(loc)
-  ignore(has_error)
   parameters.each(p => env.0.visit_Parameter(p))
   env.0.visit_Expr(body)
   return_type.each(t => env.0.visit_Type(t))
@@ -3044,7 +3066,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Func(
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FieldDef(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_FieldDef(
   env,
   field_def,
 ) {
@@ -3053,7 +3075,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FieldDef
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_InterpElem(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_InterpElem(
   env,
   interp_elem,
 ) {
@@ -3065,7 +3087,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_InterpEl
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_InterpElem_Literal(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_InterpElem_Literal(
   _,
   repr~,
   loc~,
@@ -3075,7 +3097,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_InterpEl
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_InterpElem_Expr(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_InterpElem_Expr(
   env,
   expr~,
   loc~,
@@ -3085,7 +3107,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_InterpEl
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_InterpElem_Source(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_InterpElem_Source(
   _,
   interp_source,
 ) {
@@ -3093,7 +3115,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_InterpEl
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_MultilineStringElem(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_MultilineStringElem(
   env,
   multiline_string_elem,
 ) {
@@ -3104,7 +3126,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Multilin
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_MultilineStringElem_String(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_MultilineStringElem_String(
   _,
   string_val,
 ) {
@@ -3112,7 +3134,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Multilin
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_MultilineStringElem_Interp(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_MultilineStringElem_Interp(
   _,
   interp_elems,
 ) {
@@ -3120,7 +3142,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Multilin
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TryOperatorKind(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TryOperatorKind(
   _,
   try_operator_kind,
 ) {
@@ -3128,7 +3150,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TryOpera
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_DotDotBinder(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_DotDotBinder(
   env,
   dot_dot_binder,
 ) {
@@ -3141,7 +3163,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_DotDotBi
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_DotDotBinder_BinderAs(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_DotDotBinder_BinderAs(
   env,
   binder,
 ) {
@@ -3149,7 +3171,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_DotDotBi
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_DotDotBinder_Binder(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_DotDotBinder_Binder(
   env,
   binder,
 ) {
@@ -3157,7 +3179,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_DotDotBi
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPattern(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ArrayPattern(
   env,
   array_pattern,
 ) {
@@ -3173,7 +3195,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPat
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPattern_Pattern(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ArrayPattern_Pattern(
   env,
   pattern,
 ) {
@@ -3181,7 +3203,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPat
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPattern_StringSpread(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ArrayPattern_StringSpread(
   _,
   str~,
   loc~,
@@ -3190,7 +3212,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPat
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPattern_BytesSpread(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ArrayPattern_BytesSpread(
   _,
   bytes~,
   loc~,
@@ -3199,7 +3221,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPat
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPattern_ConstSpread(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ArrayPattern_ConstSpread(
   env,
   binder~,
   pkg~,
@@ -3211,7 +3233,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPat
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPatterns(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ArrayPatterns(
   env,
   array_patterns,
 ) {
@@ -3225,27 +3247,36 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPat
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPatterns_Closed(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ArrayPatterns_Closed(
   env,
   array_patterns,
 ) {
-  array_patterns.each(env.0.visit_ArrayPattern(_))
+  array_patterns.each(x => env.0.visit_ArrayPattern(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ArrayPatterns_Open(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ArrayPatterns_Open(
   env,
   prefix_patterns,
   suffix_patterns,
   dot_dot_binder,
 ) {
-  prefix_patterns.each(env.0.visit_ArrayPattern(_))
-  suffix_patterns.each(env.0.visit_ArrayPattern(_))
+  prefix_patterns.each(x => env.0.visit_ArrayPattern(x))
+  suffix_patterns.each(x => env.0.visit_ArrayPattern(x))
   env.0.visit_DotDotBinder(dot_dot_binder)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FieldPat(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_WhereClause(
+  env,
+  where_clause,
+) {
+  where_clause.fields.each(x => env.0.visit_FieldDef(x))
+  ignore(where_clause.loc)
+}
+
+///|
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_FieldPat(
   env,
   field_pat,
 ) {
@@ -3254,7 +3285,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FieldPat
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ConstrPatArg(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ConstrPatArg(
   env,
   constr_pat_arg,
 ) {
@@ -3263,7 +3294,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_ConstrPa
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_MapPatElem(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_MapPatElem(
   env,
   map_pat_elem,
 ) {
@@ -3272,7 +3303,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_MapPatEl
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_RangeKind(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_RangeKind(
   env,
   kind,
 ) {
@@ -3281,7 +3312,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_RangeKin
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern(
   env,
   pattern,
 ) {
@@ -3294,6 +3325,10 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern(
       env.0.visit_Pattern_Constraint(pat~, ty~, loc~)
     Constr(constr~, args~, is_open~, loc~) =>
       env.0.visit_Pattern_Constr(constr~, args~, is_open~, loc~)
+    ConstrAny(type_name~, loc~) =>
+      env.0.visit_Pattern_ConstrAny(type_name~, loc~)
+    ConstrUnknown(type_name~, loc~) =>
+      env.0.visit_Pattern_ConstrUnknown(type_name~, loc~)
     Or(pat1~, pat2~, loc~) => env.0.visit_Pattern_Or(pat1~, pat2~, loc~)
     Tuple(pats~, loc~) => env.0.visit_Pattern_Tuple(pats~, loc~)
     Var(binder) => env.0.visit_Pattern_Var(binder)
@@ -3303,13 +3338,15 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern(
       env.0.visit_Pattern_Map(elems~, is_closed~, loc~)
     Range(lhs~, rhs~, kind~, loc~) =>
       env.0.visit_Pattern_Range(lhs~, rhs~, kind~, loc~)
+    With(pat~, bindings~, loc~) =>
+      env.0.visit_Pattern_With(pat~, bindings~, loc~)
     SpecialConstr(binder~, args~, loc~) =>
       env.0.visit_Pattern_SpecialConstr(binder~, args~, loc~)
   }
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_Alias(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_Alias(
   env,
   pat~,
   alias_~,
@@ -3321,7 +3358,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_Any(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_Any(
   _,
   loc~,
 ) {
@@ -3329,7 +3366,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_Array(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_Array(
   env,
   pats~,
   loc~,
@@ -3339,7 +3376,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_Constant(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_Constant(
   env,
   c~,
   loc~,
@@ -3349,7 +3386,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_Constraint(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_Constraint(
   env,
   pat~,
   ty~,
@@ -3361,7 +3398,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_Constr(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_Constr(
   env,
   constr~,
   args~,
@@ -3371,11 +3408,31 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_
   ignore(is_open)
   ignore(loc)
   env.0.visit_Constructor(constr)
-  args.each(args => args.each(env.0.visit_ConstrPatArg(_)))
+  args.each(args => args.each(x => env.0.visit_ConstrPatArg(x)))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_Or(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_ConstrAny(
+  env,
+  type_name~,
+  loc~,
+) {
+  ignore(loc)
+  env.0.visit_TypeName(type_name)
+}
+
+///|
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_ConstrUnknown(
+  env,
+  type_name~,
+  loc~,
+) {
+  ignore(loc)
+  env.0.visit_TypeName(type_name)
+}
+
+///|
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_Or(
   env,
   pat1~,
   pat2~,
@@ -3387,17 +3444,17 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_Tuple(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_Tuple(
   env,
   pats~,
   loc~,
 ) {
   ignore(loc)
-  pats.each(env.0.visit_Pattern(_))
+  pats.each(x => env.0.visit_Pattern(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_Var(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_Var(
   env,
   binder,
 ) {
@@ -3405,7 +3462,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_Record(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_Record(
   env,
   fields~,
   is_closed~,
@@ -3413,11 +3470,11 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_
 ) {
   ignore(is_closed)
   ignore(loc)
-  fields.each(env.0.visit_FieldPat(_))
+  fields.each(x => env.0.visit_FieldPat(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_Map(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_Map(
   env,
   elems~,
   is_closed~,
@@ -3425,11 +3482,11 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_
 ) {
   ignore(is_closed)
   ignore(loc)
-  elems.each(env.0.visit_MapPatElem(_))
+  elems.each(x => env.0.visit_MapPatElem(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_Range(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_Range(
   env,
   lhs~,
   rhs~,
@@ -3443,7 +3500,22 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_SpecialConstr(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_With(
+  env,
+  pat~,
+  bindings~,
+  loc~,
+) {
+  ignore(loc)
+  env.0.visit_Pattern(pat)
+  bindings.each(binding => {
+    env.0.visit_Binder(binding.0)
+    env.0.visit_Expr(binding.1)
+  })
+}
+
+///|
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Pattern_SpecialConstr(
   env,
   binder~,
   args~,
@@ -3451,40 +3523,31 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Pattern_
 ) {
   ignore(loc)
   env.0.visit_Binder(binder)
-  args.each(env.0.visit_ConstrPatArg(_))
+  args.each(x => env.0.visit_ConstrPatArg(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LocalTypeDecl(
-  env,
-  localtype_decl,
-) {
-  env.0.visit_TypeDesc(localtype_decl.components)
-  localtype_decl.deriving.each(env.0.visit_DerivingDirective(_))
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_DerivingDirective(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_DerivingDirective(
   env,
   deriving_directive,
 ) {
   env.0.visit_TypeName(deriving_directive.type_name)
-  deriving_directive.args.each(env.0.visit_Argument(_))
+  deriving_directive.args.each(x => env.0.visit_Argument(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TypeDecl(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TypeDecl(
   env,
   type_decl,
 ) {
-  type_decl.params.each(env.0.visit_TypeDeclBinder(_))
+  type_decl.params.each(x => env.0.visit_TypeDeclBinder(x))
   env.0.visit_TypeDesc(type_decl.components)
-  type_decl.deriving.each(env.0.visit_DerivingDirective(_))
+  type_decl.deriving.each(x => env.0.visit_DerivingDirective(x))
   env.0.visit_Visibility(type_decl.type_vis)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FuncStubs(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_FuncStubs(
   env,
   func_stubs,
 ) {
@@ -3497,7 +3560,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FuncStub
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FuncStubs_Import(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_FuncStubs_Import(
   _,
   module_name~,
   func_name~,
@@ -3509,7 +3572,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FuncStub
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FuncStubs_Embedded(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_FuncStubs_Embedded(
   env,
   language~,
   code~,
@@ -3519,7 +3582,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FuncStub
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_EmbeddedCode(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_EmbeddedCode(
   env,
   embedded_code,
 ) {
@@ -3532,7 +3595,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Embedded
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_EmbeddedCode_CodeString(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_EmbeddedCode_CodeString(
   _,
   _,
 ) {
@@ -3540,7 +3603,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Embedded
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_EmbeddedCode_CodeMultilineString(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_EmbeddedCode_CodeMultilineString(
   _,
   _,
 ) {
@@ -3548,29 +3611,27 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Embedded
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_DeclBody(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_DeclBody(
   env,
   decl_body,
 ) {
   match decl_body {
-    DeclBody(local_types~, expr~) =>
-      env.0.visit_DeclBody_DeclBody(local_types~, expr~)
+    DeclBody(expr~) => env.0.visit_DeclBody_DeclBody(expr~)
     DeclStubs(func_stubs) => env.0.visit_DeclBody_DeclStubs(func_stubs)
+    DeclNone => ()
   }
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_DeclBody_DeclBody(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_DeclBody_DeclBody(
   env,
-  local_types~,
   expr~,
 ) {
-  local_types.each(env.0.visit_LocalTypeDecl(_))
   env.0.visit_Expr(expr)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_DeclBody_DeclStubs(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_DeclBody_DeclStubs(
   env,
   func_stubs,
 ) {
@@ -3578,46 +3639,46 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_DeclBody
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_FunDecl(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_FunDecl(
   env,
   fun_decl,
 ) {
-  fun_decl.type_name.each(env.0.visit_TypeName(_))
+  fun_decl.type_name.each(x => env.0.visit_TypeName(x))
   env.0.visit_Binder(fun_decl.name)
-  fun_decl.decl_params.each(decl_params => decl_params.each(
-    env.0.visit_Parameter(_),
-  ))
-  fun_decl.quantifiers.each(env.0.visit_TypeVarBinder(_))
-  fun_decl.return_type.each(env.0.visit_Type(_))
+  fun_decl.decl_params.each(decl_params => {
+    decl_params.each(x => env.0.visit_Parameter(x))
+  })
+  fun_decl.quantifiers.each(x => env.0.visit_TypeVarBinder(x))
+  fun_decl.return_type.each(x => env.0.visit_Type(x))
   env.0.visit_ErrorType(fun_decl.error_type)
   env.0.visit_Visibility(fun_decl.vis)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TraitMethodDecl(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TraitMethodDecl(
   env,
   trait_method_decl,
 ) {
   env.0.visit_Binder(trait_method_decl.name)
-  trait_method_decl.quantifiers.each(env.0.visit_TypeVarBinder(_))
+  trait_method_decl.quantifiers.each(x => env.0.visit_TypeVarBinder(x))
   trait_method_decl.params.each(param => env.0.visit_Parameter(param))
-  trait_method_decl.return_type.each(env.0.visit_Type(_))
+  trait_method_decl.return_type.each(x => env.0.visit_Type(x))
   env.0.visit_ErrorType(trait_method_decl.error_type)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_TraitDecl(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_TraitDecl(
   env,
   trait_decl,
 ) {
   env.0.visit_Binder(trait_decl.name)
-  trait_decl.supers.each(env.0.visit_TypeVarConstraint(_))
-  trait_decl.methods.each(env.0.visit_TraitMethodDecl(_))
+  trait_decl.supers.each(x => env.0.visit_TypeVarConstraint(x))
+  trait_decl.methods.each(x => env.0.visit_TraitMethodDecl(x))
   env.0.visit_Visibility(trait_decl.vis)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_UsingKind(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_UsingKind(
   env,
   using_kind,
 ) {
@@ -3626,11 +3687,10 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_UsingKin
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_TopExpr(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Impl_TopExpr(
   env,
   expr~,
   is_main~,
-  local_types~,
   is_async~,
   loc~,
 ) {
@@ -3638,16 +3698,14 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_Top
   ignore(loc)
   ignore(is_async)
   env.0.visit_Expr(expr)
-  local_types.each(env.0.visit_LocalTypeDecl(_))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_TopTest(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Impl_TopTest(
   env,
   expr~,
   name~,
   params~,
-  local_types~,
   is_async~,
   loc~,
   attrs~,
@@ -3660,11 +3718,10 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_Top
   ignore(is_async)
   env.0.visit_Expr(expr)
   params.each(params => params.each(param => env.0.visit_Parameter(param)))
-  local_types.each(env.0.visit_LocalTypeDecl(_))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_TopTypeDef(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Impl_TopTypeDef(
   env,
   type_decl,
 ) {
@@ -3672,41 +3729,21 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_Top
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_TopFuncDef(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Impl_TopFuncDef(
   env,
   fun_decl~,
   decl_body~,
+  where_clause~,
   loc~,
 ) {
   ignore(loc)
   env.0.visit_FunDecl(fun_decl)
   env.0.visit_DeclBody(decl_body)
+  where_clause.each(x => env.0.visit_WhereClause(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_TopFuncAlias(
-  env,
-  pkg~,
-  type_name~,
-  targets~,
-  vis~,
-  attrs~,
-  is_list~,
-  doc~,
-  loc~,
-) {
-  ignore(attrs)
-  ignore(is_list)
-  ignore(doc)
-  ignore(loc)
-  pkg.each(env.0.visit_Label(_))
-  type_name.each(env.0.visit_Label(_))
-  targets.each(env.0.visit_AliasTarget(_))
-  env.0.visit_Visibility(vis)
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_TopLetDef(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Impl_TopLetDef(
   env,
   binder~,
   ty~,
@@ -3716,19 +3753,21 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_Top
   loc~,
   attrs~,
   doc~,
+  is_declare~,
 ) {
   ignore(is_constant)
   ignore(loc)
   ignore(attrs)
   ignore(doc)
+  ignore(is_declare)
   env.0.visit_Binder(binder)
-  ty.each(env.0.visit_Type(_))
+  ty.each(x => env.0.visit_Type(x))
   env.0.visit_Expr(expr)
   env.0.visit_Visibility(vis)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_TopTrait(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Impl_TopTrait(
   env,
   trait_decl,
 ) {
@@ -3736,56 +3775,17 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_Top
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_TopBatchTypeAlias(
-  env,
-  pkg~,
-  targets~,
-  vis~,
-  loc~,
-  attrs~,
-  is_list~,
-  doc~,
-) {
-  ignore(doc)
-  ignore(is_list)
-  ignore(attrs)
-  ignore(loc)
-  pkg.each(env.0.visit_Label(_))
-  targets.each(env.0.visit_AliasTarget(_))
-  env.0.visit_Visibility(vis)
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_TopBatchTraitAlias(
-  env,
-  pkg~,
-  targets~,
-  vis~,
-  loc~,
-  attrs~,
-  is_list~,
-  doc~,
-) {
-  ignore(loc)
-  ignore(attrs)
-  ignore(is_list)
-  ignore(doc)
-  pkg.each(env.0.visit_Label(_))
-  targets.each(env.0.visit_AliasTarget(_))
-  env.0.visit_Visibility(vis)
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_TopImpl(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Impl_TopImpl(
   env,
   self_ty~,
   trait_~,
   method_name~,
-  has_error~,
   quantifiers~,
+  method_quantifiers~,
   params~,
   ret_ty~,
   err_ty~,
+  nocancel_~,
   body~,
   vis~,
   loc~,
@@ -3793,22 +3793,23 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_Top
   doc~,
 ) {
   ignore(loc)
-  ignore(has_error)
   ignore(attrs)
   ignore(doc)
-  self_ty.each(env.0.visit_Type(_))
+  ignore(nocancel_)
+  self_ty.each(x => env.0.visit_Type(x))
   env.0.visit_TypeName(trait_)
   env.0.visit_Binder(method_name)
-  quantifiers.each(env.0.visit_TypeVarBinder(_))
+  quantifiers.each(x => env.0.visit_TypeVarBinder(x))
+  method_quantifiers.each(x => env.0.visit_TypeVarBinder(x))
   params.each(param => env.0.visit_Parameter(param))
-  ret_ty.each(env.0.visit_Type(_))
+  ret_ty.each(x => env.0.visit_Type(x))
   env.0.visit_ErrorType(err_ty)
   env.0.visit_DeclBody(body)
   env.0.visit_Visibility(vis)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_TopView(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Impl_TopView(
   env,
   quantifiers~,
   source_ty~,
@@ -3830,9 +3831,9 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_Top
   ignore(loc)
   ignore(attrs)
   ignore(doc)
-  quantifiers.each(env.0.visit_TypeVarBinder(_))
+  quantifiers.each(x => env.0.visit_TypeVarBinder(x))
   env.0.visit_Type(source_ty)
-  view_constrs.each(env.0.visit_ConstrDecl(_))
+  view_constrs.each(x => env.0.visit_ConstrDecl(x))
   env.0.visit_Binder(view_func_name)
   parameters.each(param => env.0.visit_Parameter(param))
   env.0.visit_Expr(body)
@@ -3840,7 +3841,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_Top
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_TopImplRelation(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Impl_TopImplRelation(
   env,
   self_ty~,
   trait_~,
@@ -3849,18 +3850,20 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_Top
   attrs~,
   loc~,
   doc~,
+  is_declare~,
 ) {
+  ignore(is_declare)
   ignore(attrs)
   ignore(loc)
   ignore(doc)
   env.0.visit_Type(self_ty)
   env.0.visit_TypeName(trait_)
-  quantifiers.each(env.0.visit_TypeVarBinder(_))
+  quantifiers.each(x => env.0.visit_TypeVarBinder(x))
   env.0.visit_Visibility(vis)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_TopUsing(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Impl_TopUsing(
   env,
   pkg~,
   names~,
@@ -3881,21 +3884,61 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Impl_Top
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Apply(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Impl_TopExtend(
   env,
-  func~,
-  args~,
-  attr~,
+  type_name~,
+  trait_~,
+  names~,
+  vis~,
+  attrs~,
   loc~,
+  doc~,
 ) {
+  ignore(attrs)
   ignore(loc)
-  ignore(attr)
-  env.0.visit_Expr(func)
-  args.each(env.0.visit_Argument(_))
+  ignore(doc)
+  env.0.visit_TypeName(type_name)
+  env.0.visit_TypeName(trait_)
+  names.each(name => env.0.visit_AliasTarget(name))
+  env.0.visit_Visibility(vis)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Infix(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Impl_TopImport(
+  env,
+  kind~,
+  packages~,
+  loc~,
+  doc~,
+) {
+  ignore(kind)
+  ignore(loc)
+  ignore(doc)
+  packages.each(pkg_item => env.0.visit_ImportPackage(pkg_item))
+}
+
+///|
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_ImportPackage(
+  _,
+  import_package,
+) {
+  ignore(import_package)
+}
+
+///|
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Apply(
+  env,
+  func~,
+  args~,
+  loc~,
+) {
+  ignore(loc)
+  env.0.visit_Expr(func)
+  args.each(x => env.0.visit_Argument(x))
+}
+
+///|
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Infix(
   env,
   op~,
   lhs~,
@@ -3909,7 +3952,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Inf
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Unary(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Unary(
   env,
   op~,
   expr~,
@@ -3921,21 +3964,25 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Una
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Array(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Array(
   env,
   exprs~,
+  is_iter~,
   loc~,
 ) {
+  ignore(is_iter)
   ignore(loc)
   exprs.each(expr => env.0.visit_Expr(expr))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_ArraySpread(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_ArraySpread(
   env,
   elems~,
+  is_iter~,
   loc~,
 ) {
+  ignore(is_iter)
   ignore(loc)
   elems.each(fn(elem) {
     match elem {
@@ -3949,7 +3996,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Arr
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_ArrayGet(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_ArrayGet(
   env,
   array~,
   index~,
@@ -3961,7 +4008,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Arr
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_ArrayGetSlice(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_ArrayGetSlice(
   env,
   array~,
   start_index~,
@@ -3977,7 +4024,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Arr
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_ArraySet(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_ArraySet(
   env,
   array~,
   index~,
@@ -3991,7 +4038,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Arr
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_ArrayAugmentedSet(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_ArrayAugmentedSet(
   env,
   op~,
   array~,
@@ -4007,7 +4054,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Arr
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Constant(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Constant(
   env,
   c~,
   loc~,
@@ -4017,7 +4064,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Con
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_MultilineString(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_MultilineString(
   env,
   elems~,
   loc~,
@@ -4027,7 +4074,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Mul
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Interp(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Interp(
   env,
   elems~,
   loc~,
@@ -4037,7 +4084,17 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Int
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Constraint(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_BytesInterp(
+  env,
+  elems~,
+  loc~,
+) {
+  ignore(loc)
+  elems.each(elem => env.0.visit_InterpElem(elem))
+}
+
+///|
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Constraint(
   env,
   expr~,
   ty~,
@@ -4049,7 +4106,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Con
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Constr(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Constr(
   env,
   constr~,
   loc~,
@@ -4059,7 +4116,19 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Con
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_While(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_LabelledBlock(
+  env,
+  label~,
+  body~,
+  loc~,
+) {
+  ignore(loc)
+  env.0.visit_Label(label)
+  env.0.visit_Expr(body)
+}
+
+///|
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_While(
   env,
   loop_cond~,
   loop_body~,
@@ -4071,11 +4140,11 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Whi
   env.0.visit_Expr(loop_cond)
   env.0.visit_Expr(loop_body)
   while_else.each(else_block => env.0.visit_Expr(else_block))
-  label.each(env.0.visit_Label(_))
+  label.each(x => env.0.visit_Label(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Function(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Function(
   env,
   func~,
   loc~,
@@ -4085,7 +4154,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Fun
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Ident(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Ident(
   env,
   id~,
   loc~,
@@ -4095,7 +4164,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Ide
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_If(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_If(
   env,
   cond~,
   ifso~,
@@ -4109,13 +4178,17 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_If(
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Guard(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Guard(
   env,
   cond~,
   otherwise~,
   body~,
+  exclamation~,
+  guard_loc~,
   loc~,
 ) {
+  ignore(exclamation)
+  ignore(guard_loc)
   ignore(loc)
   env.0.visit_Expr(cond)
   env.0.visit_Expr(body)
@@ -4123,7 +4196,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Gua
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Is(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Is(
   env,
   expr~,
   pat~,
@@ -4135,7 +4208,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Is(
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Defer(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Defer(
   env,
   expr~,
   body~,
@@ -4147,7 +4220,19 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Def
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_LetFn(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_ErrDefer(
+  env,
+  expr~,
+  body~,
+  loc~,
+) {
+  ignore(loc)
+  env.0.visit_Expr(expr)
+  env.0.visit_Expr(body)
+}
+
+///|
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_LetFn(
   env,
   name~,
   func~,
@@ -4161,42 +4246,27 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Let
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_LetRec(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_LetAnd(
   env,
   bindings~,
   body~,
   loc~,
 ) {
   ignore(loc)
-  bindings.each(binding => match binding {
-    (name, func) => {
-      env.0.visit_Binder(name)
-      env.0.visit_Func(func)
+  bindings.each(binding => {
+    match binding {
+      (binder, ty, func) => {
+        env.0.visit_Binder(binder)
+        ty.each(x => env.0.visit_Type(x))
+        env.0.visit_Func(func)
+      }
     }
   })
   env.0.visit_Expr(body)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_LetAnd(
-  env,
-  bindings~,
-  body~,
-  loc~,
-) {
-  ignore(loc)
-  bindings.each(binding => match binding {
-    (binder, ty, func) => {
-      env.0.visit_Binder(binder)
-      ty.each(env.0.visit_Type(_))
-      env.0.visit_Func(func)
-    }
-  })
-  env.0.visit_Expr(body)
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Let(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Let(
   env,
   pattern~,
   expr~,
@@ -4210,7 +4280,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Let
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Sequence(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Sequence(
   env,
   exprs~,
   last_expr~,
@@ -4222,7 +4292,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Seq
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Tuple(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Tuple(
   env,
   exprs~,
   loc~,
@@ -4232,7 +4302,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Tup
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Record(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Record(
   env,
   type_name~,
   fields~,
@@ -4240,13 +4310,13 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Rec
   loc~,
 ) {
   ignore(loc)
-  type_name.each(env.0.visit_TypeName(_))
-  fields.each(env.0.visit_FieldDef(_))
+  type_name.each(x => env.0.visit_TypeName(x))
+  fields.each(x => env.0.visit_FieldDef(x))
   env.0.visit_TrailingMark(trailing)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_RecordUpdate(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_RecordUpdate(
   env,
   type_name~,
   record~,
@@ -4254,13 +4324,13 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Rec
   loc~,
 ) {
   ignore(loc)
-  type_name.each(env.0.visit_TypeName(_))
-  fields.each(env.0.visit_FieldDef(_))
+  type_name.each(x => env.0.visit_TypeName(x))
+  fields.each(x => env.0.visit_FieldDef(x))
   env.0.visit_Expr(record)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Field(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Field(
   env,
   record~,
   accessor~,
@@ -4272,7 +4342,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Fie
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Method(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Method(
   env,
   type_name~,
   method_name~,
@@ -4284,25 +4354,23 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Met
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_DotApply(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_DotApply(
   env,
   self~,
   method_name~,
   args~,
   return_self~,
-  attr~,
   loc~,
 ) {
   ignore(return_self)
-  ignore(attr)
   ignore(loc)
   env.0.visit_Expr(self)
   env.0.visit_Label(method_name)
-  args.each(env.0.visit_Argument(_))
+  args.each(x => env.0.visit_Argument(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_As(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_As(
   env,
   expr~,
   trait_~,
@@ -4314,7 +4382,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_As(
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Mutate(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Mutate(
   env,
   record~,
   accessor~,
@@ -4326,11 +4394,11 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Mut
   env.0.visit_Expr(record)
   env.0.visit_Accessor(accessor)
   env.0.visit_Expr(field)
-  augmented_by.each(env.0.visit_Var(_))
+  augmented_by.each(x => env.0.visit_Var(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Match(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Match(
   env,
   expr~,
   cases~,
@@ -4340,11 +4408,11 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Mat
   ignore(match_loc)
   ignore(loc)
   env.0.visit_Expr(expr)
-  cases.each(env.0.visit_Case(_))
+  cases.each(x => env.0.visit_Case(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_LetMut(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_LetMut(
   env,
   binder~,
   ty~,
@@ -4354,13 +4422,13 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Let
 ) {
   ignore(loc)
   env.0.visit_Binder(binder)
-  ty.each(env.0.visit_Type(_))
+  ty.each(x => env.0.visit_Type(x))
   env.0.visit_Expr(expr)
   env.0.visit_Expr(body)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Pipe(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Pipe(
   env,
   lhs~,
   rhs~,
@@ -4372,7 +4440,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Pip
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Assign(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Assign(
   env,
   var_~,
   expr~,
@@ -4381,12 +4449,12 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Ass
 ) {
   ignore(loc)
   env.0.visit_Var(var_)
-  augmented_by.each(env.0.visit_Var(_))
+  augmented_by.each(x => env.0.visit_Var(x))
   env.0.visit_Expr(expr)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Hole(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Hole(
   env,
   loc~,
   kind~,
@@ -4396,7 +4464,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Hol
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Return(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Return(
   env,
   return_value~,
   loc~,
@@ -4406,7 +4474,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Ret
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Raise(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Raise(
   env,
   err_value~,
   loc~,
@@ -4416,7 +4484,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Rai
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Unit(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Unit(
   _,
   loc~,
   faked~,
@@ -4426,19 +4494,19 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Uni
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Break(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Break(
   env,
   arg~,
   label~,
   loc~,
 ) {
   ignore(loc)
-  label.each(env.0.visit_Label(_))
-  arg.each(env.0.visit_Expr(_))
+  label.each(x => env.0.visit_Label(x))
+  arg.each(x => env.0.visit_Expr(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Continue(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Continue(
   env,
   args~,
   label~,
@@ -4446,27 +4514,11 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Con
 ) {
   ignore(loc)
   args.each(arg => env.0.visit_Expr(arg))
-  label.each(env.0.visit_Label(_))
+  label.each(x => env.0.visit_Label(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Loop(
-  env,
-  arg~,
-  body~,
-  label~,
-  loop_loc~,
-  loc~,
-) {
-  ignore(loop_loc)
-  ignore(loc)
-  env.0.visit_Expr(arg)
-  body.each(env.0.visit_Case(_))
-  label.each(env.0.visit_Label(_))
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_For(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_For(
   env,
   binders~,
   condition~,
@@ -4475,6 +4527,7 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_For
   for_else~,
   label~,
   loc~,
+  where_clause~,
 ) {
   ignore(loc)
   binders.each(p => {
@@ -4488,33 +4541,45 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_For
   })
   env.0.visit_Expr(body)
   for_else.each(else_block => env.0.visit_Expr(else_block))
-  label.each(env.0.visit_Label(_))
+  label.each(x => env.0.visit_Label(x))
+  where_clause.each(x => env.0.visit_WhereClause(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_ForEach(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_ForEach(
   env,
-  binders~,
+  patterns~,
   expr~,
+  init~,
+  continue_block~,
   body~,
   else_block~,
+  where_clause~,
   label~,
   loc~,
 ) {
   ignore(loc)
-  binders.each(binder => binder.each(env.0.visit_Binder(_)))
+  patterns.each(pattern => env.0.visit_Pattern(pattern))
   env.0.visit_Expr(expr)
+  init.each(p => {
+    env.0.visit_Binder(p.0)
+    env.0.visit_Expr(p.1)
+  })
+  continue_block.each(p => {
+    env.0.visit_Binder(p.0)
+    env.0.visit_Expr(p.1)
+  })
   env.0.visit_Expr(body)
   else_block.each(else_block => env.0.visit_Expr(else_block))
-  label.each(env.0.visit_Label(_))
+  where_clause.each(x => env.0.visit_WhereClause(x))
+  label.each(x => env.0.visit_Label(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Try(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Try(
   env,
   body~,
   catch_~,
-  catch_all~,
   try_else~,
   has_try~,
   try_loc~,
@@ -4527,14 +4592,13 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Try
   ignore(catch_loc)
   ignore(else_loc)
   ignore(has_try)
-  ignore(catch_all)
   env.0.visit_Expr(body)
-  catch_.each(env.0.visit_Case(_))
-  try_else.each(try_else => try_else.each(env.0.visit_Case(_)))
+  catch_.each(x => env.0.visit_Case(x))
+  try_else.each(try_else => try_else.each(x => env.0.visit_Case(x)))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_TryOperator(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_TryOperator(
   env,
   body~,
   kind~,
@@ -4548,17 +4612,17 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Try
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Map(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Map(
   env,
   elems~,
   loc~,
 ) {
   ignore(loc)
-  elems.each(env.0.visit_MapExprElem(_))
+  elems.each(x => env.0.visit_MapExprElem(x))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Group(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_Group(
   env,
   expr~,
   group~,
@@ -4570,28 +4634,101 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_Gro
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_StaticAssert(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_StaticAssert(
   env,
   asserts~,
   body~,
 ) {
-  asserts.each(env.0.visit_StaticAssertion(_))
+  asserts.each(x => env.0.visit_StaticAssertion(x))
   env.0.visit_Expr(body)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr(
+fn[T : IterVisitor] iter_regex_pattern(
+  env : IterVisitorBase[T],
+  pat : RegexPattern,
+) -> Unit {
+  match pat {
+    BytesLiteral(lit~, loc~) => {
+      ignore(lit)
+      ignore(loc)
+    }
+    Literal(lit~, recovered_~, loc~) => {
+      ignore(lit)
+      ignore(recovered_)
+      ignore(loc)
+    }
+    Reference(lid~, loc~) => {
+      env.0.visit_LongIdent(lid)
+      ignore(loc)
+    }
+    Sequence(pat1~, pat2~, loc~) | Alternation(pat1~, pat2~, loc~) => {
+      iter_regex_pattern(env, pat1)
+      iter_regex_pattern(env, pat2)
+      ignore(loc)
+    }
+    Alias(pat~, binder~, loc~) => {
+      iter_regex_pattern(env, pat)
+      env.0.visit_Binder(binder)
+      ignore(loc)
+    }
+  }
+}
+
+///|
+fn[T : IterVisitor] iter_list_comprehension_kind(
+  env : IterVisitorBase[T],
+  kind : ListComprehensionKind,
+) -> Unit {
+  match kind {
+    Foreach(patterns~, expr~, init~, continue_block~) => {
+      patterns.each(pattern => env.0.visit_Pattern(pattern))
+      env.0.visit_Expr(expr)
+      init.each(p => {
+        env.0.visit_Binder(p.0)
+        env.0.visit_Expr(p.1)
+      })
+      continue_block.each(p => {
+        env.0.visit_Binder(p.0)
+        env.0.visit_Expr(p.1)
+      })
+    }
+    For(binders~, condition~, continue_block~, for_loc~) => {
+      binders.each(p => {
+        env.0.visit_Binder(p.0)
+        env.0.visit_Expr(p.1)
+      })
+      condition.each(cond => env.0.visit_Expr(cond))
+      continue_block.each(p => {
+        env.0.visit_Binder(p.0)
+        env.0.visit_Expr(p.1)
+      })
+      ignore(for_loc)
+    }
+  }
+}
+
+///|
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr(
   env,
   expr,
 ) {
   match expr {
-    Apply(func~, args~, attr~, loc~) =>
-      env.0.visit_Expr_Apply(func~, args~, attr~, loc~)
+    Apply(func~, args~, loc~) => env.0.visit_Expr_Apply(func~, args~, loc~)
     Infix(op~, lhs~, rhs~, loc~) =>
       env.0.visit_Expr_Infix(op~, lhs~, rhs~, loc~)
     Unary(op~, expr~, loc~) => env.0.visit_Expr_Unary(op~, expr~, loc~)
-    Array(exprs~, loc~) => env.0.visit_Expr_Array(exprs~, loc~)
-    ArraySpread(elems~, loc~) => env.0.visit_Expr_ArraySpread(elems~, loc~)
+    Array(exprs~, is_iter~, loc~) =>
+      env.0.visit_Expr_Array(exprs~, is_iter~, loc~)
+    ArraySpread(elems~, is_iter~, loc~) =>
+      env.0.visit_Expr_ArraySpread(elems~, is_iter~, loc~)
+    ListComprehension(kind~, guard_~, body~, is_iter~, loc~) => {
+      ignore(is_iter)
+      ignore(loc)
+      iter_list_comprehension_kind(env, kind)
+      guard_.each(x => env.0.visit_Expr(x))
+      env.0.visit_Expr(body)
+    }
     ArrayGet(array~, index~, loc~) =>
       env.0.visit_Expr_ArrayGet(array~, index~, loc~)
     ArrayGetSlice(array~, start_index~, end_index~, index_loc~, loc~) =>
@@ -4610,25 +4747,43 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr(
     MultilineString(elems~, loc~) =>
       env.0.visit_Expr_MultilineString(elems~, loc~)
     Interp(elems~, loc~) => env.0.visit_Expr_Interp(elems~, loc~)
+    BytesInterp(elems~, loc~) => env.0.visit_Expr_BytesInterp(elems~, loc~)
     Constraint(expr~, ty~, loc~) =>
       env.0.visit_Expr_Constraint(expr~, ty~, loc~)
     Constr(constr~, loc~) => env.0.visit_Expr_Constr(constr~, loc~)
+    LabelledBlock(label~, body~, loc~) =>
+      env.0.visit_Expr_LabelledBlock(label~, body~, loc~)
     While(loop_cond~, loop_body~, while_else~, label~, loc~) =>
       env.0.visit_Expr_While(loop_cond~, loop_body~, while_else~, label~, loc~)
     Function(func~, loc~) => env.0.visit_Expr_Function(func~, loc~)
     Ident(id~, loc~) => env.0.visit_Expr_Ident(id~, loc~)
     If(cond~, ifso~, ifnot~, loc~) =>
       env.0.visit_Expr_If(cond~, ifso~, ifnot~, loc~)
-    Guard(cond~, otherwise~, body~, loc~) =>
-      env.0.visit_Expr_Guard(cond~, otherwise~, body~, loc~)
+    Guard(cond~, otherwise~, body~, exclamation~, guard_loc~, loc~) =>
+      env.0.visit_Expr_Guard(
+        cond~,
+        otherwise~,
+        body~,
+        exclamation~,
+        guard_loc~,
+        loc~,
+      )
     Is(expr~, pat~, loc~) => env.0.visit_Expr_Is(expr~, pat~, loc~)
-    IsLexMatch(expr~, strategy~, pat~, pat_loc~, loc~) =>
-      env.0.visit_Expr_IsLexMatch(expr~, strategy~, pat~, pat_loc~, loc~)
+    RegexMatch(expr~, pat~, bindings~, loc~) => {
+      ignore(loc)
+      env.0.visit_Expr(expr)
+      iter_regex_pattern(env, pat)
+      bindings.each(binding => {
+        let (label, binder) = binding
+        env.0.visit_Label(label)
+        binder.each(x => env.0.visit_Binder(x))
+      })
+    }
     Defer(expr~, body~, loc~) => env.0.visit_Expr_Defer(expr~, body~, loc~)
+    ErrDefer(expr~, body~, loc~) =>
+      env.0.visit_Expr_ErrDefer(expr~, body~, loc~)
     LetFn(name~, func~, body~, loc~) =>
       env.0.visit_Expr_LetFn(name~, func~, body~, loc~)
-    LetRec(bindings~, body~, loc~) =>
-      env.0.visit_Expr_LetRec(bindings~, body~, loc~)
     LetAnd(bindings~, body~, loc~) =>
       env.0.visit_Expr_LetAnd(bindings~, body~, loc~)
     Let(pattern~, expr~, body~, loc~) =>
@@ -4644,37 +4799,70 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr(
       env.0.visit_Expr_Field(record~, accessor~, loc~)
     Method(type_name~, method_name~, loc~) =>
       env.0.visit_Expr_Method(type_name~, method_name~, loc~)
-    DotApply(self~, method_name~, args~, return_self~, attr~, loc~) =>
-      env.0.visit_Expr_DotApply(
-        self~,
-        method_name~,
-        args~,
-        return_self~,
-        attr~,
-        loc~,
-      )
+    DotApply(self~, method_name~, args~, return_self~, loc~) =>
+      env.0.visit_Expr_DotApply(self~, method_name~, args~, return_self~, loc~)
     As(expr~, trait_~, loc~) => env.0.visit_Expr_As(expr~, trait_~, loc~)
     Mutate(record~, accessor~, field~, augmented_by~, loc~) =>
       env.0.visit_Expr_Mutate(record~, accessor~, field~, augmented_by~, loc~)
     Match(expr~, cases~, match_loc~, loc~) =>
       env.0.visit_Expr_Match(expr~, cases~, match_loc~, loc~)
-    LexMatch(strategy~, expr~, match_loc~, cases~, loc~) =>
-      env.0.visit_Expr_LexMatch(strategy~, expr~, match_loc~, cases~, loc~)
+    LexScan(streaming~, strategy~, expr~, match_loc~, cases~, loc~) =>
+      env.0.visit_Expr_LexScan(
+        streaming~,
+        strategy~,
+        expr~,
+        match_loc~,
+        cases~,
+        loc~,
+      )
     LetMut(binder~, ty~, expr~, body~, loc~) =>
       env.0.visit_Expr_LetMut(binder~, ty~, expr~, body~, loc~)
     Pipe(lhs~, rhs~, loc~) => env.0.visit_Expr_Pipe(lhs~, rhs~, loc~)
+    RevPipe(lhs~, rhs~, loc~) => {
+      ignore(loc)
+      env.0.visit_Expr(lhs)
+      env.0.visit_Expr(rhs)
+    }
     Assign(var_~, expr~, augmented_by~, loc~) =>
       env.0.visit_Expr_Assign(var_~, expr~, augmented_by~, loc~)
     Hole(loc~, kind~) => env.0.visit_Expr_Hole(loc~, kind~)
     Return(return_value~, loc~) => env.0.visit_Expr_Return(return_value~, loc~)
     Raise(err_value~, loc~) => env.0.visit_Expr_Raise(err_value~, loc~)
+    Quantifier(kind~, binder~, binder_ty~, body~, loc~) => {
+      ignore(kind)
+      ignore(loc)
+      env.0.visit_Binder(binder)
+      env.0.visit_Type(binder_ty)
+      env.0.visit_Expr(body)
+    }
+    Implies(lhs~, rhs~, loc~) => {
+      ignore(loc)
+      env.0.visit_Expr(lhs)
+      env.0.visit_Expr(rhs)
+    }
+    ProofAssert(expr~, loc~) => {
+      ignore(loc)
+      env.0.visit_Expr(expr)
+    }
+    ProofLet(binder~, expr~, loc~) => {
+      ignore(loc)
+      env.0.visit_Binder(binder)
+      env.0.visit_Expr(expr)
+    }
     Unit(loc~, faked~) => env.0.visit_Expr_Unit(loc~, faked~)
     Break(arg~, label~, loc~) => env.0.visit_Expr_Break(arg~, label~, loc~)
     Continue(args~, label~, loc~) =>
       env.0.visit_Expr_Continue(args~, label~, loc~)
-    Loop(arg~, body~, label~, loop_loc~, loc~) =>
-      env.0.visit_Expr_Loop(arg~, body~, label~, loop_loc~, loc~)
-    For(binders~, condition~, continue_block~, body~, for_else~, label~, loc~) =>
+    For(
+      binders~,
+      condition~,
+      continue_block~,
+      body~,
+      for_else~,
+      label~,
+      loc~,
+      where_clause~,
+    ) =>
       env.0.visit_Expr_For(
         binders~,
         condition~,
@@ -4683,31 +4871,43 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr(
         for_else~,
         label~,
         loc~,
+        where_clause~,
       )
-    ForEach(binders~, expr~, body~, else_block~, label~, loc~) =>
+    ForEach(
+      patterns~,
+      expr~,
+      init~,
+      continue_block~,
+      body~,
+      else_block~,
+      where_clause~,
+      label~,
+      loc~,
+    ) =>
       env.0.visit_Expr_ForEach(
-        binders~,
+        patterns~,
         expr~,
+        init~,
+        continue_block~,
         body~,
         else_block~,
+        where_clause~,
         label~,
         loc~,
       )
     Try(
       body~,
       catch_~,
-      catch_all~,
       try_else~,
       has_try~,
       try_loc~,
       catch_loc~,
       else_loc~,
-      loc~
+      loc~,
     ) =>
       env.0.visit_Expr_Try(
         body~,
         catch_~,
-        catch_all~,
         try_else~,
         has_try~,
         try_loc~,
@@ -4719,74 +4919,71 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr(
       env.0.visit_Expr_TryOperator(body~, kind~, try_loc~, loc~)
     Map(elems~, loc~) => env.0.visit_Expr_Map(elems~, loc~)
     Group(expr~, group~, loc~) => env.0.visit_Expr_Group(expr~, group~, loc~)
+    TemplateWriting(expr~, template~, is_conditional~, loc~) => {
+      ignore(is_conditional)
+      ignore(loc)
+      env.0.visit_Expr(expr)
+      env.0.visit_Expr(template)
+    }
     StaticAssert(asserts~, body~) =>
       env.0.visit_Expr_StaticAssert(asserts~, body~)
   }
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_IsLexMatch(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_Expr_LexScan(
   env,
-  expr~,
-  strategy~,
-  pat~,
-  pat_loc~,
-  loc~,
-) {
-  ignore(pat_loc)
-  ignore(loc)
-  strategy.each(strategy => env.0.visit_Label(strategy))
-  pat.each(pat => env.0.visit_LexTopPattern(pat))
-  env.0.visit_Expr(expr)
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_Expr_LexMatch(
-  env,
+  streaming~,
   strategy~,
   expr~,
   match_loc~,
   cases~,
   loc~,
 ) {
+  ignore(streaming)
   ignore(match_loc)
   ignore(loc)
   strategy.each(strategy => env.0.visit_Label(strategy))
   env.0.visit_Expr(expr)
-  cases.each(case => env.0.visit_LexCase(case))
+  cases.each(case => env.0.visit_LexScanCase(case))
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LexCase(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_LexScanCase(
   env,
-  lex_case,
+  lex_scan_case,
 ) {
-  lex_case.pat.each(pat => env.0.visit_LexTopPattern(pat))
-  env.0.visit_Expr(lex_case.body)
+  env.0.visit_LexScanCasePattern(lex_scan_case.pat)
+  lex_scan_case.bindings.each(binding => {
+    env.0.visit_Label(binding.0)
+    binding.1.each(binder => env.0.visit_Binder(binder))
+  })
+  env.0.visit_Expr(lex_scan_case.body)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LexTopPattern(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_LexScanCasePattern(
   env,
-  lex_top_pattern,
+  lex_scan_case_pattern,
 ) {
-  match lex_top_pattern {
-    Pattern(lex_pattern) => env.0.visit_LexTopPattern_Pattern(lex_pattern)
-    Binder(binder) => env.0.visit_LexTopPattern_Binder(binder)
-    Wildcard(loc~) => env.0.visit_LexTopPattern_Wildcard(loc~)
+  match lex_scan_case_pattern {
+    Pattern(regex_pattern) =>
+      env.0.visit_LexScanCasePattern_Pattern(regex_pattern)
+    Binder(binder) => env.0.visit_LexScanCasePattern_Binder(binder)
+    Wildcard(loc~) => env.0.visit_LexScanCasePattern_Wildcard(loc~)
   }
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LexTopPattern_Pattern(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_LexScanCasePattern_Pattern(
   env,
-  lex_pattern,
+  regex_pattern,
 ) {
-  env.0.visit_LexPattern(lex_pattern)
+  iter_regex_pattern(env, regex_pattern)
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LexTopPattern_Binder(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_LexScanCasePattern_Binder(
   env,
   binder,
 ) {
@@ -4794,70 +4991,12 @@ pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LexTopPa
 }
 
 ///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LexTopPattern_Wildcard(
+pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with fn visit_LexScanCasePattern_Wildcard(
   env,
   loc~,
 ) {
   ignore(env)
   ignore(loc)
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LexPattern(
-  env,
-  lex_pattern,
-) {
-  match lex_pattern {
-    Alias(pat~, binder~, loc~) =>
-      env.0.visit_LexPattern_Alias(pat~, binder~, loc~)
-    RegexInterp(elems~, loc~) =>
-      env.0.visit_LexPattern_RegexInterp(elems~, loc~)
-    Regex(lit~, loc~) => env.0.visit_LexPattern_Regex(lit~, loc~)
-    Sequence(pats~, loc~) => env.0.visit_LexPattern_Sequence(pats~, loc~)
-  }
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LexPattern_Regex(
-  env,
-  lit~,
-  loc~,
-) {
-  ignore(env)
-  ignore(lit)
-  ignore(loc)
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LexPattern_RegexInterp(
-  env,
-  elems~,
-  loc~,
-) {
-  ignore(loc)
-  elems.each(elem => env.0.visit_InterpElem(elem))
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LexPattern_Alias(
-  env,
-  pat~,
-  binder~,
-  loc~,
-) {
-  ignore(loc)
-  env.0.visit_LexPattern(pat)
-  env.0.visit_Binder(binder)
-}
-
-///|
-pub impl[T : IterVisitor] IterVisitor for IterVisitorBase[T] with visit_LexPattern_Sequence(
-  env,
-  pats~,
-  loc~,
-) {
-  ignore(loc)
-  pats.each(pat => env.0.visit_LexPattern(pat))
 }
 
 ///|
@@ -4866,4 +5005,214 @@ fn[T] Option::each(self : T?, f : (T) -> Unit raise?) -> Unit raise? {
     Some(t) => f(t)
     None => ()
   }
+}
+
+///|
+#deprecated
+#doc(hidden)
+pub extend IterVisitorBase with IterVisitor::{
+  visit_Expr_Infix,
+  visit_Case,
+  visit_ConstrDecl,
+  visit_ArrayPattern_Pattern,
+  visit_ConstrPatArg,
+  visit_Pattern_Record,
+  visit_ConstrId,
+  visit_ArgumentKind_Labelled,
+  visit_Expr_For,
+  visit_Type_Any,
+  visit_Pattern_Any,
+  visit_Expr_LetFn,
+  visit_Pattern_Or,
+  visit_LexScanCasePattern_Wildcard,
+  visit_UsingKind,
+  visit_Expr_Break,
+  visit_Type_Name,
+  visit_Type_Object,
+  visit_TraitMethodDecl,
+  visit_ArgumentKind_LabelledOptionPun,
+  visit_Pattern_Map,
+  visit_Parameter_DiscardPositional,
+  visit_StaticAssertion,
+  visit_Pattern,
+  visit_WhereClause,
+  visit_Expr_Tuple,
+  base,
+  visit_Expr_While,
+  visit_ImportPackage,
+  visit_TraitDecl,
+  visit_Type_Tuple,
+  visit_Pattern_Array,
+  visit_Expr_Map,
+  visit_AliasTarget,
+  visit_DeclBody,
+  visit_Expr_Mutate,
+  visit_Expr_Assign,
+  visit_Parameter_Positional,
+  visit_InterpElem,
+  visit_Expr_ErrDefer,
+  visit_Expr_Field,
+  visit_Label,
+  visit_TypeDesc_Variant,
+  visit_FieldDecl,
+  visit_Expr_LabelledBlock,
+  visit_TypeDesc_TupleStruct,
+  visit_MultilineStringElem,
+  visit_LexScanCase,
+  visit_Expr,
+  visit_Expr_Record,
+  visit_Expr_TryOperator,
+  visit_RangeKind,
+  visit_Impl_TopLetDef,
+  visit_ConstrName,
+  visit_Constructor,
+  visit_ArrayPatterns_Open,
+  visit_DerivingDirective,
+  visit_Expr_Apply,
+  visit_Parameter_Labelled,
+  visit_FuncStubs_Embedded,
+  visit_Expr_ArrayGet,
+  visit_Accessor_Label,
+  visit_Impl_TopImpl,
+  visit_Visibility,
+  visit_ArgumentKind_LabelledOption,
+  visit_Expr_Sequence,
+  visit_Binder,
+  visit_MapPatElem,
+  visit_Type_Option,
+  visit_Expr_LexScan,
+  visit_Expr_Hole,
+  visit_DeclBody_DeclBody,
+  visit_TypeName,
+  visit_Impl,
+  visit_Impl_TopImplRelation,
+  visit_ArrayPattern_ConstSpread,
+  visit_Impl_TopExtend,
+  visit_ConstructorExtraInfo,
+  visit_Expr_LetAnd,
+  visit_Pattern_Constr,
+  visit_Pattern_Tuple,
+  visit_Expr_DotApply,
+  visit_ConstructorExtraInfo_TypeName,
+  visit_Group,
+  visit_Expr_ArraySpread,
+  visit_Expr_Group,
+  visit_Argument,
+  visit_LongIdent_Ident,
+  visit_LongIdent_Dot,
+  visit_ArrayPatterns,
+  visit_Pattern_SpecialConstr,
+  visit_Expr_Match,
+  visit_FieldName,
+  visit_Pattern_Var,
+  visit_Impl_TopFuncDef,
+  visit_Expr_Constr,
+  visit_ErrorType,
+  visit_TryOperatorKind,
+  visit_Pattern_Constant,
+  visit_Impl_TopTypeDef,
+  visit_Expr_Interp,
+  visit_Expr_ForEach,
+  visit_InterpElem_Literal,
+  visit_Impl_TopTrait,
+  visit_ArgumentKind,
+  visit_SpreadableElem,
+  visit_EmbeddedCode_CodeString,
+  visit_TrailingMark,
+  visit_Parameter,
+  visit_FuncStubs_Import,
+  visit_Expr_Constraint,
+  visit_Pattern_Constraint,
+  visit_LexScanCasePattern_Pattern,
+  visit_ArrayPatterns_Closed,
+  visit_ErrorType_MaybeError,
+  visit_Hole,
+  visit_ConstructorExtraInfo_Package,
+  visit_Parameter_QuestionOptional,
+  visit_Expr_Return,
+  visit_Expr_Ident,
+  visit_LexScanCasePattern_Binder,
+  visit_InterpElem_Source,
+  visit_ArrayPattern,
+  visit_Expr_Constant,
+  visit_TypeDesc_Record,
+  visit_ArgumentKind_LabelledPun,
+  visit_Expr_Let,
+  visit_Expr_Pipe,
+  visit_InterpElem_Expr,
+  visit_Expr_If,
+  visit_Constant,
+  visit_TypeDesc,
+  visit_SpreadableElem_Regular,
+  visit_DotDotBinder_Binder,
+  visit_TypeDecl,
+  visit_ErrorType_ErrorType,
+  visit_Expr_StaticAssert,
+  visit_FunDecl,
+  visit_ArrayPattern_StringSpread,
+  visit_Impl_TopTest,
+  visit_Accessor_Index,
+  visit_Func,
+  visit_Impl_TopExpr,
+  visit_ErrorType_DefaultErrorType,
+  visit_Expr_LetMut,
+  visit_Pattern_ConstrAny,
+  visit_Pattern_ConstrUnknown,
+  visit_TypeVarConstraint,
+  visit_DotDotBinder_BinderAs,
+  visit_Expr_Guard,
+  visit_Impl_TopImport,
+  visit_ExceptionDecl_EnumPayload,
+  visit_Visibility_Priv,
+  visit_ConstrParam,
+  visit_Accessor,
+  visit_Expr_As,
+  visit_Expr_Try,
+  visit_Accessor_Newtype,
+  visit_FnKind,
+  visit_Expr_ArraySet,
+  visit_DotDotBinder,
+  visit_Expr_Defer,
+  visit_Expr_Method,
+  visit_ErrorType_Noraise,
+  visit_MapExprElem,
+  visit_Expr_ArrayGetSlice,
+  visit_Expr_Function,
+  visit_MultilineStringElem_String,
+  visit_TypeDeclBinder,
+  visit_Expr_Continue,
+  visit_Expr_Unary,
+  visit_Expr_ArrayAugmentedSet,
+  visit_Parameter_Optional,
+  visit_Pattern_Alias,
+  visit_Expr_Is,
+  visit_TypeDesc_Error,
+  visit_Pattern_With,
+  visit_ExceptionDecl,
+  visit_Expr_BytesInterp,
+  visit_FuncStubs,
+  visit_Pattern_Range,
+  visit_Visibility_Pub,
+  visit_EmbeddedCode,
+  visit_TypeDesc_Alias,
+  visit_TypeVarBinder,
+  visit_FieldDef,
+  visit_Expr_MultilineString,
+  visit_FieldPat,
+  visit_Impl_TopUsing,
+  visit_Impl_TopView,
+  visit_EmbeddedCode_CodeMultilineString,
+  visit_Expr_Raise,
+  visit_Var,
+  visit_Expr_Unit,
+  visit_Expr_RecordUpdate,
+  visit_SpreadableElem_Spread,
+  visit_Type,
+  visit_Type_Arrow,
+  visit_LexScanCasePattern,
+  visit_LongIdent,
+  visit_DeclBody_DeclStubs,
+  visit_MultilineStringElem_Interp,
+  visit_ArrayPattern_BytesSpread,
+  visit_Expr_Array,
 }

@@ -1,4 +1,5 @@
 ///|
+#warnings("-fragile_catch_all")
 fn h(f : (Int) -> Unit raise?) -> Unit raise? {
   f(42) catch {
     e => raise e
@@ -12,10 +13,21 @@ fn h(f : (Int) -> Unit raise?) -> Unit raise? {
 }
 
 ///|
-suberror E Int derive(Show)
+suberror E {
+  E(Int)
+} derive(Debug)
 
 ///|
 fn main {
-  println(try? h(fn(x) { raise E(x) }))
+  debug(to_result(() => h(x => raise E(x))))
   h(fn(x) { println(x) })
+}
+
+fn[T, E : Error] to_result(f : () -> T raise E) -> Result[T, E] {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
 }

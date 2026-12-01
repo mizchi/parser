@@ -1,4 +1,6 @@
-suberror Exception String derive(Show)
+suberror Exception {
+  Exception(String)
+} derive(Debug)
 
 fn div(x : Int?, y : Int?) -> Int raise Exception {
   guard x is Some(x) else { raise Exception("x is none") }
@@ -29,7 +31,9 @@ fn local_control_flow(lbound : Int, ubound : Int, xs : Array[Int]) -> Int {
   sum / count
 }
 
-suberror InvalidJson String derive (Show)
+suberror InvalidJson {
+  InvalidJson(String)
+} derive(Debug)
 
 fn get_data(x : Json) -> String raise InvalidJson {
   match x {
@@ -44,11 +48,11 @@ fn get_data(x : Json) -> String raise InvalidJson {
 }
 
 fn init {
-  println(try? div(Some(10), Some(2)))
-  println(try? div(Some(10), Some(0)))
-  println(try? div(Some(10), None))
-  println(try? div(None, Some(2)))
-  println(try? div(None, None))
+  debug(to_result(() => div(Some(10), Some(2))))
+  debug(to_result(() => div(Some(10), Some(0))))
+  debug(to_result(() => div(Some(10), None)))
+  debug(to_result(() => div(None, Some(2))))
+  debug(to_result(() => div(None, None)))
 
   println(default_value(Some(10), 5))
   println(default_value(None, 5))
@@ -57,13 +61,22 @@ fn init {
   println(local_control_flow(1, 10, [0,0,20,20]))
   println(local_control_flow(1, 10, [7,7,7,7]))
 
-  println(try? get_data({"data": "hello"}))
-  println(try? get_data([1,2,3]))
-  println(try? get_data(Json::null()))
-  println(try? get_data(true))
-  println(try? get_data(false))
-  println(try? get_data(100))
-  println(try? get_data("string"))
+  debug(to_result(() => get_data({"data": "hello"})))
+  debug(to_result(() => get_data([1,2,3])))
+  debug(to_result(() => get_data(Json::null())))
+  debug(to_result(() => get_data(true)))
+  debug(to_result(() => get_data(false)))
+  debug(to_result(() => get_data(100)))
+  debug(to_result(() => get_data("string")))
   
   
+}
+
+fn[T, E : Error] to_result(f : () -> T raise E) -> Result[T, E] {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
 }

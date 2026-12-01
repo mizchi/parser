@@ -1,12 +1,13 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonbitlang/parser/yacc_parser"
 
-import(
-  "moonbitlang/core/list"
-  "moonbitlang/parser/basic"
-  "moonbitlang/parser/syntax"
-  "moonbitlang/parser/tokens"
-)
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/list",
+  "moonbitlang/lexer/basic",
+  "moonbitlang/lexer/tokens",
+  "moonbitlang/parser/syntax",
+}
 
 // Values
 pub fn expression(Array[(@tokens.Token, @basic.Position, @basic.Position)], initial_pos? : @basic.Position) -> @syntax.Expr raise ParseError
@@ -14,15 +15,14 @@ pub fn expression(Array[(@tokens.Token, @basic.Position, @basic.Position)], init
 pub fn structure(Array[(@tokens.Token, @basic.Position, @basic.Position)], initial_pos? : @basic.Position) -> @list.List[@syntax.Impl] raise ParseError
 
 // Errors
+#derive(@debug.Debug)
 pub suberror ParseError {
   UnexpectedToken(@tokens.Token, (@basic.Position, @basic.Position), Array[@tokens.TokenKind])
   UnexpectedEndOfInput(@basic.Position, Array[@tokens.TokenKind])
 }
-pub impl Show for ParseError
 
 // Types and methods
 
 // Type aliases
 
 // Traits
-

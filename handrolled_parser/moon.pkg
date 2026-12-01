@@ -1,9 +1,13 @@
 import {
   "moonbitlang/parser/syntax",
-  "moonbitlang/parser/tokens",
+  "moonbitlang/lexer/tokens",
   "moonbitlang/parser/syntax/util",
-  "moonbitlang/parser/basic",
+  "moonbitlang/lexer/basic",
   "moonbitlang/parser/attribute",
+  "moonbitlang/core/list",
+  "moonbitlang/core/debug",
 }
 
-import "test" { "moonbitlang/parser/lexer" }
+import {
+  "moonbitlang/lexer",
+} for "test"

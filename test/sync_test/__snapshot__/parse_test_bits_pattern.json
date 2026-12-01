@@ -1,248 +1,421 @@
-{
-  "type": "Program",
-  "body": [
-    {
-      "type": "Impl::TopFuncDef",
+[
+  {
+    "kind": "Impl::TopFuncDef",
+    "loc": null,
+    "children": {
       "fun_decl": {
-        "type": "FunDecl",
-        "type_name": null,
-        "name": {
-          "type": "Binder",
-          "name": "main",
-          "loc": null
-        },
-        "has_error": null,
-        "is_async": null,
-        "decl_params": null,
-        "params_loc": null,
-        "quantifiers": [],
-        "return_type": null,
-        "error_type": {
-          "type": "ErrorType::NoErrorType"
-        },
-        "vis": {
-          "type": "Visibility::Default"
-        },
-        "attrs": [],
-        "doc": ""
-      },
-      "decl_body": {
-        "type": "DeclBody::DeclBody",
-        "local_types": [],
-        "expr": {
-          "type": "Expr::Sequence",
-          "exprs": [
-            {
-              "type": "Expr::Match",
-              "expr": {
-                "type": "Expr::Constant",
-                "c": {
-                  "type": "Constant::Bytes",
-                  "0": "123"
-                },
-                "loc": null
-              },
-              "cases": [
-                {
-                  "type": "Case",
-                  "pattern": {
-                    "type": "Pattern::SpecialConstr",
-                    "binder": {
-                      "type": "Binder",
-                      "name": "i6",
-                      "loc": null
-                    },
-                    "args": [
-                      {
-                        "type": "ConstrPatArg",
-                        "pat": {
-                          "type": "Pattern::Var",
-                          "0": {
-                            "type": "Binder",
-                            "name": "x",
-                            "loc": null
-                          }
-                        },
-                        "kind": {
-                          "type": "ArgumentKind::Positional"
-                        }
-                      }
-                    ],
-                    "loc": null
-                  },
-                  "guard": null,
-                  "body": {
-                    "type": "Expr::Hole",
-                    "loc": null,
-                    "kind": {
-                      "type": "Hole::Todo"
-                    }
-                  }
-                },
-                {
-                  "type": "Case",
-                  "pattern": {
-                    "type": "Pattern::SpecialConstr",
-                    "binder": {
-                      "type": "Binder",
-                      "name": "i4",
-                      "loc": null
-                    },
-                    "args": [
-                      {
-                        "type": "ConstrPatArg",
-                        "pat": {
-                          "type": "Pattern::Var",
-                          "0": {
-                            "type": "Binder",
-                            "name": "y",
-                            "loc": null
-                          }
-                        },
-                        "kind": {
-                          "type": "ArgumentKind::Positional"
-                        }
-                      }
-                    ],
-                    "loc": null
-                  },
-                  "guard": null,
-                  "body": {
-                    "type": "Expr::Hole",
-                    "loc": null,
-                    "kind": {
-                      "type": "Hole::Todo"
-                    }
-                  }
-                }
-              ],
-              "match_loc": null,
-              "loc": null
+        "kind": "FunDecl",
+        "loc": null,
+        "children": {
+          "type_name": null,
+          "name": {
+            "kind": "Binder",
+            "loc": null,
+            "children": {
+              "name": "main"
             }
-          ],
-          "last_expr": {
-            "type": "Expr::Match",
-            "expr": {
-              "type": "Expr::Constant",
-              "c": {
-                "type": "Constant::Bytes",
-                "0": "123"
+          },
+          "has_error": null,
+          "is_async": null,
+          "decl_params": null,
+          "quantifiers": {
+            "kind": "FunDecl::QuantifierList",
+            "loc": null,
+            "children": []
+          },
+          "return_type": null,
+          "error_type": {
+            "kind": "ErrorType::NoErrorType",
+            "loc": null,
+            "children": {}
+          },
+          "vis": {
+            "kind": "Visibility::Default",
+            "loc": null,
+            "children": {}
+          },
+          "attrs": {
+            "kind": "FunDecl::AttrList",
+            "loc": null,
+            "children": []
+          },
+          "doc": ""
+        }
+      },
+      "where_clause": null,
+      "decl_body": {
+        "kind": "DeclBody::DeclBody",
+        "loc": null,
+        "children": {
+          "expr": {
+            "kind": "Expr::Sequence",
+            "loc": null,
+            "children": {
+              "exprs": {
+                "kind": "Expr::Sequence::ExprList",
+                "loc": null,
+                "children": [
+                  {
+                    "kind": "Expr::Match",
+                    "loc": null,
+                    "children": {
+                      "expr": {
+                        "kind": "Expr::Constant",
+                        "loc": null,
+                        "children": {
+                          "constant": {
+                            "kind": "Constant::Bytes",
+                            "loc": null,
+                            "children": {
+                              "value": "123"
+                            }
+                          }
+                        }
+                      },
+                      "cases": {
+                        "kind": "Expr::Match::CaseList",
+                        "loc": null,
+                        "children": [
+                          {
+                            "kind": "Case",
+                            "loc": null,
+                            "children": {
+                              "pattern": {
+                                "kind": "Pattern::SpecialConstr",
+                                "loc": null,
+                                "children": {
+                                  "binder": {
+                                    "kind": "Binder",
+                                    "loc": null,
+                                    "children": {
+                                      "name": "i6"
+                                    }
+                                  },
+                                  "args": {
+                                    "kind": "Pattern::SpecialConstr::ArgList",
+                                    "loc": null,
+                                    "children": [
+                                      {
+                                        "kind": "ConstrPatArg",
+                                        "loc": null,
+                                        "children": {
+                                          "pat": {
+                                            "kind": "Pattern::Var",
+                                            "loc": null,
+                                            "children": {
+                                              "value": {
+                                                "kind": "Binder",
+                                                "loc": null,
+                                                "children": {
+                                                  "name": "x"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "kind": {
+                                            "kind": "ArgumentKind::Positional",
+                                            "loc": null,
+                                            "children": {}
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              "guard": null,
+                              "body": {
+                                "kind": "Expr::Hole",
+                                "loc": null,
+                                "children": {
+                                  "kind": {
+                                    "kind": "Hole::Todo",
+                                    "loc": null,
+                                    "children": {}
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "kind": "Case",
+                            "loc": null,
+                            "children": {
+                              "pattern": {
+                                "kind": "Pattern::SpecialConstr",
+                                "loc": null,
+                                "children": {
+                                  "binder": {
+                                    "kind": "Binder",
+                                    "loc": null,
+                                    "children": {
+                                      "name": "i4"
+                                    }
+                                  },
+                                  "args": {
+                                    "kind": "Pattern::SpecialConstr::ArgList",
+                                    "loc": null,
+                                    "children": [
+                                      {
+                                        "kind": "ConstrPatArg",
+                                        "loc": null,
+                                        "children": {
+                                          "pat": {
+                                            "kind": "Pattern::Var",
+                                            "loc": null,
+                                            "children": {
+                                              "value": {
+                                                "kind": "Binder",
+                                                "loc": null,
+                                                "children": {
+                                                  "name": "y"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "kind": {
+                                            "kind": "ArgumentKind::Positional",
+                                            "loc": null,
+                                            "children": {}
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              "guard": null,
+                              "body": {
+                                "kind": "Expr::Hole",
+                                "loc": null,
+                                "children": {
+                                  "kind": {
+                                    "kind": "Hole::Todo",
+                                    "loc": null,
+                                    "children": {}
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               },
-              "loc": null
-            },
-            "cases": [
-              {
-                "type": "Case",
-                "pattern": {
-                  "type": "Pattern::Array",
-                  "pats": {
-                    "type": "ArrayPatterns::Closed",
-                    "0": [
-                      {
-                        "type": "ArrayPattern::Pattern",
-                        "0": {
-                          "type": "Pattern::SpecialConstr",
-                          "binder": {
-                            "type": "Binder",
-                            "name": "i3",
-                            "loc": null
-                          },
-                          "args": [
-                            {
-                              "type": "ConstrPatArg",
-                              "pat": {
-                                "type": "Pattern::Var",
-                                "0": {
-                                  "type": "Binder",
-                                  "name": "x",
-                                  "loc": null
-                                }
-                              },
-                              "kind": {
-                                "type": "ArgumentKind::Positional"
-                              }
-                            }
-                          ],
-                          "loc": null
+              "last_expr": {
+                "kind": "Expr::Match",
+                "loc": null,
+                "children": {
+                  "expr": {
+                    "kind": "Expr::Constant",
+                    "loc": null,
+                    "children": {
+                      "constant": {
+                        "kind": "Constant::Bytes",
+                        "loc": null,
+                        "children": {
+                          "value": "123"
                         }
-                      },
+                      }
+                    }
+                  },
+                  "cases": {
+                    "kind": "Expr::Match::CaseList",
+                    "loc": null,
+                    "children": [
                       {
-                        "type": "ArrayPattern::Pattern",
-                        "0": {
-                          "type": "Pattern::SpecialConstr",
-                          "binder": {
-                            "type": "Binder",
-                            "name": "i4",
-                            "loc": null
-                          },
-                          "args": [
-                            {
-                              "type": "ConstrPatArg",
-                              "pat": {
-                                "type": "Pattern::Var",
-                                "0": {
-                                  "type": "Binder",
-                                  "name": "y",
-                                  "loc": null
+                        "kind": "Case",
+                        "loc": null,
+                        "children": {
+                          "pattern": {
+                            "kind": "Pattern::Array",
+                            "loc": null,
+                            "children": {
+                              "pats": {
+                                "kind": "ArrayPatterns::Closed",
+                                "loc": null,
+                                "children": {
+                                  "value": {
+                                    "kind": "ArrayPatterns::Closed::PatternList",
+                                    "loc": null,
+                                    "children": [
+                                      {
+                                        "kind": "ArrayPattern::Pattern",
+                                        "loc": null,
+                                        "children": {
+                                          "value": {
+                                            "kind": "Pattern::SpecialConstr",
+                                            "loc": null,
+                                            "children": {
+                                              "binder": {
+                                                "kind": "Binder",
+                                                "loc": null,
+                                                "children": {
+                                                  "name": "i3"
+                                                }
+                                              },
+                                              "args": {
+                                                "kind": "Pattern::SpecialConstr::ArgList",
+                                                "loc": null,
+                                                "children": [
+                                                  {
+                                                    "kind": "ConstrPatArg",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "pat": {
+                                                        "kind": "Pattern::Var",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "value": {
+                                                            "kind": "Binder",
+                                                            "loc": null,
+                                                            "children": {
+                                                              "name": "x"
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      "kind": {
+                                                        "kind": "ArgumentKind::Positional",
+                                                        "loc": null,
+                                                        "children": {}
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "kind": "ArrayPattern::Pattern",
+                                        "loc": null,
+                                        "children": {
+                                          "value": {
+                                            "kind": "Pattern::SpecialConstr",
+                                            "loc": null,
+                                            "children": {
+                                              "binder": {
+                                                "kind": "Binder",
+                                                "loc": null,
+                                                "children": {
+                                                  "name": "i4"
+                                                }
+                                              },
+                                              "args": {
+                                                "kind": "Pattern::SpecialConstr::ArgList",
+                                                "loc": null,
+                                                "children": [
+                                                  {
+                                                    "kind": "ConstrPatArg",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "pat": {
+                                                        "kind": "Pattern::Var",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "value": {
+                                                            "kind": "Binder",
+                                                            "loc": null,
+                                                            "children": {
+                                                              "name": "y"
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      "kind": {
+                                                        "kind": "ArgumentKind::Positional",
+                                                        "loc": null,
+                                                        "children": {}
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "kind": "ArrayPattern::Pattern",
+                                        "loc": null,
+                                        "children": {
+                                          "value": {
+                                            "kind": "Pattern::SpecialConstr",
+                                            "loc": null,
+                                            "children": {
+                                              "binder": {
+                                                "kind": "Binder",
+                                                "loc": null,
+                                                "children": {
+                                                  "name": "i6"
+                                                }
+                                              },
+                                              "args": {
+                                                "kind": "Pattern::SpecialConstr::ArgList",
+                                                "loc": null,
+                                                "children": [
+                                                  {
+                                                    "kind": "ConstrPatArg",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "pat": {
+                                                        "kind": "Pattern::Var",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "value": {
+                                                            "kind": "Binder",
+                                                            "loc": null,
+                                                            "children": {
+                                                              "name": "z"
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      "kind": {
+                                                        "kind": "ArgumentKind::Positional",
+                                                        "loc": null,
+                                                        "children": {}
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
                                 }
-                              },
-                              "kind": {
-                                "type": "ArgumentKind::Positional"
                               }
                             }
-                          ],
-                          "loc": null
-                        }
-                      },
-                      {
-                        "type": "ArrayPattern::Pattern",
-                        "0": {
-                          "type": "Pattern::SpecialConstr",
-                          "binder": {
-                            "type": "Binder",
-                            "name": "i6",
-                            "loc": null
                           },
-                          "args": [
-                            {
-                              "type": "ConstrPatArg",
-                              "pat": {
-                                "type": "Pattern::Var",
-                                "0": {
-                                  "type": "Binder",
-                                  "name": "z",
-                                  "loc": null
-                                }
-                              },
+                          "guard": null,
+                          "body": {
+                            "kind": "Expr::Hole",
+                            "loc": null,
+                            "children": {
                               "kind": {
-                                "type": "ArgumentKind::Positional"
+                                "kind": "Hole::Todo",
+                                "loc": null,
+                                "children": {}
                               }
                             }
-                          ],
-                          "loc": null
+                          }
                         }
                       }
                     ]
-                  },
-                  "loc": null
-                },
-                "guard": null,
-                "body": {
-                  "type": "Expr::Hole",
-                  "loc": null,
-                  "kind": {
-                    "type": "Hole::Todo"
                   }
                 }
               }
-            ],
-            "match_loc": null,
-            "loc": null
-          },
-          "loc": null
+            }
+          }
         }
-      },
-      "loc": null
+      }
     }
-  ]
-}
+  }
+]

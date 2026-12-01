@@ -5,11 +5,11 @@ struct S {
   b : Int64?
   c : FixedArray[S]
   d : Bool
-} derive(Show)
+} derive(Debug)
 
 ///|
 fn f(x : FixedArray[S]) -> Int {
-  x[0].a + x[0].b.map(_.to_int()).unwrap_or(x[1].a)
+  x[0].a + x[0].b.map(n => n.to_int()).unwrap_or(x[1].a)
 }
 
 ///|
@@ -26,7 +26,7 @@ fn main {
     c: FixedArray::makei(2, i => S::{ a: i, b: Some(6), c: [], d: false }),
     d: false,
   }
-  println(f([s1, s2, s1]))
-  println(s1)
-  println(s2)
+  debug(f([s1, s2, s1]))
+  debug(s1)
+  debug(s2)
 }

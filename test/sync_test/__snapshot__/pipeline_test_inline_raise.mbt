@@ -1,5 +1,7 @@
 ///|
-suberror E Int derive(Show)
+suberror E {
+  E(Int)
+} derive(Debug)
 
 ///|
 fn g(x : Int, b : Bool) -> Int raise E {
@@ -17,5 +19,14 @@ fn g(x : Int, b : Bool) -> Int raise E {
 
 ///|
 fn main {
-  println(try? g(-1, false))
+  debug(to_result(() => g(-1, false)))
+}
+
+fn[T, E : Error] to_result(f : () -> T raise E) -> Result[T, E] {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
 }

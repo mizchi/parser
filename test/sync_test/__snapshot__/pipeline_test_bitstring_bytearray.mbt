@@ -1,4 +1,14 @@
 ///|
+fn to_be_bytes(n : UInt) -> Bytes {
+  [
+    (n >> 24).to_byte(),
+    (n >> 16).to_byte(),
+    (n >> 8).to_byte(),
+    n.to_byte(),
+  ]
+}
+
+///|
 enum E {
   A(FixedArray[Byte])
   B(ReadOnlyArray[Byte])
@@ -12,40 +22,40 @@ enum E {
 fn f(e : E) -> Unit {
   match e {
     A([u8be(a), .. rest, u16le(b)] as c) => {
-      println(a)
-      println(b.to_be_bytes())
-      println(rest)
-      println(c)
+      debug(a)
+      debug(to_be_bytes(b))
+      debug(rest)
+      debug(c)
     }
     B([u8be(a), .. rest, u16le(b)] as c) => {
-      println(a)
-      println(b.to_be_bytes())
-      println(rest)
-      println(c)
+      debug(a)
+      debug(to_be_bytes(b))
+      debug(rest)
+      debug(c)
     }
     C([u8be(a), .. rest, u16le(b)] as c) => {
-      println(a)
-      println(b.to_be_bytes())
-      println(rest)
-      println(c)
+      debug(a)
+      debug(to_be_bytes(b))
+      debug(rest)
+      debug(c)
     }
     D([u8be(a), .. rest, u16le(b)] as c) => {
-      println(a)
-      println(b.to_be_bytes())
-      println(rest)
-      println(c)
+      debug(a)
+      debug(to_be_bytes(b))
+      debug(rest)
+      debug(c)
     }
     E([u8be(a), .. rest, u16le(b)] as c) => {
-      println(a)
-      println(b.to_be_bytes())
-      println(rest)
-      println(c)
+      debug(a)
+      debug(to_be_bytes(b))
+      debug(rest)
+      debug(c)
     }
     F([u8be(a), .. rest, u16le(b)] as c) => {
-      println(a)
-      println(b.to_be_bytes())
-      println(rest)
-      println(c)
+      debug(a)
+      debug(to_be_bytes(b))
+      debug(rest)
+      debug(c)
     }
     _ => println("other")
   }

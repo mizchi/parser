@@ -23,12 +23,12 @@ fn[A, B] f5() -> Unit {
 }
 
 trait I {
-  f(Self) -> Self raise Int
+  fn f(Self) -> Self raise Int
 }
 
 impl Trait for Int with method() -> Int raise Bool {}
 
-suberror E1 Int
+suberror E1 { E1(Int) }
 suberror E2
 suberror E3 {
   A

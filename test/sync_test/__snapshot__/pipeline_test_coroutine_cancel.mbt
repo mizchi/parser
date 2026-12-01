@@ -16,22 +16,24 @@ struct Scheduler {
 }
 
 fn Scheduler::new() -> Scheduler {
-  { next_id: 0, curr_id: 0, err: None, coros: @queue.new() }
+  { next_id: 0, curr_id: 0, err: None, coros: @queue.Queue([]) }
 }
 
 fn Scheduler::run_all(self : Scheduler) -> Unit raise {
-  loop self.coros.pop() {
-    None => ()
-    Some (coro) => {
-      (coro.ok)()
-      match self.err {
-        None => continue self.coros.pop()
-        Some(err) => {
-          for coro in self.coros {
-            (coro.err)(CancellationError)
+  for next_coro = self.coros.pop() {
+    match next_coro {
+      None => break
+      Some(coro) => {
+        (coro.ok)()
+        match self.err {
+          None => continue self.coros.pop()
+          Some(err) => {
+            for coro in self.coros {
+              (coro.err)(CancellationError)
+            }
+            self.coros.clear()
+            raise err
           }
-          self.coros.clear()
-          raise err
         }
       }
     }
@@ -43,7 +45,7 @@ fn Scheduler::spawn(self : Scheduler, f : async (Int) -> Unit raise) -> Unit {
   let id = self.next_id
   self.next_id += 1
   fn ok() {
-    run_async(fn () {
+    run_async(() => {
       try f(id) catch {
         err => self.err = Some(err)
       }
@@ -59,7 +61,7 @@ async fn Scheduler::suspend(self : Scheduler) -> Unit raise CancellationError {
   })
 }
 
-
+#warnings("-fragile_catch_all")
 fn init {
   let ctx = Scheduler::new()
   async fn worker(id : Int) -> Unit raise {
@@ -81,5 +83,14 @@ fn init {
   for _ in 0..<5 {
     ctx.spawn(worker)
   }
-  println(try? ctx.run_all())
+  debug(to_result(() => ctx.run_all()))
+}
+
+fn[T, E : Error] to_result(f : () -> T raise E) -> Result[T, E] {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
 }

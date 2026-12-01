@@ -13,7 +13,7 @@ priv enum UnixPrefix {
   /// > although more than two leading <slash> characters shall be treated as a single <slash> character.
   SlashSlash
   None
-}
+} derive(Debug)
 
 ///|
 /// [Posix 4.13 Pathname Resolution](https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap04.html#tag_04_13)
@@ -22,32 +22,12 @@ priv enum UnixPrefix {
 priv struct UnixPath {
   prefix : UnixPrefix
   components : Array[StringView]
-}
-
-///|
-impl Show for UnixPath with output(self : UnixPath, logger : &Logger) -> Unit {
-  let { prefix, components } = self
-  match prefix {
-    Root => logger.write_char('/')
-    SlashSlash => logger.write_string("//")
-    None => ()
-  }
-  match components {
-    [] => ()
-    [x, .. xs] => {
-      logger.write_string(x.to_string())
-      for x in xs {
-        logger.write_char('/')
-        logger.write_string(x.to_string())
-      }
-    }
-  }
-}
+} derive(Debug)
 
 ///|
 priv suberror PathError {
   PathError(start~ : Int, message~ : String)
-}
+} derive(Debug)
 
 ///|
 fn parse_unix_relative_path(
@@ -58,11 +38,11 @@ fn parse_unix_relative_path(
   let mut rest = s
   let components : Array[StringView] = []
   let mut start = start
-  for {
+  for ;; {
     lexmatch rest with longest {
       // pattern: <path_component><slashes>
       // slashes elimination
-      ((("[^/]+" as s) "(/)+") as all, r) => {
+      (((re"^[^/]+" as s) + re"(/)+") as all, after=r) => {
         match s {
           "." => ()
           ".." =>
@@ -81,7 +61,7 @@ fn parse_unix_relative_path(
         rest = r
       }
       // pattern: <dot-dot>
-      "\.\." => {
+      re"^\.\.$" => {
         match (components.pop(), root_eliminate) {
           (Some(".."), _) => {
             components.push("..")
@@ -94,12 +74,12 @@ fn parse_unix_relative_path(
         break
       }
       // pattern: <dot>
-      "\." => break
-      ("[^/]+" as filename) => {
+      re"^\.$" => break
+      (re"^[^/]+$" as filename) => {
         components.push(filename)
         break
       }
-      "$" => break
+      re"^$" => break
       _ => raise PathError(start~, message="Invalid Unix path")
     }
   }
@@ -112,7 +92,7 @@ fn UnixPath::parse(path : StringView) -> UnixPath raise PathError {
     // current path
     // syntax: `./<rest_of_path>`
     // slashes elimination 
-    ("\./+" as prefix, rest) => {
+    (re"^\./+" as prefix, after=rest) => {
       let directory = parse_unix_relative_path(
         rest,
         start=prefix.char_length(),
@@ -122,7 +102,7 @@ fn UnixPath::parse(path : StringView) -> UnixPath raise PathError {
     }
     // syntax: `<path_component>/<rest_of_path>`
     // slashes elimination
-    ("[^/]+/+", _) => {
+    (re"^[^/]+/+", after=_) => {
       let directory = parse_unix_relative_path(
         path,
         start=0,
@@ -134,7 +114,7 @@ fn UnixPath::parse(path : StringView) -> UnixPath raise PathError {
     // syntax: `/<rest_of_path>` or `/{3,}<rest_of_path>`
     //
     // slashes elimination
-    ("/|/{3,}", rest) => {
+    (re"^(/|/{3,})", after=rest) => {
       let directory = parse_unix_relative_path(
         rest,
         start=1,
@@ -144,7 +124,7 @@ fn UnixPath::parse(path : StringView) -> UnixPath raise PathError {
     }
     // syntax: `//<rest_of_path>
     // 
-    ("//", rest) => {
+    (re"^//", after=rest) => {
       let directory = parse_unix_relative_path(
         rest,
         start=1,
@@ -166,9 +146,9 @@ fn UnixPath::parse(path : StringView) -> UnixPath raise PathError {
 ///|
 fn main {
   let path = try! UnixPath::parse("/../folder/file")
-  println(path)
+  debug(path)
   let path = try! UnixPath::parse("/folder/file")
-  println(path)
+  debug(path)
   let path = try! UnixPath::parse("/")
-  println(path)
+  debug(path)
 }

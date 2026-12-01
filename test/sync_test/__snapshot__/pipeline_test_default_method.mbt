@@ -1,7 +1,7 @@
 
 trait I {
-  f(Self) -> Unit
-  g(Self) -> Unit = _
+  fn f(Self) -> Unit
+  fn g(Self) -> Unit = _
 }
 
 impl I with g(self) {
@@ -48,12 +48,12 @@ fn init {
 
 
 trait Sub: I {
-  h(Self) -> Unit = _
+  fn h(Self) -> Unit = _
 }
 
 impl Sub with h(self) {
   println("Sub::h(): calling ")
-  self.g()
+  I::g(self)
 }
 
 fn[X: Sub] use_Sub(x: X) -> Unit {

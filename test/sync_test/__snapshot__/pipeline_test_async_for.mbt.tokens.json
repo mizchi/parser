@@ -109,26 +109,34 @@
     "loc": "1:54-1:61"
   },
   {
-    "token": "EQUAL",
+    "token": "PLUS",
     "loc": "1:62-1:63"
+  },
+  {
+    "token": "NOCANCEL",
+    "loc": "1:64-1:72"
+  },
+  {
+    "token": "EQUAL",
+    "loc": "1:73-1:74"
   },
   {
     "token": [
       "STRING",
       "%async.suspend"
     ],
-    "loc": "1:64-1:80"
+    "loc": "1:75-1:91"
   },
   {
     "token": [
       "SEMI",
       false
     ],
-    "loc": "1:80-1:80"
+    "loc": "1:91-1:91"
   },
   {
     "token": "NEWLINE",
-    "loc": "1:80-1:81"
+    "loc": "1:91-1:92"
   },
   {
     "token": "FN",
@@ -300,29 +308,37 @@
   },
   {
     "token": [
-      "DOT_LIDENT",
-      "new"
+      "DOT_UIDENT",
+      "Deque"
     ],
-    "loc": "4:51-4:54"
+    "loc": "4:51-4:56"
   },
   {
     "token": "LPAREN",
-    "loc": "4:54-4:55"
+    "loc": "4:56-4:57"
+  },
+  {
+    "token": "LBRACKET",
+    "loc": "4:57-4:58"
+  },
+  {
+    "token": "RBRACKET",
+    "loc": "4:58-4:59"
   },
   {
     "token": "RPAREN",
-    "loc": "4:55-4:56"
+    "loc": "4:59-4:60"
   },
   {
     "token": [
       "SEMI",
       false
     ],
-    "loc": "4:56-4:56"
+    "loc": "4:60-4:60"
   },
   {
     "token": "NEWLINE",
-    "loc": "4:56-4:57"
+    "loc": "4:60-4:61"
   },
   {
     "token": "NEWLINE",
@@ -915,24 +931,24 @@
     "loc": "23:8-23:9"
   },
   {
-    "token": "FN",
-    "loc": "23:9-23:11"
-  },
-  {
     "token": "LPAREN",
-    "loc": "23:11-23:12"
+    "loc": "23:9-23:10"
   },
   {
     "token": "RPAREN",
-    "loc": "23:12-23:13"
+    "loc": "23:10-23:11"
+  },
+  {
+    "token": "FAT_ARROW",
+    "loc": "23:12-23:14"
   },
   {
     "token": "LBRACE",
-    "loc": "23:14-23:15"
+    "loc": "23:15-23:16"
   },
   {
     "token": "NEWLINE",
-    "loc": "23:15-23:16"
+    "loc": "23:16-23:17"
   },
   {
     "token": "FOR",
@@ -1066,24 +1082,24 @@
     "loc": "29:8-29:9"
   },
   {
-    "token": "FN",
-    "loc": "29:9-29:11"
-  },
-  {
     "token": "LPAREN",
-    "loc": "29:11-29:12"
+    "loc": "29:9-29:10"
   },
   {
     "token": "RPAREN",
-    "loc": "29:12-29:13"
+    "loc": "29:10-29:11"
+  },
+  {
+    "token": "FAT_ARROW",
+    "loc": "29:12-29:14"
   },
   {
     "token": "LBRACE",
-    "loc": "29:14-29:15"
+    "loc": "29:15-29:16"
   },
   {
     "token": "NEWLINE",
-    "loc": "29:15-29:16"
+    "loc": "29:16-29:17"
   },
   {
     "token": "FOR",

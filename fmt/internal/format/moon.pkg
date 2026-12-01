@@ -1,0 +1,21 @@
+import {
+  "moonbitlang/parser/syntax",
+  "moonbitlang/lexer/basic",
+  "moonbitlang/lexer/tokens",
+  "moonbit-community/prettyprinter" @pp,
+  "moonbitlang/lexer",
+  "moonbitlang/parser/handrolled_parser",
+  "moonbitlang/parser/fmt/internal/comment",
+  "moonbitlang/parser/attribute",
+  "moonbitlang/core/cmp",
+  "moonbitlang/core/list",
+  "moonbitlang/moon_config",
+  "moonbitlang/core/json",
+  "moonbitlang/core/immut/vector",
+}
+
+import {
+  "moonbitlang/core/list",
+  "moonbitlang/x/fs",
+  "moonbitlang/parser/frontmatter",
+} for "wbtest"

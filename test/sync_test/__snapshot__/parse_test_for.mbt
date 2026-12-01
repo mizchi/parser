@@ -66,13 +66,32 @@ fn auto_semi_errors() {
 fn relaxed_for_with_else_part() {
   for ;; {
     ignore(5)
-  } else {
+  } nobreak {
     ignore(6)
   }
 
   for i = 0 {
     ignore(i)
-  } else {
+  } nobreak {
     ignore(i)
   }
+}
+
+fn relaxed_for_with_condition() {
+  for i = 0 {}
+  for i = 0;; {}
+  for i = 0; i < 10 {}
+  for i = 0; i < 10; {}
+  for ; i < 10 {}
+  for ; i < 10; {}
+}
+
+///|
+fn relaxed_for_disallowed_1() {
+  for i = 0; {}
+}
+
+///|
+fn relaxed_for_disallowed_2() {
+  for ; {}
 }

@@ -1,18 +1,19 @@
 import {
   "moonbitlang/parser/syntax",
   "moonbitlang/parser/syntax/util",
-  "moonbitlang/parser/tokens",
-  "moonbitlang/parser/basic",
+  "moonbitlang/lexer/tokens",
+  "moonbitlang/lexer/basic",
   "moonbitlang/parser/attribute",
+  "moonbitlang/core/list",
 }
 
-options(
-  "pre-build": [
-    {
-      "command": "$mod_dir/.mooncakes/moonbitlang/yacc/moonyacc --no-comments --external-tokens $input -o $output && moonfmt -w $output && moonfmt -w $output",
-      "input": "parser.mbty",
-      "output": "parser.mbt",
-    },
-  ],
-  "warn-list": "-6",
+warnings = "-unused_constructor"
+
+formatter(ignore: [ "parser.mbt" ])
+
+rule(
+  name: "moonyacc",
+  command: "moonx moonbitlang/yacc@0.7.26 --no-comments --external-tokens $input -o $output",
 )
+
+dev_build(rule: "moonyacc", input: "parser.mbty", output: "parser.mbt")

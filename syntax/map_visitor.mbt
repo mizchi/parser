@@ -1,232 +1,222 @@
 ///|
 pub(open) trait MapVisitor {
-  base(Self) -> MapVisitorBase[Self] = _
+  fn base(Self) -> MapVisitorBase[Self] = _
 
   // Visibility
-  visit_Visibility(Self, Visibility) -> Visibility = _
-  visit_Visibility_Pub(Self, attr~ : String?, loc~ : Location) -> Visibility = _
-  visit_Visibility_Priv(Self, loc~ : Location) -> Visibility = _
+  fn visit_Visibility(Self, Visibility) -> Visibility = _
+  fn visit_Visibility_Pub(Self, attr~ : String?, loc~ : Location) -> Visibility = _
+  fn visit_Visibility_Priv(Self, loc~ : Location) -> Visibility = _
 
   // Constant
-  visit_Constant(Self, Constant) -> Constant = _
+  fn visit_Constant(Self, Constant) -> Constant = _
 
   // Label
-  visit_Label(Self, Label) -> Label = _
+  fn visit_Label(Self, Label) -> Label = _
 
   // ConstrName
-  visit_ConstrName(Self, ConstrName) -> ConstrName = _
+  fn visit_ConstrName(Self, ConstrName) -> ConstrName = _
 
   // LongIdent
-  visit_LongIdent(Self, LongIdent) -> LongIdent = _
-  visit_LongIdent_Ident(Self, name~ : String) -> LongIdent = _
-  visit_LongIdent_Dot(Self, pkg~ : String, id~ : String) -> LongIdent = _
+  fn visit_LongIdent(Self, LongIdent) -> LongIdent = _
+  fn visit_LongIdent_Ident(Self, name~ : String) -> LongIdent = _
+  fn visit_LongIdent_Dot(Self, pkg~ : String, id~ : String) -> LongIdent = _
 
   // TypeName
-  visit_TypeName(Self, TypeName) -> TypeName = _
+  fn visit_TypeName(Self, TypeName) -> TypeName = _
 
   // ConstrId
-  visit_ConstrId(Self, ConstrId) -> ConstrId = _
+  fn visit_ConstrId(Self, ConstrId) -> ConstrId = _
 
   // Type
-  visit_Type(Self, Type) -> Type = _
-  visit_Type_Any(Self, loc~ : Location) -> Type = _
-  visit_Type_Arrow(
+  fn visit_Type(Self, Type) -> Type = _
+  fn visit_Type_Any(Self, loc~ : Location) -> Type = _
+  fn visit_Type_Arrow(
     Self,
     args~ : @list.List[Type],
     res~ : Type,
     err~ : ErrorType,
     is_async~ : Location?,
+    nocancel_~ : Location?,
     loc~ : Location,
   ) -> Type = _
-  visit_Type_Tuple(Self, tys~ : @list.List[Type], loc~ : Location) -> Type = _
-  visit_Type_Name(
+  fn visit_Type_Tuple(Self, tys~ : @list.List[Type], loc~ : Location) -> Type = _
+  fn visit_Type_Name(
     Self,
     constr_id~ : ConstrId,
     tys~ : @list.List[Type],
     loc~ : Location,
   ) -> Type = _
-  visit_Type_Option(Self, ty~ : Type, loc~ : Location, question_loc~ : Location) -> Type = _
-  visit_Type_Object(Self, ConstrId) -> Type = _
+  fn visit_Type_Option(
+    Self,
+    ty~ : Type,
+    loc~ : Location,
+    question_loc~ : Location,
+  ) -> Type = _
+  fn visit_Type_Object(Self, ConstrId) -> Type = _
 
   // ErrorType
-  visit_ErrorType(Self, ErrorType) -> ErrorType = _
-  visit_ErrorType_ErrorType(Self, ty~ : Type) -> ErrorType = _
-  visit_ErrorType_DefaultErrorType(Self, loc~ : Location) -> ErrorType = _
-  visit_ErrorType_MaybeError(Self, ty~ : Type) -> ErrorType = _
+  fn visit_ErrorType(Self, ErrorType) -> ErrorType = _
+  fn visit_ErrorType_ErrorType(Self, ty~ : Type) -> ErrorType = _
+  fn visit_ErrorType_DefaultErrorType(Self, loc~ : Location) -> ErrorType = _
+  fn visit_ErrorType_Noraise(Self, loc~ : Location) -> ErrorType = _
+  fn visit_ErrorType_MaybeError(Self, ty~ : Type) -> ErrorType = _
 
   // ConstrParam
-  visit_ConstrParam(Self, ConstrParam) -> ConstrParam = _
+  fn visit_ConstrParam(Self, ConstrParam) -> ConstrParam = _
 
   // ConstrDecl
-  visit_ConstrDecl(Self, ConstrDecl) -> ConstrDecl = _
+  fn visit_ConstrDecl(Self, ConstrDecl) -> ConstrDecl = _
 
   // ExceptionDecl
-  visit_ExceptionDecl(Self, ExceptionDecl) -> ExceptionDecl = _
-  visit_ExceptionDecl_SinglePayload(Self, Type) -> ExceptionDecl = _
-  visit_ExceptionDecl_EnumPayload(Self, @list.List[ConstrDecl]) -> ExceptionDecl = _
+  fn visit_ExceptionDecl(Self, ExceptionDecl) -> ExceptionDecl = _
+  fn visit_ExceptionDecl_EnumPayload(Self, @list.List[ConstrDecl]) -> ExceptionDecl = _
 
   // FieldName
-  visit_FieldName(Self, FieldName) -> FieldName = _
+  fn visit_FieldName(Self, FieldName) -> FieldName = _
 
   // FieldDecl
-  visit_FieldDecl(Self, FieldDecl) -> FieldDecl = _
+  fn visit_FieldDecl(Self, FieldDecl) -> FieldDecl = _
 
   // TypeDesc
-  visit_TypeDesc(Self, TypeDesc) -> TypeDesc = _
-  visit_TypeDesc_Newtype(Self, Type) -> TypeDesc = _
-  visit_TypeDesc_Error(Self, ExceptionDecl) -> TypeDesc = _
-  visit_TypeDesc_Variant(Self, @list.List[ConstrDecl]) -> TypeDesc = _
-  visit_TypeDesc_Record(Self, @list.List[FieldDecl]) -> TypeDesc = _
-  visit_TypeDesc_TupleStruct(Self, @list.List[Type]) -> TypeDesc = _
-  visit_TypeDesc_Alias(Self, Type) -> TypeDesc = _
+  fn visit_TypeDesc(Self, TypeDesc) -> TypeDesc = _
+  fn visit_TypeDesc_Error(Self, ExceptionDecl) -> TypeDesc = _
+  fn visit_TypeDesc_Variant(Self, @list.List[ConstrDecl]) -> TypeDesc = _
+  fn visit_TypeDesc_Record(
+    Self,
+    fields~ : @list.List[FieldDecl],
+    constr_decl~ : FunDecl?,
+  ) -> TypeDesc = _
+  fn visit_TypeDesc_TupleStruct(Self, @list.List[Type]) -> TypeDesc = _
+  fn visit_TypeDesc_Alias(Self, Type) -> TypeDesc = _
 
   // Hole
-  visit_Hole(Self, Hole) -> Hole = _
+  fn visit_Hole(Self, Hole) -> Hole = _
 
   // ArgumentKind
-  visit_ArgumentKind(Self, ArgumentKind) -> ArgumentKind = _
-  visit_ArgumentKind_Labelled(Self, Label) -> ArgumentKind = _
-  visit_ArgumentKind_LabelledPun(Self, Label) -> ArgumentKind = _
-  visit_ArgumentKind_LabelledOption(
+  fn visit_ArgumentKind(Self, ArgumentKind) -> ArgumentKind = _
+  fn visit_ArgumentKind_Labelled(Self, Label) -> ArgumentKind = _
+  fn visit_ArgumentKind_LabelledPun(Self, Label) -> ArgumentKind = _
+  fn visit_ArgumentKind_LabelledOption(
     Self,
     label~ : Label,
     question_loc~ : Location,
   ) -> ArgumentKind = _
-  visit_ArgumentKind_LabelledOptionPun(
+  fn visit_ArgumentKind_LabelledOptionPun(
     Self,
     label~ : Label,
     question_loc~ : Location,
   ) -> ArgumentKind = _
 
   // FnKind
-  visit_FnKind(Self, FnKind) -> FnKind = _
+  fn visit_FnKind(Self, FnKind) -> FnKind = _
 
   // Group
-  visit_Group(Self, Group) -> Group = _
+  fn visit_Group(Self, Group) -> Group = _
 
   // TrailingMark
-  visit_TrailingMark(Self, TrailingMark) -> TrailingMark = _
-
-  // ApplyAttr
-  visit_ApplyAttr(Self, ApplyAttr) -> ApplyAttr = _
+  fn visit_TrailingMark(Self, TrailingMark) -> TrailingMark = _
 
   // TypeVarConstraint
-  visit_TypeVarConstraint(Self, TypeVarConstraint) -> TypeVarConstraint = _
+  fn visit_TypeVarConstraint(Self, TypeVarConstraint) -> TypeVarConstraint = _
 
   // TypeVarBinder
-  visit_TypeVarBinder(Self, TypeVarBinder) -> TypeVarBinder = _
+  fn visit_TypeVarBinder(Self, TypeVarBinder) -> TypeVarBinder = _
 
   // TypeDeclBinder
-  visit_TypeDeclBinder(Self, TypeDeclBinder) -> TypeDeclBinder = _
+  fn visit_TypeDeclBinder(Self, TypeDeclBinder) -> TypeDeclBinder = _
 
   // Binder
-  visit_Binder(Self, Binder) -> Binder = _
+  fn visit_Binder(Self, Binder) -> Binder = _
 
   // Var
-  visit_Var(Self, Var) -> Var = _
+  fn visit_Var(Self, Var) -> Var = _
 
   // ConstructorExtraInfo
-  visit_ConstructorExtraInfo(Self, ConstructorExtraInfo) -> ConstructorExtraInfo = _
-  visit_ConstructorExtraInfo_TypeName(Self, TypeName) -> ConstructorExtraInfo = _
-  visit_ConstructorExtraInfo_Package(Self, String) -> ConstructorExtraInfo = _
+  fn visit_ConstructorExtraInfo(Self, ConstructorExtraInfo) -> ConstructorExtraInfo = _
+  fn visit_ConstructorExtraInfo_TypeName(Self, TypeName) -> ConstructorExtraInfo = _
+  fn visit_ConstructorExtraInfo_Package(Self, String) -> ConstructorExtraInfo = _
 
   // Constructor
-  visit_Constructor(Self, Constructor) -> Constructor = _
+  fn visit_Constructor(Self, Constructor) -> Constructor = _
 
   // Accessor
-  visit_Accessor(Self, Accessor) -> Accessor = _
-  visit_Accessor_Label(Self, Label) -> Accessor = _
-  visit_Accessor_Index(Self, tuple_index~ : Int, loc~ : Location) -> Accessor = _
-  visit_Accessor_Newtype(Self, loc~ : Location) -> Accessor = _
+  fn visit_Accessor(Self, Accessor) -> Accessor = _
+  fn visit_Accessor_Label(Self, Label) -> Accessor = _
+  fn visit_Accessor_Index(Self, tuple_index~ : Int32, loc~ : Location) -> Accessor = _
+  fn visit_Accessor_Newtype(Self, loc~ : Location) -> Accessor = _
 
   // AliasTarget
-  visit_AliasTarget(Self, AliasTarget) -> AliasTarget = _
+  fn visit_AliasTarget(Self, AliasTarget) -> AliasTarget = _
 
   // Argument
-  visit_Argument(Self, Argument) -> Argument = _
+  fn visit_Argument(Self, Argument) -> Argument = _
 
   // Parameter
-  visit_Parameter(Self, Parameter) -> Parameter = _
-  visit_Parameter_DiscardPositional(Self, ty~ : Type?, loc~ : Location) -> Parameter = _
-  visit_Parameter_Positional(Self, binder~ : Binder, ty~ : Type?) -> Parameter = _
-  visit_Parameter_Labelled(Self, binder~ : Binder, ty~ : Type?) -> Parameter = _
-  visit_Parameter_Optional(Self, binder~ : Binder, default~ : Expr, ty~ : Type?) -> Parameter = _
-  visit_Parameter_QuestionOptional(Self, binder~ : Binder, ty~ : Type?) -> Parameter = _
+  fn visit_Parameter(Self, Parameter) -> Parameter = _
+  fn visit_Parameter_DiscardPositional(Self, ty~ : Type?, loc~ : Location) -> Parameter = _
+  fn visit_Parameter_Positional(Self, binder~ : Binder, ty~ : Type?) -> Parameter = _
+  fn visit_Parameter_Labelled(Self, binder~ : Binder, ty~ : Type?) -> Parameter = _
+  fn visit_Parameter_Optional(
+    Self,
+    binder~ : Binder,
+    default~ : Expr,
+    ty~ : Type?,
+  ) -> Parameter = _
+  fn visit_Parameter_QuestionOptional(Self, binder~ : Binder, ty~ : Type?) -> Parameter = _
 
   // Case
-  visit_Case(Self, Case) -> Case = _
-
-  // LexCase
-  visit_LexCase(Self, LexCase) -> LexCase = _
-
-  // LexTopPattern
-  visit_LexTopPattern(Self, LexTopPattern) -> LexTopPattern = _
-  visit_LexTopPattern_Pattern(Self, LexPattern) -> LexTopPattern = _
-  visit_LexTopPattern_Binder(Self, Binder) -> LexTopPattern = _
-  visit_LexTopPattern_Wildcard(Self, loc~ : Location) -> LexTopPattern = _
-
-  // LexPattern
-  visit_LexPattern(Self, LexPattern) -> LexPattern = _
-  visit_LexPattern_Regex(Self, lit~ : String, loc~ : Location) -> LexPattern = _
-  visit_LexPattern_RegexInterp(
-    Self,
-    elems~ : @list.List[InterpElem],
-    loc~ : Location,
-  ) -> LexPattern = _
-  visit_LexPattern_Alias(
-    Self,
-    pat~ : LexPattern,
-    binder~ : Binder,
-    loc~ : Location,
-  ) -> LexPattern = _
-  visit_LexPattern_Sequence(
-    Self,
-    pats~ : @list.List[LexPattern],
-    loc~ : Location,
-  ) -> LexPattern = _
+  fn visit_Case(Self, Case) -> Case = _
 
   // SpreadableElem
-  visit_SpreadableElem(Self, SpreadableElem) -> SpreadableElem = _
-  visit_SpreadableElem_Regular(Self, Expr) -> SpreadableElem = _
-  visit_SpreadableElem_Spread(Self, expr~ : Expr, loc~ : Location) -> SpreadableElem = _
+  fn visit_SpreadableElem(Self, SpreadableElem) -> SpreadableElem = _
+  fn visit_SpreadableElem_Regular(Self, Expr) -> SpreadableElem = _
+  fn visit_SpreadableElem_Spread(Self, expr~ : Expr, loc~ : Location) -> SpreadableElem = _
 
   // MapExprElem
-  visit_MapExprElem(Self, MapExprElem) -> MapExprElem = _
+  fn visit_MapExprElem(Self, MapExprElem) -> MapExprElem = _
 
   // StaticAssertion
-  visit_StaticAssertion(Self, StaticAssertion) -> StaticAssertion = _
+  fn visit_StaticAssertion(Self, StaticAssertion) -> StaticAssertion = _
 
   // Func
-  visit_Func(Self, Func) -> Func = _
+  fn visit_Func(Self, Func) -> Func = _
 
   // FieldDef
-  visit_FieldDef(Self, FieldDef) -> FieldDef = _
+  fn visit_FieldDef(Self, FieldDef) -> FieldDef = _
 
   // InterpElem
-  visit_InterpElem(Self, InterpElem) -> InterpElem = _
-  visit_InterpElem_Literal(Self, repr~ : StringLiteral, loc~ : Location) -> InterpElem = _
-  visit_InterpElem_Expr(Self, expr~ : Expr, loc~ : Location) -> InterpElem = _
-  visit_InterpElem_Source(Self, @tokens.InterpSource) -> InterpElem = _
+  fn visit_InterpElem(Self, InterpElem) -> InterpElem = _
+  fn visit_InterpElem_Literal(Self, repr~ : StringLiteral, loc~ : Location) -> InterpElem = _
+  fn visit_InterpElem_Expr(Self, expr~ : Expr, loc~ : Location) -> InterpElem = _
+  fn visit_InterpElem_Source(Self, @tokens.InterpSource) -> InterpElem = _
 
   // MultilineStringElem
-  visit_MultilineStringElem(Self, MultilineStringElem) -> MultilineStringElem = _
-  visit_MultilineStringElem_String(Self, String) -> MultilineStringElem = _
-  visit_MultilineStringElem_Interp(Self, @list.List[InterpElem]) -> MultilineStringElem = _
+  fn visit_MultilineStringElem(Self, MultilineStringElem) -> MultilineStringElem = _
+  fn visit_MultilineStringElem_String(Self, String) -> MultilineStringElem = _
+  fn visit_MultilineStringElem_Interp(Self, @list.List[InterpElem]) -> MultilineStringElem = _
 
   // TryOperatorKind
-  visit_TryOperatorKind(Self, TryOperatorKind) -> TryOperatorKind = _
+  fn visit_TryOperatorKind(Self, TryOperatorKind) -> TryOperatorKind = _
 
   // DotDotBinder
-  visit_DotDotBinder(Self, DotDotBinder) -> DotDotBinder = _
-  visit_DotDotBinder_BinderAs(Self, Binder) -> DotDotBinder = _
-  visit_DotDotBinder_Binder(Self, Binder) -> DotDotBinder = _
+  fn visit_DotDotBinder(Self, DotDotBinder) -> DotDotBinder = _
+  fn visit_DotDotBinder_BinderAs(Self, Binder) -> DotDotBinder = _
+  fn visit_DotDotBinder_Binder(Self, Binder) -> DotDotBinder = _
 
   // ArrayPattern
-  visit_ArrayPattern(Self, ArrayPattern) -> ArrayPattern = _
-  visit_ArrayPattern_Pattern(Self, Pattern) -> ArrayPattern = _
-  visit_ArrayPattern_StringSpread(Self, str~ : StringLiteral, loc~ : Location) -> ArrayPattern = _
-  visit_ArrayPattern_BytesSpread(Self, bytes~ : BytesLiteral, loc~ : Location) -> ArrayPattern = _
-  visit_ArrayPattern_ConstSpread(
+  fn visit_ArrayPattern(Self, ArrayPattern) -> ArrayPattern = _
+  fn visit_ArrayPattern_Pattern(Self, Pattern) -> ArrayPattern = _
+  fn visit_ArrayPattern_StringSpread(
+    Self,
+    str~ : StringLiteral,
+    loc~ : Location,
+  ) -> ArrayPattern = _
+  fn visit_ArrayPattern_BytesSpread(
+    Self,
+    bytes~ : BytesLiteral,
+    loc~ : Location,
+  ) -> ArrayPattern = _
+  fn visit_ArrayPattern_ConstSpread(
     Self,
     binder~ : Binder,
     pkg~ : String?,
@@ -234,159 +224,159 @@ pub(open) trait MapVisitor {
   ) -> ArrayPattern = _
 
   // ArrayPatterns
-  visit_ArrayPatterns(Self, ArrayPatterns) -> ArrayPatterns = _
-  visit_ArrayPatterns_Closed(Self, @list.List[ArrayPattern]) -> ArrayPatterns = _
-  visit_ArrayPatterns_Open(
+  fn visit_ArrayPatterns(Self, ArrayPatterns) -> ArrayPatterns = _
+  fn visit_ArrayPatterns_Closed(Self, @list.List[ArrayPattern]) -> ArrayPatterns = _
+  fn visit_ArrayPatterns_Open(
     Self,
     @list.List[ArrayPattern],
     @list.List[ArrayPattern],
     DotDotBinder,
   ) -> ArrayPatterns = _
 
+  // WhereClause
+  fn visit_WhereClause(Self, WhereClause) -> WhereClause = _
+
   // FieldPat
-  visit_FieldPat(Self, FieldPat) -> FieldPat = _
+  fn visit_FieldPat(Self, FieldPat) -> FieldPat = _
 
   // ConstrPatArg
-  visit_ConstrPatArg(Self, ConstrPatArg) -> ConstrPatArg = _
+  fn visit_ConstrPatArg(Self, ConstrPatArg) -> ConstrPatArg = _
 
   // MapPatElem
-  visit_MapPatElem(Self, MapPatElem) -> MapPatElem = _
+  fn visit_MapPatElem(Self, MapPatElem) -> MapPatElem = _
 
   // RangeKind
-  visit_RangeKind(Self, RangeKind) -> RangeKind = _
+  fn visit_RangeKind(Self, RangeKind) -> RangeKind = _
 
   // Pattern
-  visit_Pattern(Self, Pattern) -> Pattern = _
-  visit_Pattern_Alias(Self, pat~ : Pattern, alias_~ : Binder, loc~ : Location) -> Pattern = _
-  visit_Pattern_Any(Self, loc~ : Location) -> Pattern = _
-  visit_Pattern_Array(Self, pats~ : ArrayPatterns, loc~ : Location) -> Pattern = _
-  visit_Pattern_Constant(Self, c~ : Constant, loc~ : Location) -> Pattern = _
-  visit_Pattern_Constraint(Self, pat~ : Pattern, ty~ : Type, loc~ : Location) -> Pattern = _
-  visit_Pattern_Constr(
+  fn visit_Pattern(Self, Pattern) -> Pattern = _
+  fn visit_Pattern_Alias(
+    Self,
+    pat~ : Pattern,
+    alias_~ : Binder,
+    loc~ : Location,
+  ) -> Pattern = _
+  fn visit_Pattern_Any(Self, loc~ : Location) -> Pattern = _
+  fn visit_Pattern_Array(Self, pats~ : ArrayPatterns, loc~ : Location) -> Pattern = _
+  fn visit_Pattern_Constant(Self, c~ : Constant, loc~ : Location) -> Pattern = _
+  fn visit_Pattern_Constraint(Self, pat~ : Pattern, ty~ : Type, loc~ : Location) -> Pattern = _
+  fn visit_Pattern_Constr(
     Self,
     constr~ : Constructor,
     args~ : @list.List[ConstrPatArg]?,
     is_open~ : Bool,
     loc~ : Location,
   ) -> Pattern = _
-  visit_Pattern_Or(Self, pat1~ : Pattern, pat2~ : Pattern, loc~ : Location) -> Pattern = _
-  visit_Pattern_Tuple(Self, pats~ : @list.List[Pattern], loc~ : Location) -> Pattern = _
-  visit_Pattern_Var(Self, Binder) -> Pattern = _
-  visit_Pattern_Record(
+  fn visit_Pattern_ConstrAny(Self, type_name~ : TypeName, loc~ : Location) -> Pattern = _
+  fn visit_Pattern_ConstrUnknown(Self, type_name~ : TypeName, loc~ : Location) -> Pattern = _
+  fn visit_Pattern_Or(Self, pat1~ : Pattern, pat2~ : Pattern, loc~ : Location) -> Pattern = _
+  fn visit_Pattern_Tuple(Self, pats~ : @list.List[Pattern], loc~ : Location) -> Pattern = _
+  fn visit_Pattern_Var(Self, Binder) -> Pattern = _
+  fn visit_Pattern_Record(
     Self,
     fields~ : @list.List[FieldPat],
     is_closed~ : Bool,
     loc~ : Location,
   ) -> Pattern = _
-  visit_Pattern_Map(
+  fn visit_Pattern_Map(
     Self,
     elems~ : @list.List[MapPatElem],
     is_closed~ : Bool,
     loc~ : Location,
   ) -> Pattern = _
-  visit_Pattern_Range(
+  fn visit_Pattern_Range(
     Self,
     lhs~ : Pattern,
     rhs~ : Pattern,
     kind~ : RangeKind,
     loc~ : Location,
   ) -> Pattern = _
-  visit_Pattern_SpecialConstr(
+  fn visit_Pattern_With(
+    Self,
+    pat~ : Pattern,
+    bindings~ : @list.List[(Binder, Expr)],
+    loc~ : Location,
+  ) -> Pattern = _
+  fn visit_Pattern_SpecialConstr(
     Self,
     binder~ : Binder,
     args~ : @list.List[ConstrPatArg],
     loc~ : Location,
   ) -> Pattern = _
 
-  // LocalTypeDecl
-  visit_LocalTypeDecl(Self, LocalTypeDecl) -> LocalTypeDecl = _
-
   // DerivingDirective
-  visit_DerivingDirective(Self, DerivingDirective) -> DerivingDirective = _
+  fn visit_DerivingDirective(Self, DerivingDirective) -> DerivingDirective = _
 
   // TypeDecl
-  visit_TypeDecl(Self, TypeDecl) -> TypeDecl = _
+  fn visit_TypeDecl(Self, TypeDecl) -> TypeDecl = _
 
   // FuncStubs
-  visit_FuncStubs(Self, FuncStubs) -> FuncStubs = _
-  visit_FuncStubs_Import(
+  fn visit_FuncStubs(Self, FuncStubs) -> FuncStubs = _
+  fn visit_FuncStubs_Import(
     Self,
     module_name~ : StringLiteral,
     func_name~ : StringLiteral,
     language~ : StringLiteral?,
   ) -> FuncStubs = _
-  visit_FuncStubs_Embedded(
+  fn visit_FuncStubs_Embedded(
     Self,
     language~ : StringLiteral?,
     code~ : EmbeddedCode,
   ) -> FuncStubs = _
 
   // EmbeddedCode
-  visit_EmbeddedCode(Self, EmbeddedCode) -> EmbeddedCode = _
-  visit_EmbeddedCode_CodeString(Self, StringLiteral) -> EmbeddedCode = _
-  visit_EmbeddedCode_CodeMultilineString(Self, @list.List[String]) -> EmbeddedCode = _
+  fn visit_EmbeddedCode(Self, EmbeddedCode) -> EmbeddedCode = _
+  fn visit_EmbeddedCode_CodeString(Self, StringLiteral) -> EmbeddedCode = _
+  fn visit_EmbeddedCode_CodeMultilineString(Self, @list.List[String]) -> EmbeddedCode = _
 
   // DeclBody
-  visit_DeclBody(Self, DeclBody) -> DeclBody = _
-  visit_DeclBody_DeclBody(
-    Self,
-    local_types~ : @list.List[LocalTypeDecl],
-    expr~ : Expr,
-  ) -> DeclBody = _
-  visit_DeclBody_DeclStubs(Self, FuncStubs) -> DeclBody = _
+  fn visit_DeclBody(Self, DeclBody) -> DeclBody = _
+  fn visit_DeclBody_DeclBody(Self, expr~ : Expr) -> DeclBody = _
+  fn visit_DeclBody_DeclStubs(Self, FuncStubs) -> DeclBody = _
 
   // FunDecl
-  visit_FunDecl(Self, FunDecl) -> FunDecl = _
+  fn visit_FunDecl(Self, FunDecl) -> FunDecl = _
 
   // TraitMethodDecl
-  visit_TraitMethodDecl(Self, TraitMethodDecl) -> TraitMethodDecl = _
+  fn visit_TraitMethodDecl(Self, TraitMethodDecl) -> TraitMethodDecl = _
 
   // TraitDecl
-  visit_TraitDecl(Self, TraitDecl) -> TraitDecl = _
+  fn visit_TraitDecl(Self, TraitDecl) -> TraitDecl = _
 
   // UsingKind
-  visit_UsingKind(Self, UsingKind) -> UsingKind = _
+  fn visit_UsingKind(Self, UsingKind) -> UsingKind = _
+
+  // ImportPackage
+  fn visit_ImportPackage(Self, ImportPackage) -> ImportPackage = _
 
   // Impl
-  visit_Impl(Self, Impl) -> Impl = _
-  visit_Impl_TopExpr(
+  fn visit_Impl(Self, Impl) -> Impl = _
+  fn visit_Impl_TopExpr(
     Self,
     expr~ : Expr,
     is_main~ : Bool,
-    local_types~ : @list.List[LocalTypeDecl],
     is_async~ : Location?,
     loc~ : Location,
   ) -> Impl = _
-  visit_Impl_TopTest(
+  fn visit_Impl_TopTest(
     Self,
     expr~ : Expr,
     name~ : TestName,
     params~ : Parameters?,
-    local_types~ : @list.List[LocalTypeDecl],
     is_async~ : Location?,
     loc~ : Location,
     attrs~ : @list.List[Attribute],
     doc~ : DocString,
   ) -> Impl = _
-  visit_Impl_TopTypeDef(Self, TypeDecl) -> Impl = _
-  visit_Impl_TopFuncDef(
+  fn visit_Impl_TopTypeDef(Self, TypeDecl) -> Impl = _
+  fn visit_Impl_TopFuncDef(
     Self,
     fun_decl~ : FunDecl,
     decl_body~ : DeclBody,
+    where_clause~ : WhereClause?,
     loc~ : Location,
   ) -> Impl = _
-  visit_Impl_TopFuncAlias(
-    Self,
-    pkg~ : Label?,
-    type_name~ : Label?,
-    targets~ : @list.List[AliasTarget],
-    vis~ : Visibility,
-    attrs~ : @list.List[Attribute],
-    is_list~ : Bool,
-    doc~ : DocString,
-    loc~ : Location,
-  ) -> Impl = _
-  visit_Impl_TopLetDef(
+  fn visit_Impl_TopLetDef(
     Self,
     binder~ : Binder,
     ty~ : Type?,
@@ -396,45 +386,27 @@ pub(open) trait MapVisitor {
     loc~ : Location,
     attrs~ : @list.List[Attribute],
     doc~ : DocString,
+    is_declare~ : Bool,
   ) -> Impl = _
-  visit_Impl_TopTrait(Self, TraitDecl) -> Impl = _
-  visit_Impl_TopBatchTypeAlias(
-    Self,
-    pkg~ : Label?,
-    targets~ : @list.List[AliasTarget],
-    vis~ : Visibility,
-    loc~ : Location,
-    attrs~ : @list.List[Attribute],
-    is_list~ : Bool,
-    doc~ : DocString,
-  ) -> Impl = _
-  visit_Impl_TopBatchTraitAlias(
-    Self,
-    pkg~ : Label?,
-    targets~ : @list.List[AliasTarget],
-    vis~ : Visibility,
-    loc~ : Location,
-    attrs~ : @list.List[Attribute],
-    is_list~ : Bool,
-    doc~ : DocString,
-  ) -> Impl = _
-  visit_Impl_TopImpl(
+  fn visit_Impl_TopTrait(Self, TraitDecl) -> Impl = _
+  fn visit_Impl_TopImpl(
     Self,
     self_ty~ : Type?,
     trait_~ : TypeName,
     method_name~ : Binder,
-    has_error~ : Location?,
     quantifiers~ : @list.List[TypeVarBinder],
+    method_quantifiers~ : @list.List[TypeVarBinder],
     params~ : Parameters,
     ret_ty~ : Type?,
     err_ty~ : ErrorType,
+    nocancel_~ : Location?,
     body~ : DeclBody,
     vis~ : Visibility,
     loc~ : Location,
     attrs~ : @list.List[Attribute],
     doc~ : DocString,
   ) -> Impl = _
-  visit_Impl_TopView(
+  fn visit_Impl_TopView(
     Self,
     quantifiers~ : @list.List[TypeVarBinder],
     source_ty~ : Type,
@@ -450,7 +422,7 @@ pub(open) trait MapVisitor {
     attrs~ : @list.List[Attribute],
     doc~ : DocString,
   ) -> Impl = _
-  visit_Impl_TopImplRelation(
+  fn visit_Impl_TopImplRelation(
     Self,
     self_ty~ : Type,
     trait_~ : TypeName,
@@ -459,8 +431,9 @@ pub(open) trait MapVisitor {
     attrs~ : @list.List[Attribute],
     loc~ : Location,
     doc~ : DocString,
+    is_declare~ : Bool,
   ) -> Impl = _
-  visit_Impl_TopUsing(
+  fn visit_Impl_TopUsing(
     Self,
     pkg~ : Label,
     names~ : @list.List[(AliasTarget, UsingKind)],
@@ -469,26 +442,54 @@ pub(open) trait MapVisitor {
     loc~ : Location,
     doc~ : DocString,
   ) -> Impl = _
+  fn visit_Impl_TopExtend(
+    Self,
+    type_name~ : TypeName,
+    trait_~ : TypeName,
+    names~ : @list.List[AliasTarget],
+    vis~ : Visibility,
+    attrs~ : @list.List[Attribute],
+    loc~ : Location,
+    doc~ : DocString,
+  ) -> Impl = _
+  fn visit_Impl_TopImport(
+    Self,
+    kind~ : StringLiteral?,
+    packages~ : @list.List[ImportPackage],
+    loc~ : Location,
+    doc~ : DocString,
+  ) -> Impl = _
 
   // Expr
-  visit_Expr(Self, Expr) -> Expr = _
-  visit_Expr_Apply(
+  fn visit_Expr(Self, Expr) -> Expr = _
+  fn visit_Expr_Apply(
     Self,
     func~ : Expr,
     args~ : @list.List[Argument],
-    attr~ : ApplyAttr,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Infix(Self, op~ : Var, lhs~ : Expr, rhs~ : Expr, loc~ : Location) -> Expr = _
-  visit_Expr_Unary(Self, op~ : Var, expr~ : Expr, loc~ : Location) -> Expr = _
-  visit_Expr_Array(Self, exprs~ : @list.List[Expr], loc~ : Location) -> Expr = _
-  visit_Expr_ArraySpread(
+  fn visit_Expr_Infix(
+    Self,
+    op~ : Var,
+    lhs~ : Expr,
+    rhs~ : Expr,
+    loc~ : Location,
+  ) -> Expr = _
+  fn visit_Expr_Unary(Self, op~ : Var, expr~ : Expr, loc~ : Location) -> Expr = _
+  fn visit_Expr_Array(
+    Self,
+    exprs~ : @list.List[Expr],
+    is_iter~ : Bool,
+    loc~ : Location,
+  ) -> Expr = _
+  fn visit_Expr_ArraySpread(
     Self,
     elems~ : @list.List[SpreadableElem],
+    is_iter~ : Bool,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_ArrayGet(Self, array~ : Expr, index~ : Expr, loc~ : Location) -> Expr = _
-  visit_Expr_ArrayGetSlice(
+  fn visit_Expr_ArrayGet(Self, array~ : Expr, index~ : Expr, loc~ : Location) -> Expr = _
+  fn visit_Expr_ArrayGetSlice(
     Self,
     array~ : Expr,
     start_index~ : Expr?,
@@ -496,14 +497,14 @@ pub(open) trait MapVisitor {
     index_loc~ : Location,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_ArraySet(
+  fn visit_Expr_ArraySet(
     Self,
     array~ : Expr,
     index~ : Expr,
     value~ : Expr,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_ArrayAugmentedSet(
+  fn visit_Expr_ArrayAugmentedSet(
     Self,
     op~ : Var,
     array~ : Expr,
@@ -511,16 +512,27 @@ pub(open) trait MapVisitor {
     value~ : Expr,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Constant(Self, c~ : Constant, loc~ : Location) -> Expr = _
-  visit_Expr_MultilineString(
+  fn visit_Expr_Constant(Self, c~ : Constant, loc~ : Location) -> Expr = _
+  fn visit_Expr_MultilineString(
     Self,
     elems~ : @list.List[MultilineStringElem],
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Interp(Self, elems~ : @list.List[InterpElem], loc~ : Location) -> Expr = _
-  visit_Expr_Constraint(Self, expr~ : Expr, ty~ : Type, loc~ : Location) -> Expr = _
-  visit_Expr_Constr(Self, constr~ : Constructor, loc~ : Location) -> Expr = _
-  visit_Expr_While(
+  fn visit_Expr_Interp(Self, elems~ : @list.List[InterpElem], loc~ : Location) -> Expr = _
+  fn visit_Expr_BytesInterp(
+    Self,
+    elems~ : @list.List[InterpElem],
+    loc~ : Location,
+  ) -> Expr = _
+  fn visit_Expr_Constraint(Self, expr~ : Expr, ty~ : Type, loc~ : Location) -> Expr = _
+  fn visit_Expr_Constr(Self, constr~ : Constructor, loc~ : Location) -> Expr = _
+  fn visit_Expr_LabelledBlock(
+    Self,
+    label~ : Label,
+    body~ : Expr,
+    loc~ : Location,
+  ) -> Expr = _
+  fn visit_Expr_While(
     Self,
     loop_cond~ : Expr,
     loop_body~ : Expr,
@@ -528,97 +540,90 @@ pub(open) trait MapVisitor {
     label~ : Label?,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Function(Self, func~ : Func, loc~ : Location) -> Expr = _
-  visit_Expr_Ident(Self, id~ : Var, loc~ : Location) -> Expr = _
-  visit_Expr_If(
+  fn visit_Expr_Function(Self, func~ : Func, loc~ : Location) -> Expr = _
+  fn visit_Expr_Ident(Self, id~ : Var, loc~ : Location) -> Expr = _
+  fn visit_Expr_If(
     Self,
     cond~ : Expr,
     ifso~ : Expr,
     ifnot~ : Expr?,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Guard(
+  fn visit_Expr_Guard(
     Self,
     cond~ : Expr,
     otherwise~ : Expr?,
     body~ : Expr,
+    exclamation~ : Bool,
+    guard_loc~ : Location,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Is(Self, expr~ : Expr, pat~ : Pattern, loc~ : Location) -> Expr = _
-  visit_Expr_IsLexMatch(
-    Self,
-    expr~ : Expr,
-    strategy~ : Label?,
-    pat~ : @list.List[LexTopPattern],
-    pat_loc~ : Location,
-    loc~ : Location,
-  ) -> Expr = _
-  visit_Expr_Defer(Self, expr~ : Expr, body~ : Expr, loc~ : Location) -> Expr = _
-  visit_Expr_LetFn(
+  fn visit_Expr_Is(Self, expr~ : Expr, pat~ : Pattern, loc~ : Location) -> Expr = _
+  fn visit_Expr_Defer(Self, expr~ : Expr, body~ : Expr, loc~ : Location) -> Expr = _
+  fn visit_Expr_ErrDefer(Self, expr~ : Expr, body~ : Expr, loc~ : Location) -> Expr = _
+  fn visit_Expr_LetFn(
     Self,
     name~ : Binder,
     func~ : Func,
     body~ : Expr,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_LetRec(
-    Self,
-    bindings~ : @list.List[(Binder, Func)],
-    body~ : Expr,
-    loc~ : Location,
-  ) -> Expr = _
-  visit_Expr_LetAnd(
+  fn visit_Expr_LetAnd(
     Self,
     bindings~ : @list.List[(Binder, Type?, Func)],
     body~ : Expr,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Let(
+  fn visit_Expr_Let(
     Self,
     pattern~ : Pattern,
     expr~ : Expr,
     body~ : Expr,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Sequence(
+  fn visit_Expr_Sequence(
     Self,
     exprs~ : @list.List[Expr],
     last_expr~ : Expr,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Tuple(Self, exprs~ : @list.List[Expr], loc~ : Location) -> Expr = _
-  visit_Expr_Record(
+  fn visit_Expr_Tuple(Self, exprs~ : @list.List[Expr], loc~ : Location) -> Expr = _
+  fn visit_Expr_Record(
     Self,
     type_name~ : TypeName?,
     fields~ : @list.List[FieldDef],
     trailing~ : TrailingMark,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_RecordUpdate(
+  fn visit_Expr_RecordUpdate(
     Self,
     type_name~ : TypeName?,
     record~ : Expr,
     fields~ : @list.List[FieldDef],
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Field(Self, record~ : Expr, accessor~ : Accessor, loc~ : Location) -> Expr = _
-  visit_Expr_Method(
+  fn visit_Expr_Field(
+    Self,
+    record~ : Expr,
+    accessor~ : Accessor,
+    loc~ : Location,
+  ) -> Expr = _
+  fn visit_Expr_Method(
     Self,
     type_name~ : TypeName,
     method_name~ : Label,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_DotApply(
+  fn visit_Expr_DotApply(
     Self,
     self~ : Expr,
     method_name~ : Label,
     args~ : @list.List[Argument],
     return_self~ : Bool,
-    attr~ : ApplyAttr,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_As(Self, expr~ : Expr, trait_~ : TypeName, loc~ : Location) -> Expr = _
-  visit_Expr_Mutate(
+  fn visit_Expr_As(Self, expr~ : Expr, trait_~ : TypeName, loc~ : Location) -> Expr = _
+  fn visit_Expr_Mutate(
     Self,
     record~ : Expr,
     accessor~ : Accessor,
@@ -626,22 +631,28 @@ pub(open) trait MapVisitor {
     augmented_by~ : Var?,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Match(
+  fn visit_Expr_Match(
     Self,
     expr~ : Expr,
     cases~ : @list.List[Case],
     match_loc~ : Location,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_LexMatch(
+  fn visit_Expr_LexScan(
     Self,
+    streaming~ : Bool,
     strategy~ : Label?,
     expr~ : Expr,
     match_loc~ : Location,
-    cases~ : @list.List[LexCase],
+    cases~ : @list.List[LexScanCase],
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_LetMut(
+  fn visit_LexScanCase(Self, LexScanCase) -> LexScanCase = _
+  fn visit_LexScanCasePattern(Self, LexScanCasePattern) -> LexScanCasePattern = _
+  fn visit_LexScanCasePattern_Pattern(Self, RegexPattern) -> LexScanCasePattern = _
+  fn visit_LexScanCasePattern_Binder(Self, Binder) -> LexScanCasePattern = _
+  fn visit_LexScanCasePattern_Wildcard(Self, loc~ : Location) -> LexScanCasePattern = _
+  fn visit_Expr_LetMut(
     Self,
     binder~ : Binder,
     ty~ : Type?,
@@ -649,34 +660,26 @@ pub(open) trait MapVisitor {
     body~ : Expr,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Pipe(Self, lhs~ : Expr, rhs~ : Expr, loc~ : Location) -> Expr = _
-  visit_Expr_Assign(
+  fn visit_Expr_Pipe(Self, lhs~ : Expr, rhs~ : Expr, loc~ : Location) -> Expr = _
+  fn visit_Expr_Assign(
     Self,
     var_~ : Var,
     expr~ : Expr,
     augmented_by~ : Var?,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Hole(Self, loc~ : Location, kind~ : Hole) -> Expr = _
-  visit_Expr_Return(Self, return_value~ : Expr?, loc~ : Location) -> Expr = _
-  visit_Expr_Raise(Self, err_value~ : Expr, loc~ : Location) -> Expr = _
-  visit_Expr_Unit(Self, loc~ : Location, faked~ : Bool) -> Expr = _
-  visit_Expr_Break(Self, arg~ : Expr?, label~ : Label?, loc~ : Location) -> Expr = _
-  visit_Expr_Continue(
+  fn visit_Expr_Hole(Self, loc~ : Location, kind~ : Hole) -> Expr = _
+  fn visit_Expr_Return(Self, return_value~ : Expr?, loc~ : Location) -> Expr = _
+  fn visit_Expr_Raise(Self, err_value~ : Expr, loc~ : Location) -> Expr = _
+  fn visit_Expr_Unit(Self, loc~ : Location, faked~ : Bool) -> Expr = _
+  fn visit_Expr_Break(Self, arg~ : Expr?, label~ : Label?, loc~ : Location) -> Expr = _
+  fn visit_Expr_Continue(
     Self,
     args~ : @list.List[Expr],
     label~ : Label?,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Loop(
-    Self,
-    arg~ : Expr,
-    body~ : @list.List[Case],
-    label~ : Label?,
-    loop_loc~ : Location,
-    loc~ : Location,
-  ) -> Expr = _
-  visit_Expr_For(
+  fn visit_Expr_For(
     Self,
     binders~ : @list.List[(Binder, Expr)],
     condition~ : Expr?,
@@ -685,21 +688,24 @@ pub(open) trait MapVisitor {
     for_else~ : Expr?,
     label~ : Label?,
     loc~ : Location,
+    where_clause~ : WhereClause?,
   ) -> Expr = _
-  visit_Expr_ForEach(
+  fn visit_Expr_ForEach(
     Self,
-    binders~ : @list.List[Binder?],
+    patterns~ : @list.List[Pattern],
     expr~ : Expr,
+    init~ : @list.List[(Binder, Expr)],
+    continue_block~ : @list.List[(Binder, Expr)],
     body~ : Expr,
     else_block~ : Expr?,
+    where_clause~ : WhereClause?,
     label~ : Label?,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Try(
+  fn visit_Expr_Try(
     Self,
     body~ : Expr,
     catch_~ : @list.List[Case],
-    catch_all~ : Bool,
     try_else~ : @list.List[Case]?,
     has_try~ : Bool,
     try_loc~ : Location,
@@ -707,16 +713,16 @@ pub(open) trait MapVisitor {
     else_loc~ : Location,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_TryOperator(
+  fn visit_Expr_TryOperator(
     Self,
     body~ : Expr,
     kind~ : TryOperatorKind,
     try_loc~ : Location,
     loc~ : Location,
   ) -> Expr = _
-  visit_Expr_Map(Self, elems~ : @list.List[MapExprElem], loc~ : Location) -> Expr = _
-  visit_Expr_Group(Self, expr~ : Expr, group~ : Group, loc~ : Location) -> Expr = _
-  visit_Expr_StaticAssert(
+  fn visit_Expr_Map(Self, elems~ : @list.List[MapExprElem], loc~ : Location) -> Expr = _
+  fn visit_Expr_Group(Self, expr~ : Expr, group~ : Group, loc~ : Location) -> Expr = _
+  fn visit_Expr_StaticAssert(
     Self,
     asserts~ : @list.List[StaticAssertion],
     body~ : Expr,
@@ -724,52 +730,42 @@ pub(open) trait MapVisitor {
 }
 
 ///|
-impl MapVisitor with base(self) -> MapVisitorBase[Self] {
-  MapVisitorBase::MapVisitorBase(self)
+impl MapVisitor with fn base(self) -> MapVisitorBase[Self] {
+  MapVisitorBase(self)
 }
 
 ///|
-impl MapVisitor with visit_Impl(env, impl_) {
-  MapVisitorBase::visit_Impl(env, impl_)
+impl MapVisitor with fn visit_Impl(env, impl_) {
+  MapVisitor::visit_Impl(env.base(), impl_)
 }
 
 ///|
-impl MapVisitor with visit_Impl_TopExpr(
+impl MapVisitor with fn visit_Impl_TopExpr(
   env,
   expr~,
   is_main~,
-  local_types~,
   is_async~,
   loc~,
 ) {
-  MapVisitorBase::visit_Impl_TopExpr(
-    env,
-    expr~,
-    is_main~,
-    local_types~,
-    is_async~,
-    loc~,
-  )
+  MapVisitor::visit_Impl_TopExpr(env.base(), expr~, is_main~, is_async~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Impl_TopTest(
+impl MapVisitor with fn visit_Impl_TopTest(
   env,
   expr~,
   name~,
   params~,
-  local_types~,
   is_async~,
   loc~,
   attrs~,
   doc~,
 ) {
-  MapVisitorBase::visit_Impl_TopTest(
-    env,
+  MapVisitor::visit_Impl_TopTest(
+    env.base(),
     expr~,
     name~,
     params~,
-    local_types~,
     is_async~,
     loc~,
     attrs~,
@@ -778,42 +774,29 @@ impl MapVisitor with visit_Impl_TopTest(
 }
 
 ///|
-impl MapVisitor with visit_Impl_TopTypeDef(env, type_decl) {
-  MapVisitorBase::visit_Impl_TopTypeDef(env, type_decl)
+impl MapVisitor with fn visit_Impl_TopTypeDef(env, type_decl) {
+  MapVisitor::visit_Impl_TopTypeDef(env.base(), type_decl)
 }
 
 ///|
-impl MapVisitor with visit_Impl_TopFuncDef(env, fun_decl~, decl_body~, loc~) {
-  MapVisitorBase::visit_Impl_TopFuncDef(env, fun_decl~, decl_body~, loc~)
-}
-
-///|
-impl MapVisitor with visit_Impl_TopFuncAlias(
+impl MapVisitor with fn visit_Impl_TopFuncDef(
   env,
-  pkg~,
-  type_name~,
-  targets~,
-  vis~,
-  attrs~,
-  is_list~,
-  doc~,
+  fun_decl~,
+  decl_body~,
+  where_clause~,
   loc~,
 ) {
-  MapVisitorBase::visit_Impl_TopFuncAlias(
-    env,
-    pkg~,
-    type_name~,
-    targets~,
-    vis~,
-    attrs~,
-    is_list~,
-    doc~,
+  MapVisitor::visit_Impl_TopFuncDef(
+    env.base(),
+    fun_decl~,
+    decl_body~,
+    where_clause~,
     loc~,
   )
 }
 
 ///|
-impl MapVisitor with visit_Impl_TopLetDef(
+impl MapVisitor with fn visit_Impl_TopLetDef(
   env,
   binder~,
   ty~,
@@ -823,9 +806,10 @@ impl MapVisitor with visit_Impl_TopLetDef(
   loc~,
   attrs~,
   doc~,
+  is_declare~,
 ) {
-  MapVisitorBase::visit_Impl_TopLetDef(
-    env,
+  MapVisitor::visit_Impl_TopLetDef(
+    env.base(),
     binder~,
     ty~,
     expr~,
@@ -834,87 +818,44 @@ impl MapVisitor with visit_Impl_TopLetDef(
     loc~,
     attrs~,
     doc~,
+    is_declare~,
   )
 }
 
 ///|
-impl MapVisitor with visit_Impl_TopTrait(env, trait_decl) {
-  MapVisitorBase::visit_Impl_TopTrait(env, trait_decl)
+impl MapVisitor with fn visit_Impl_TopTrait(env, trait_decl) {
+  MapVisitor::visit_Impl_TopTrait(env.base(), trait_decl)
 }
 
 ///|
-impl MapVisitor with visit_Impl_TopBatchTypeAlias(
-  env,
-  pkg~,
-  targets~,
-  vis~,
-  loc~,
-  attrs~,
-  is_list~,
-  doc~,
-) {
-  MapVisitorBase::visit_Impl_TopBatchTypeAlias(
-    env,
-    pkg~,
-    targets~,
-    vis~,
-    loc~,
-    attrs~,
-    is_list~,
-    doc~,
-  )
-}
-
-///|
-impl MapVisitor with visit_Impl_TopBatchTraitAlias(
-  env,
-  pkg~,
-  targets~,
-  vis~,
-  loc~,
-  attrs~,
-  is_list~,
-  doc~,
-) {
-  MapVisitorBase::visit_Impl_TopBatchTraitAlias(
-    env,
-    pkg~,
-    targets~,
-    vis~,
-    loc~,
-    attrs~,
-    is_list~,
-    doc~,
-  )
-}
-
-///|
-impl MapVisitor with visit_Impl_TopImpl(
+impl MapVisitor with fn visit_Impl_TopImpl(
   env,
   self_ty~,
   trait_~,
   method_name~,
-  has_error~,
   quantifiers~,
+  method_quantifiers~,
   params~,
   ret_ty~,
   err_ty~,
+  nocancel_~,
   body~,
   vis~,
   loc~,
   attrs~,
   doc~,
 ) {
-  MapVisitorBase::visit_Impl_TopImpl(
-    env,
+  MapVisitor::visit_Impl_TopImpl(
+    env.base(),
     self_ty~,
     trait_~,
     method_name~,
-    has_error~,
     quantifiers~,
+    method_quantifiers~,
     params~,
     ret_ty~,
     err_ty~,
+    nocancel_~,
     body~,
     vis~,
     loc~,
@@ -924,7 +865,7 @@ impl MapVisitor with visit_Impl_TopImpl(
 }
 
 ///|
-impl MapVisitor with visit_Impl_TopView(
+impl MapVisitor with fn visit_Impl_TopView(
   env,
   quantifiers~,
   source_ty~,
@@ -940,8 +881,8 @@ impl MapVisitor with visit_Impl_TopView(
   attrs~,
   doc~,
 ) {
-  MapVisitorBase::visit_Impl_TopView(
-    env,
+  MapVisitor::visit_Impl_TopView(
+    env.base(),
     quantifiers~,
     source_ty~,
     view_type_name~,
@@ -959,7 +900,7 @@ impl MapVisitor with visit_Impl_TopView(
 }
 
 ///|
-impl MapVisitor with visit_Impl_TopImplRelation(
+impl MapVisitor with fn visit_Impl_TopImplRelation(
   env,
   self_ty~,
   trait_~,
@@ -968,9 +909,10 @@ impl MapVisitor with visit_Impl_TopImplRelation(
   attrs~,
   loc~,
   doc~,
+  is_declare~,
 ) {
-  MapVisitorBase::visit_Impl_TopImplRelation(
-    env,
+  MapVisitor::visit_Impl_TopImplRelation(
+    env.base(),
     self_ty~,
     trait_~,
     quantifiers~,
@@ -978,11 +920,12 @@ impl MapVisitor with visit_Impl_TopImplRelation(
     attrs~,
     loc~,
     doc~,
+    is_declare~,
   )
 }
 
 ///|
-impl MapVisitor with visit_Impl_TopUsing(
+impl MapVisitor with fn visit_Impl_TopUsing(
   env,
   pkg~,
   names~,
@@ -991,8 +934,8 @@ impl MapVisitor with visit_Impl_TopUsing(
   loc~,
   doc~,
 ) {
-  MapVisitorBase::visit_Impl_TopUsing(
-    env,
+  MapVisitor::visit_Impl_TopUsing(
+    env.base(),
     pkg~,
     names~,
     vis~,
@@ -1003,47 +946,80 @@ impl MapVisitor with visit_Impl_TopUsing(
 }
 
 ///|
-impl MapVisitor with visit_UsingKind(env, using_kind) {
-  MapVisitorBase::visit_UsingKind(env, using_kind)
+impl MapVisitor with fn visit_Impl_TopExtend(
+  env,
+  type_name~,
+  trait_~,
+  names~,
+  vis~,
+  attrs~,
+  loc~,
+  doc~,
+) {
+  MapVisitor::visit_Impl_TopExtend(
+    env.base(),
+    type_name~,
+    trait_~,
+    names~,
+    vis~,
+    attrs~,
+    loc~,
+    doc~,
+  )
 }
 
 ///|
-impl MapVisitor with visit_Expr(env, expr) {
-  MapVisitorBase::visit_Expr(env, expr)
+impl MapVisitor with fn visit_Impl_TopImport(env, kind~, packages~, loc~, doc~) {
+  MapVisitor::visit_Impl_TopImport(env.base(), kind~, packages~, loc~, doc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Apply(env, func~, args~, attr~, loc~) {
-  MapVisitorBase::visit_Expr_Apply(env, func~, args~, attr~, loc~)
+impl MapVisitor with fn visit_UsingKind(env, using_kind) {
+  MapVisitor::visit_UsingKind(env.base(), using_kind)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Infix(env, op~, lhs~, rhs~, loc~) {
-  MapVisitorBase::visit_Expr_Infix(env, op~, lhs~, rhs~, loc~)
+impl MapVisitor with fn visit_ImportPackage(env, import_package) {
+  MapVisitor::visit_ImportPackage(env.base(), import_package)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Unary(env, op~, expr~, loc~) {
-  MapVisitorBase::visit_Expr_Unary(env, op~, expr~, loc~)
+impl MapVisitor with fn visit_Expr(env, expr) {
+  MapVisitor::visit_Expr(env.base(), expr)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Array(env, exprs~, loc~) {
-  MapVisitorBase::visit_Expr_Array(env, exprs~, loc~)
+impl MapVisitor with fn visit_Expr_Apply(env, func~, args~, loc~) {
+  MapVisitor::visit_Expr_Apply(env.base(), func~, args~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_ArraySpread(env, elems~, loc~) {
-  MapVisitorBase::visit_Expr_ArraySpread(env, elems~, loc~)
+impl MapVisitor with fn visit_Expr_Infix(env, op~, lhs~, rhs~, loc~) {
+  MapVisitor::visit_Expr_Infix(env.base(), op~, lhs~, rhs~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_ArrayGet(env, array~, index~, loc~) {
-  MapVisitorBase::visit_Expr_ArrayGet(env, array~, index~, loc~)
+impl MapVisitor with fn visit_Expr_Unary(env, op~, expr~, loc~) {
+  MapVisitor::visit_Expr_Unary(env.base(), op~, expr~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_ArrayGetSlice(
+impl MapVisitor with fn visit_Expr_Array(env, exprs~, is_iter~, loc~) {
+  MapVisitor::visit_Expr_Array(env.base(), exprs~, is_iter~, loc~)
+}
+
+///|
+impl MapVisitor with fn visit_Expr_ArraySpread(env, elems~, is_iter~, loc~) {
+  MapVisitor::visit_Expr_ArraySpread(env.base(), elems~, is_iter~, loc~)
+}
+
+///|
+impl MapVisitor with fn visit_Expr_ArrayGet(env, array~, index~, loc~) {
+  MapVisitor::visit_Expr_ArrayGet(env.base(), array~, index~, loc~)
+}
+
+///|
+impl MapVisitor with fn visit_Expr_ArrayGetSlice(
   env,
   array~,
   start_index~,
@@ -1051,8 +1027,8 @@ impl MapVisitor with visit_Expr_ArrayGetSlice(
   index_loc~,
   loc~,
 ) {
-  MapVisitorBase::visit_Expr_ArrayGetSlice(
-    env,
+  MapVisitor::visit_Expr_ArrayGetSlice(
+    env.base(),
     array~,
     start_index~,
     end_index~,
@@ -1062,12 +1038,12 @@ impl MapVisitor with visit_Expr_ArrayGetSlice(
 }
 
 ///|
-impl MapVisitor with visit_Expr_ArraySet(env, array~, index~, value~, loc~) {
-  MapVisitorBase::visit_Expr_ArraySet(env, array~, index~, value~, loc~)
+impl MapVisitor with fn visit_Expr_ArraySet(env, array~, index~, value~, loc~) {
+  MapVisitor::visit_Expr_ArraySet(env.base(), array~, index~, value~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_ArrayAugmentedSet(
+impl MapVisitor with fn visit_Expr_ArrayAugmentedSet(
   env,
   op~,
   array~,
@@ -1075,8 +1051,8 @@ impl MapVisitor with visit_Expr_ArrayAugmentedSet(
   value~,
   loc~,
 ) {
-  MapVisitorBase::visit_Expr_ArrayAugmentedSet(
-    env,
+  MapVisitor::visit_Expr_ArrayAugmentedSet(
+    env.base(),
     op~,
     array~,
     index~,
@@ -1086,32 +1062,42 @@ impl MapVisitor with visit_Expr_ArrayAugmentedSet(
 }
 
 ///|
-impl MapVisitor with visit_Expr_Constant(env, c~, loc~) {
-  MapVisitorBase::visit_Expr_Constant(env, c~, loc~)
+impl MapVisitor with fn visit_Expr_Constant(env, c~, loc~) {
+  MapVisitor::visit_Expr_Constant(env.base(), c~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_MultilineString(env, elems~, loc~) {
-  MapVisitorBase::visit_Expr_MultilineString(env, elems~, loc~)
+impl MapVisitor with fn visit_Expr_MultilineString(env, elems~, loc~) {
+  MapVisitor::visit_Expr_MultilineString(env.base(), elems~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Interp(env, elems~, loc~) {
-  MapVisitorBase::visit_Expr_Interp(env, elems~, loc~)
+impl MapVisitor with fn visit_Expr_Interp(env, elems~, loc~) {
+  MapVisitor::visit_Expr_Interp(env.base(), elems~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Constraint(env, expr~, ty~, loc~) {
-  MapVisitorBase::visit_Expr_Constraint(env, expr~, ty~, loc~)
+impl MapVisitor with fn visit_Expr_BytesInterp(env, elems~, loc~) {
+  MapVisitor::visit_Expr_BytesInterp(env.base(), elems~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Constr(env, constr~, loc~) {
-  MapVisitorBase::visit_Expr_Constr(env, constr~, loc~)
+impl MapVisitor with fn visit_Expr_Constraint(env, expr~, ty~, loc~) {
+  MapVisitor::visit_Expr_Constraint(env.base(), expr~, ty~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_While(
+impl MapVisitor with fn visit_Expr_Constr(env, constr~, loc~) {
+  MapVisitor::visit_Expr_Constr(env.base(), constr~, loc~)
+}
+
+///|
+impl MapVisitor with fn visit_Expr_LabelledBlock(env, label~, body~, loc~) {
+  MapVisitor::visit_Expr_LabelledBlock(env.base(), label~, body~, loc~)
+}
+
+///|
+impl MapVisitor with fn visit_Expr_While(
   env,
   loop_cond~,
   loop_body~,
@@ -1119,8 +1105,8 @@ impl MapVisitor with visit_Expr_While(
   label~,
   loc~,
 ) {
-  MapVisitorBase::visit_Expr_While(
-    env,
+  MapVisitor::visit_Expr_While(
+    env.base(),
     loop_cond~,
     loop_body~,
     while_else~,
@@ -1130,86 +1116,108 @@ impl MapVisitor with visit_Expr_While(
 }
 
 ///|
-impl MapVisitor with visit_Expr_Function(env, func~, loc~) {
-  MapVisitorBase::visit_Expr_Function(env, func~, loc~)
+impl MapVisitor with fn visit_Expr_Function(env, func~, loc~) {
+  MapVisitor::visit_Expr_Function(env.base(), func~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Ident(env, id~, loc~) {
-  MapVisitorBase::visit_Expr_Ident(env, id~, loc~)
+impl MapVisitor with fn visit_Expr_Ident(env, id~, loc~) {
+  MapVisitor::visit_Expr_Ident(env.base(), id~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_If(env, cond~, ifso~, ifnot~, loc~) {
-  MapVisitorBase::visit_Expr_If(env, cond~, ifso~, ifnot~, loc~)
+impl MapVisitor with fn visit_Expr_If(env, cond~, ifso~, ifnot~, loc~) {
+  MapVisitor::visit_Expr_If(env.base(), cond~, ifso~, ifnot~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Guard(env, cond~, otherwise~, body~, loc~) {
-  MapVisitorBase::visit_Expr_Guard(env, cond~, otherwise~, body~, loc~)
+impl MapVisitor with fn visit_Expr_Guard(
+  env,
+  cond~,
+  otherwise~,
+  body~,
+  exclamation~,
+  guard_loc~,
+  loc~,
+) {
+  MapVisitor::visit_Expr_Guard(
+    env.base(),
+    cond~,
+    otherwise~,
+    body~,
+    exclamation~,
+    guard_loc~,
+    loc~,
+  )
 }
 
 ///|
-impl MapVisitor with visit_Expr_Is(env, expr~, pat~, loc~) {
-  MapVisitorBase::visit_Expr_Is(env, expr~, pat~, loc~)
+impl MapVisitor with fn visit_Expr_Is(env, expr~, pat~, loc~) {
+  MapVisitor::visit_Expr_Is(env.base(), expr~, pat~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Defer(env, expr~, body~, loc~) {
-  MapVisitorBase::visit_Expr_Defer(env, expr~, body~, loc~)
+impl MapVisitor with fn visit_Expr_Defer(env, expr~, body~, loc~) {
+  MapVisitor::visit_Expr_Defer(env.base(), expr~, body~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_LetFn(env, name~, func~, body~, loc~) {
-  MapVisitorBase::visit_Expr_LetFn(env, name~, func~, body~, loc~)
+impl MapVisitor with fn visit_Expr_ErrDefer(env, expr~, body~, loc~) {
+  MapVisitor::visit_Expr_ErrDefer(env.base(), expr~, body~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_LetRec(env, bindings~, body~, loc~) {
-  MapVisitorBase::visit_Expr_LetRec(env, bindings~, body~, loc~)
+impl MapVisitor with fn visit_Expr_LetFn(env, name~, func~, body~, loc~) {
+  MapVisitor::visit_Expr_LetFn(env.base(), name~, func~, body~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_LetAnd(env, bindings~, body~, loc~) {
-  MapVisitorBase::visit_Expr_LetAnd(env, bindings~, body~, loc~)
+impl MapVisitor with fn visit_Expr_LetAnd(env, bindings~, body~, loc~) {
+  MapVisitor::visit_Expr_LetAnd(env.base(), bindings~, body~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Let(env, pattern~, expr~, body~, loc~) {
-  MapVisitorBase::visit_Expr_Let(env, pattern~, expr~, body~, loc~)
+impl MapVisitor with fn visit_Expr_Let(env, pattern~, expr~, body~, loc~) {
+  MapVisitor::visit_Expr_Let(env.base(), pattern~, expr~, body~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Sequence(env, exprs~, last_expr~, loc~) {
-  MapVisitorBase::visit_Expr_Sequence(env, exprs~, last_expr~, loc~)
+impl MapVisitor with fn visit_Expr_Sequence(env, exprs~, last_expr~, loc~) {
+  MapVisitor::visit_Expr_Sequence(env.base(), exprs~, last_expr~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Tuple(env, exprs~, loc~) {
-  MapVisitorBase::visit_Expr_Tuple(env, exprs~, loc~)
+impl MapVisitor with fn visit_Expr_Tuple(env, exprs~, loc~) {
+  MapVisitor::visit_Expr_Tuple(env.base(), exprs~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Record(
+impl MapVisitor with fn visit_Expr_Record(
   env,
   type_name~,
   fields~,
   trailing~,
   loc~,
 ) {
-  MapVisitorBase::visit_Expr_Record(env, type_name~, fields~, trailing~, loc~)
+  MapVisitor::visit_Expr_Record(
+    env.base(),
+    type_name~,
+    fields~,
+    trailing~,
+    loc~,
+  )
 }
 
 ///|
-impl MapVisitor with visit_Expr_RecordUpdate(
+impl MapVisitor with fn visit_Expr_RecordUpdate(
   env,
   type_name~,
   record~,
   fields~,
   loc~,
 ) {
-  MapVisitorBase::visit_Expr_RecordUpdate(
-    env,
+  MapVisitor::visit_Expr_RecordUpdate(
+    env.base(),
     type_name~,
     record~,
     fields~,
@@ -1218,43 +1226,41 @@ impl MapVisitor with visit_Expr_RecordUpdate(
 }
 
 ///|
-impl MapVisitor with visit_Expr_Field(env, record~, accessor~, loc~) {
-  MapVisitorBase::visit_Expr_Field(env, record~, accessor~, loc~)
+impl MapVisitor with fn visit_Expr_Field(env, record~, accessor~, loc~) {
+  MapVisitor::visit_Expr_Field(env.base(), record~, accessor~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Method(env, type_name~, method_name~, loc~) {
-  MapVisitorBase::visit_Expr_Method(env, type_name~, method_name~, loc~)
+impl MapVisitor with fn visit_Expr_Method(env, type_name~, method_name~, loc~) {
+  MapVisitor::visit_Expr_Method(env.base(), type_name~, method_name~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_DotApply(
+impl MapVisitor with fn visit_Expr_DotApply(
   env,
   self~,
   method_name~,
   args~,
   return_self~,
-  attr~,
   loc~,
 ) {
-  MapVisitorBase::visit_Expr_DotApply(
-    env,
+  MapVisitor::visit_Expr_DotApply(
+    env.base(),
     self~,
     method_name~,
     args~,
     return_self~,
-    attr~,
     loc~,
   )
 }
 
 ///|
-impl MapVisitor with visit_Expr_As(env, expr~, trait_~, loc~) {
-  MapVisitorBase::visit_Expr_As(env, expr~, trait_~, loc~)
+impl MapVisitor with fn visit_Expr_As(env, expr~, trait_~, loc~) {
+  MapVisitor::visit_Expr_As(env.base(), expr~, trait_~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Mutate(
+impl MapVisitor with fn visit_Expr_Mutate(
   env,
   record~,
   accessor~,
@@ -1262,8 +1268,8 @@ impl MapVisitor with visit_Expr_Mutate(
   augmented_by~,
   loc~,
 ) {
-  MapVisitorBase::visit_Expr_Mutate(
-    env,
+  MapVisitor::visit_Expr_Mutate(
+    env.base(),
     record~,
     accessor~,
     field~,
@@ -1273,62 +1279,63 @@ impl MapVisitor with visit_Expr_Mutate(
 }
 
 ///|
-impl MapVisitor with visit_Expr_Match(env, expr~, cases~, match_loc~, loc~) {
-  MapVisitorBase::visit_Expr_Match(env, expr~, cases~, match_loc~, loc~)
+impl MapVisitor with fn visit_Expr_Match(env, expr~, cases~, match_loc~, loc~) {
+  MapVisitor::visit_Expr_Match(env.base(), expr~, cases~, match_loc~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_LetMut(env, binder~, ty~, expr~, body~, loc~) {
-  MapVisitorBase::visit_Expr_LetMut(env, binder~, ty~, expr~, body~, loc~)
+impl MapVisitor with fn visit_Expr_LetMut(env, binder~, ty~, expr~, body~, loc~) {
+  MapVisitor::visit_Expr_LetMut(env.base(), binder~, ty~, expr~, body~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Pipe(env, lhs~, rhs~, loc~) {
-  MapVisitorBase::visit_Expr_Pipe(env, lhs~, rhs~, loc~)
+impl MapVisitor with fn visit_Expr_Pipe(env, lhs~, rhs~, loc~) {
+  MapVisitor::visit_Expr_Pipe(env.base(), lhs~, rhs~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Assign(env, var_~, expr~, augmented_by~, loc~) {
-  MapVisitorBase::visit_Expr_Assign(env, var_~, expr~, augmented_by~, loc~)
+impl MapVisitor with fn visit_Expr_Assign(
+  env,
+  var_~,
+  expr~,
+  augmented_by~,
+  loc~,
+) {
+  MapVisitor::visit_Expr_Assign(env.base(), var_~, expr~, augmented_by~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Hole(env, loc~, kind~) {
-  MapVisitorBase::visit_Expr_Hole(env, loc~, kind~)
+impl MapVisitor with fn visit_Expr_Hole(env, loc~, kind~) {
+  MapVisitor::visit_Expr_Hole(env.base(), loc~, kind~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Return(env, return_value~, loc~) {
-  MapVisitorBase::visit_Expr_Return(env, return_value~, loc~)
+impl MapVisitor with fn visit_Expr_Return(env, return_value~, loc~) {
+  MapVisitor::visit_Expr_Return(env.base(), return_value~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Raise(env, err_value~, loc~) {
-  MapVisitorBase::visit_Expr_Raise(env, err_value~, loc~)
+impl MapVisitor with fn visit_Expr_Raise(env, err_value~, loc~) {
+  MapVisitor::visit_Expr_Raise(env.base(), err_value~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Unit(env, loc~, faked~) {
-  MapVisitorBase::visit_Expr_Unit(env, loc~, faked~)
+impl MapVisitor with fn visit_Expr_Unit(env, loc~, faked~) {
+  MapVisitor::visit_Expr_Unit(env.base(), loc~, faked~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Break(env, arg~, label~, loc~) {
-  MapVisitorBase::visit_Expr_Break(env, arg~, label~, loc~)
+impl MapVisitor with fn visit_Expr_Break(env, arg~, label~, loc~) {
+  MapVisitor::visit_Expr_Break(env.base(), arg~, label~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Continue(env, args~, label~, loc~) {
-  MapVisitorBase::visit_Expr_Continue(env, args~, label~, loc~)
+impl MapVisitor with fn visit_Expr_Continue(env, args~, label~, loc~) {
+  MapVisitor::visit_Expr_Continue(env.base(), args~, label~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Loop(env, arg~, body~, label~, loop_loc~, loc~) {
-  MapVisitorBase::visit_Expr_Loop(env, arg~, body~, label~, loop_loc~, loc~)
-}
-
-///|
-impl MapVisitor with visit_Expr_For(
+impl MapVisitor with fn visit_Expr_For(
   env,
   binders~,
   condition~,
@@ -1337,9 +1344,10 @@ impl MapVisitor with visit_Expr_For(
   for_else~,
   label~,
   loc~,
+  where_clause~,
 ) {
-  MapVisitorBase::visit_Expr_For(
-    env,
+  MapVisitor::visit_Expr_For(
+    env.base(),
     binders~,
     condition~,
     continue_block~,
@@ -1347,36 +1355,42 @@ impl MapVisitor with visit_Expr_For(
     for_else~,
     label~,
     loc~,
+    where_clause~,
   )
 }
 
 ///|
-impl MapVisitor with visit_Expr_ForEach(
+impl MapVisitor with fn visit_Expr_ForEach(
   env,
-  binders~,
+  patterns~,
   expr~,
+  init~,
+  continue_block~,
   body~,
   else_block~,
+  where_clause~,
   label~,
   loc~,
 ) {
-  MapVisitorBase::visit_Expr_ForEach(
-    env,
-    binders~,
+  MapVisitor::visit_Expr_ForEach(
+    env.base(),
+    patterns~,
     expr~,
+    init~,
+    continue_block~,
     body~,
     else_block~,
+    where_clause~,
     label~,
     loc~,
   )
 }
 
 ///|
-impl MapVisitor with visit_Expr_Try(
+impl MapVisitor with fn visit_Expr_Try(
   env,
   body~,
   catch_~,
-  catch_all~,
   try_else~,
   has_try~,
   try_loc~,
@@ -1384,11 +1398,10 @@ impl MapVisitor with visit_Expr_Try(
   else_loc~,
   loc~,
 ) {
-  MapVisitorBase::visit_Expr_Try(
-    env,
+  MapVisitor::visit_Expr_Try(
+    env.base(),
     body~,
     catch_~,
-    catch_all~,
     try_else~,
     has_try~,
     try_loc~,
@@ -1399,633 +1412,673 @@ impl MapVisitor with visit_Expr_Try(
 }
 
 ///|
-impl MapVisitor with visit_Expr_TryOperator(env, body~, kind~, try_loc~, loc~) {
-  MapVisitorBase::visit_Expr_TryOperator(env, body~, kind~, try_loc~, loc~)
+impl MapVisitor with fn visit_Expr_TryOperator(
+  env,
+  body~,
+  kind~,
+  try_loc~,
+  loc~,
+) {
+  MapVisitor::visit_Expr_TryOperator(env.base(), body~, kind~, try_loc~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Map(env, elems~, loc~) {
-  MapVisitorBase::visit_Expr_Map(env, elems~, loc~)
+impl MapVisitor with fn visit_Expr_Map(env, elems~, loc~) {
+  MapVisitor::visit_Expr_Map(env.base(), elems~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_Group(env, expr~, group~, loc~) {
-  MapVisitorBase::visit_Expr_Group(env, expr~, group~, loc~)
+impl MapVisitor with fn visit_Expr_Group(env, expr~, group~, loc~) {
+  MapVisitor::visit_Expr_Group(env.base(), expr~, group~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Expr_StaticAssert(env, asserts~, body~) {
-  MapVisitorBase::visit_Expr_StaticAssert(env, asserts~, body~)
+impl MapVisitor with fn visit_Expr_StaticAssert(env, asserts~, body~) {
+  MapVisitor::visit_Expr_StaticAssert(env.base(), asserts~, body~)
 }
 
 ///|
-impl MapVisitor with visit_Visibility(env, visibility) {
-  MapVisitorBase::visit_Visibility(env, visibility)
+impl MapVisitor with fn visit_Visibility(env, visibility) {
+  MapVisitor::visit_Visibility(env.base(), visibility)
 }
 
 ///|
-impl MapVisitor with visit_Visibility_Pub(env, attr~, loc~) {
-  MapVisitorBase::visit_Visibility_Pub(env, attr~, loc~)
+impl MapVisitor with fn visit_Visibility_Pub(env, attr~, loc~) {
+  MapVisitor::visit_Visibility_Pub(env.base(), attr~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Visibility_Priv(env, loc~) {
-  MapVisitorBase::visit_Visibility_Priv(env, loc~)
+impl MapVisitor with fn visit_Visibility_Priv(env, loc~) {
+  MapVisitor::visit_Visibility_Priv(env.base(), loc~)
 }
 
 ///|
-impl MapVisitor with visit_Constant(env, constant) {
-  MapVisitorBase::visit_Constant(env, constant)
+impl MapVisitor with fn visit_Constant(env, constant) {
+  MapVisitor::visit_Constant(env.base(), constant)
 }
 
 ///|
-impl MapVisitor with visit_Label(env, label) {
-  MapVisitorBase::visit_Label(env, label)
+impl MapVisitor with fn visit_Label(env, label) {
+  MapVisitor::visit_Label(env.base(), label)
 }
 
 ///|
-impl MapVisitor with visit_ConstrName(env, constr_name) {
-  MapVisitorBase::visit_ConstrName(env, constr_name)
+impl MapVisitor with fn visit_ConstrName(env, constr_name) {
+  MapVisitor::visit_ConstrName(env.base(), constr_name)
 }
 
 ///|
-impl MapVisitor with visit_LongIdent(env, long_ident) {
-  MapVisitorBase::visit_LongIdent(env, long_ident)
+impl MapVisitor with fn visit_LongIdent(env, long_ident) {
+  MapVisitor::visit_LongIdent(env.base(), long_ident)
 }
 
 ///|
-impl MapVisitor with visit_LongIdent_Ident(env, name~) {
-  MapVisitorBase::visit_LongIdent_Ident(env, name~)
+impl MapVisitor with fn visit_LongIdent_Ident(env, name~) {
+  MapVisitor::visit_LongIdent_Ident(env.base(), name~)
 }
 
 ///|
-impl MapVisitor with visit_LongIdent_Dot(env, pkg~, id~) {
-  MapVisitorBase::visit_LongIdent_Dot(env, pkg~, id~)
+impl MapVisitor with fn visit_LongIdent_Dot(env, pkg~, id~) {
+  MapVisitor::visit_LongIdent_Dot(env.base(), pkg~, id~)
 }
 
 ///|
-impl MapVisitor with visit_TypeName(env, type_name) {
-  MapVisitorBase::visit_TypeName(env, type_name)
+impl MapVisitor with fn visit_TypeName(env, type_name) {
+  MapVisitor::visit_TypeName(env.base(), type_name)
 }
 
 ///|
-impl MapVisitor with visit_ConstrId(env, constr_id) {
-  MapVisitorBase::visit_ConstrId(env, constr_id)
+impl MapVisitor with fn visit_ConstrId(env, constr_id) {
+  MapVisitor::visit_ConstrId(env.base(), constr_id)
 }
 
 ///|
-impl MapVisitor with visit_Type(env, type_) {
-  MapVisitorBase::visit_Type(env, type_)
+impl MapVisitor with fn visit_Type(env, type_) {
+  MapVisitor::visit_Type(env.base(), type_)
 }
 
 ///|
-impl MapVisitor with visit_Type_Any(env, loc~) {
-  MapVisitorBase::visit_Type_Any(env, loc~)
+impl MapVisitor with fn visit_Type_Any(env, loc~) {
+  MapVisitor::visit_Type_Any(env.base(), loc~)
 }
 
 ///|
-impl MapVisitor with visit_Type_Arrow(env, args~, res~, err~, is_async~, loc~) {
-  MapVisitorBase::visit_Type_Arrow(env, args~, res~, err~, is_async~, loc~)
+impl MapVisitor with fn visit_Type_Arrow(
+  env,
+  args~,
+  res~,
+  err~,
+  is_async~,
+  nocancel_~,
+  loc~,
+) {
+  MapVisitor::visit_Type_Arrow(
+    env.base(),
+    args~,
+    res~,
+    err~,
+    is_async~,
+    nocancel_~,
+    loc~,
+  )
 }
 
 ///|
-impl MapVisitor with visit_Type_Tuple(env, tys~, loc~) {
-  MapVisitorBase::visit_Type_Tuple(env, tys~, loc~)
+impl MapVisitor with fn visit_Type_Tuple(env, tys~, loc~) {
+  MapVisitor::visit_Type_Tuple(env.base(), tys~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Type_Name(env, constr_id~, tys~, loc~) {
-  MapVisitorBase::visit_Type_Name(env, constr_id~, tys~, loc~)
+impl MapVisitor with fn visit_Type_Name(env, constr_id~, tys~, loc~) {
+  MapVisitor::visit_Type_Name(env.base(), constr_id~, tys~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Type_Option(env, ty~, loc~, question_loc~) {
-  MapVisitorBase::visit_Type_Option(env, ty~, loc~, question_loc~)
+impl MapVisitor with fn visit_Type_Option(env, ty~, loc~, question_loc~) {
+  MapVisitor::visit_Type_Option(env.base(), ty~, loc~, question_loc~)
 }
 
 ///|
-impl MapVisitor with visit_Type_Object(env, constr_id) {
-  MapVisitorBase::visit_Type_Object(env, constr_id)
+impl MapVisitor with fn visit_Type_Object(env, constr_id) {
+  MapVisitor::visit_Type_Object(env.base(), constr_id)
 }
 
 ///|
-impl MapVisitor with visit_ErrorType(env, error_type) {
-  MapVisitorBase::visit_ErrorType(env, error_type)
+impl MapVisitor with fn visit_ErrorType(env, error_type) {
+  MapVisitor::visit_ErrorType(env.base(), error_type)
 }
 
 ///|
-impl MapVisitor with visit_ErrorType_ErrorType(env, ty~) {
-  MapVisitorBase::visit_ErrorType_ErrorType(env, ty~)
+impl MapVisitor with fn visit_ErrorType_ErrorType(env, ty~) {
+  MapVisitor::visit_ErrorType_ErrorType(env.base(), ty~)
 }
 
 ///|
-impl MapVisitor with visit_ErrorType_DefaultErrorType(env, loc~) {
-  MapVisitorBase::visit_ErrorType_DefaultErrorType(env, loc~)
+impl MapVisitor with fn visit_ErrorType_DefaultErrorType(env, loc~) {
+  MapVisitor::visit_ErrorType_DefaultErrorType(env.base(), loc~)
 }
 
 ///|
-impl MapVisitor with visit_ErrorType_MaybeError(env, ty~) {
-  MapVisitorBase::visit_ErrorType_MaybeError(env, ty~)
+impl MapVisitor with fn visit_ErrorType_Noraise(env, loc~) {
+  MapVisitor::visit_ErrorType_Noraise(env.base(), loc~)
 }
 
 ///|
-impl MapVisitor with visit_ConstrParam(env, constr_param) {
-  MapVisitorBase::visit_ConstrParam(env, constr_param)
+impl MapVisitor with fn visit_ErrorType_MaybeError(env, ty~) {
+  MapVisitor::visit_ErrorType_MaybeError(env.base(), ty~)
 }
 
 ///|
-impl MapVisitor with visit_ConstrDecl(env, constr_decl) {
-  MapVisitorBase::visit_ConstrDecl(env, constr_decl)
+impl MapVisitor with fn visit_ConstrParam(env, constr_param) {
+  MapVisitor::visit_ConstrParam(env.base(), constr_param)
 }
 
 ///|
-impl MapVisitor with visit_ExceptionDecl(env, exception_decl) {
-  MapVisitorBase::visit_ExceptionDecl(env, exception_decl)
+impl MapVisitor with fn visit_ConstrDecl(env, constr_decl) {
+  MapVisitor::visit_ConstrDecl(env.base(), constr_decl)
 }
 
 ///|
-impl MapVisitor with visit_ExceptionDecl_SinglePayload(env, type_) {
-  MapVisitorBase::visit_ExceptionDecl_SinglePayload(env, type_)
+impl MapVisitor with fn visit_ExceptionDecl(env, exception_decl) {
+  MapVisitor::visit_ExceptionDecl(env.base(), exception_decl)
 }
 
 ///|
-impl MapVisitor with visit_ExceptionDecl_EnumPayload(env, constr_decls) {
-  MapVisitorBase::visit_ExceptionDecl_EnumPayload(env, constr_decls)
+impl MapVisitor with fn visit_ExceptionDecl_EnumPayload(env, constr_decls) {
+  MapVisitor::visit_ExceptionDecl_EnumPayload(env.base(), constr_decls)
 }
 
 ///|
-impl MapVisitor with visit_FieldName(env, field_name) {
-  MapVisitorBase::visit_FieldName(env, field_name)
+impl MapVisitor with fn visit_FieldName(env, field_name) {
+  MapVisitor::visit_FieldName(env.base(), field_name)
 }
 
 ///|
-impl MapVisitor with visit_FieldDecl(env, field_decl) {
-  MapVisitorBase::visit_FieldDecl(env, field_decl)
+impl MapVisitor with fn visit_FieldDecl(env, field_decl) {
+  MapVisitor::visit_FieldDecl(env.base(), field_decl)
 }
 
 ///|
-impl MapVisitor with visit_TypeDesc(env, type_desc) {
-  MapVisitorBase::visit_TypeDesc(env, type_desc)
+impl MapVisitor with fn visit_TypeDesc(env, type_desc) {
+  MapVisitor::visit_TypeDesc(env.base(), type_desc)
 }
 
 ///|
-impl MapVisitor with visit_TypeDesc_Newtype(env, type_) {
-  MapVisitorBase::visit_TypeDesc_Newtype(env, type_)
+impl MapVisitor with fn visit_TypeDesc_Error(env, exception_decl) {
+  MapVisitor::visit_TypeDesc_Error(env.base(), exception_decl)
 }
 
 ///|
-impl MapVisitor with visit_TypeDesc_Error(env, exception_decl) {
-  MapVisitorBase::visit_TypeDesc_Error(env, exception_decl)
+impl MapVisitor with fn visit_TypeDesc_Variant(env, constr_decls) {
+  MapVisitor::visit_TypeDesc_Variant(env.base(), constr_decls)
 }
 
 ///|
-impl MapVisitor with visit_TypeDesc_Variant(env, constr_decls) {
-  MapVisitorBase::visit_TypeDesc_Variant(env, constr_decls)
+impl MapVisitor with fn visit_TypeDesc_Record(env, fields~, constr_decl~) {
+  MapVisitor::visit_TypeDesc_Record(env.base(), fields~, constr_decl~)
 }
 
 ///|
-impl MapVisitor with visit_TypeDesc_Record(env, field_decls) {
-  MapVisitorBase::visit_TypeDesc_Record(env, field_decls)
+impl MapVisitor with fn visit_TypeDesc_TupleStruct(env, types) {
+  MapVisitor::visit_TypeDesc_TupleStruct(env.base(), types)
 }
 
 ///|
-impl MapVisitor with visit_TypeDesc_TupleStruct(env, types) {
-  MapVisitorBase::visit_TypeDesc_TupleStruct(env, types)
+impl MapVisitor with fn visit_TypeDesc_Alias(env, type_) {
+  MapVisitor::visit_TypeDesc_Alias(env.base(), type_)
 }
 
 ///|
-impl MapVisitor with visit_TypeDesc_Alias(env, type_) {
-  MapVisitorBase::visit_TypeDesc_Alias(env, type_)
+impl MapVisitor with fn visit_Hole(env, hole) {
+  MapVisitor::visit_Hole(env.base(), hole)
 }
 
 ///|
-impl MapVisitor with visit_Hole(env, hole) {
-  MapVisitorBase::visit_Hole(env, hole)
+impl MapVisitor with fn visit_ArgumentKind(env, argument_kind) {
+  MapVisitor::visit_ArgumentKind(env.base(), argument_kind)
 }
 
 ///|
-impl MapVisitor with visit_ArgumentKind(env, argument_kind) {
-  MapVisitorBase::visit_ArgumentKind(env, argument_kind)
+impl MapVisitor with fn visit_ArgumentKind_Labelled(env, label) {
+  MapVisitor::visit_ArgumentKind_Labelled(env.base(), label)
 }
 
 ///|
-impl MapVisitor with visit_ArgumentKind_Labelled(env, label) {
-  MapVisitorBase::visit_ArgumentKind_Labelled(env, label)
+impl MapVisitor with fn visit_ArgumentKind_LabelledPun(env, label) {
+  MapVisitor::visit_ArgumentKind_LabelledPun(env.base(), label)
 }
 
 ///|
-impl MapVisitor with visit_ArgumentKind_LabelledPun(env, label) {
-  MapVisitorBase::visit_ArgumentKind_LabelledPun(env, label)
-}
-
-///|
-impl MapVisitor with visit_ArgumentKind_LabelledOption(
+impl MapVisitor with fn visit_ArgumentKind_LabelledOption(
   env,
   label~,
   question_loc~,
 ) {
-  MapVisitorBase::visit_ArgumentKind_LabelledOption(env, label~, question_loc~)
-}
-
-///|
-impl MapVisitor with visit_ArgumentKind_LabelledOptionPun(
-  env,
-  label~,
-  question_loc~,
-) {
-  MapVisitorBase::visit_ArgumentKind_LabelledOptionPun(
-    env,
+  MapVisitor::visit_ArgumentKind_LabelledOption(
+    env.base(),
     label~,
     question_loc~,
   )
 }
 
 ///|
-impl MapVisitor with visit_FnKind(env, fn_kind) {
-  MapVisitorBase::visit_FnKind(env, fn_kind)
+impl MapVisitor with fn visit_ArgumentKind_LabelledOptionPun(
+  env,
+  label~,
+  question_loc~,
+) {
+  MapVisitor::visit_ArgumentKind_LabelledOptionPun(
+    env.base(),
+    label~,
+    question_loc~,
+  )
 }
 
 ///|
-impl MapVisitor with visit_Group(env, group) {
-  MapVisitorBase::visit_Group(env, group)
+impl MapVisitor with fn visit_FnKind(env, fn_kind) {
+  MapVisitor::visit_FnKind(env.base(), fn_kind)
 }
 
 ///|
-impl MapVisitor with visit_TrailingMark(env, trailing_mark) {
-  MapVisitorBase::visit_TrailingMark(env, trailing_mark)
+impl MapVisitor with fn visit_Group(env, group) {
+  MapVisitor::visit_Group(env.base(), group)
 }
 
 ///|
-impl MapVisitor with visit_ApplyAttr(env, apply_attr) {
-  MapVisitorBase::visit_ApplyAttr(env, apply_attr)
+impl MapVisitor with fn visit_TrailingMark(env, trailing_mark) {
+  MapVisitor::visit_TrailingMark(env.base(), trailing_mark)
 }
 
 ///|
-impl MapVisitor with visit_TypeVarConstraint(env, type_var_constraint) {
-  MapVisitorBase::visit_TypeVarConstraint(env, type_var_constraint)
+impl MapVisitor with fn visit_TypeVarConstraint(env, type_var_constraint) {
+  MapVisitor::visit_TypeVarConstraint(env.base(), type_var_constraint)
 }
 
 ///|
-impl MapVisitor with visit_TypeVarBinder(env, type_var_binder) {
-  MapVisitorBase::visit_TypeVarBinder(env, type_var_binder)
+impl MapVisitor with fn visit_TypeVarBinder(env, type_var_binder) {
+  MapVisitor::visit_TypeVarBinder(env.base(), type_var_binder)
 }
 
 ///|
-impl MapVisitor with visit_TypeDeclBinder(env, type_decl_binder) {
-  MapVisitorBase::visit_TypeDeclBinder(env, type_decl_binder)
+impl MapVisitor with fn visit_TypeDeclBinder(env, type_decl_binder) {
+  MapVisitor::visit_TypeDeclBinder(env.base(), type_decl_binder)
 }
 
 ///|
-impl MapVisitor with visit_Binder(env, binder) {
-  MapVisitorBase::visit_Binder(env, binder)
+impl MapVisitor with fn visit_Binder(env, binder) {
+  MapVisitor::visit_Binder(env.base(), binder)
 }
 
 ///|
-impl MapVisitor with visit_Var(env, var_) {
-  MapVisitorBase::visit_Var(env, var_)
+impl MapVisitor with fn visit_Var(env, var_) {
+  MapVisitor::visit_Var(env.base(), var_)
 }
 
 ///|
-impl MapVisitor with visit_ConstructorExtraInfo(env, constructor_extra_info) {
-  MapVisitorBase::visit_ConstructorExtraInfo(env, constructor_extra_info)
+impl MapVisitor with fn visit_ConstructorExtraInfo(env, constructor_extra_info) {
+  MapVisitor::visit_ConstructorExtraInfo(env.base(), constructor_extra_info)
 }
 
 ///|
-impl MapVisitor with visit_ConstructorExtraInfo_TypeName(env, type_name) {
-  MapVisitorBase::visit_ConstructorExtraInfo_TypeName(env, type_name)
+impl MapVisitor with fn visit_ConstructorExtraInfo_TypeName(env, type_name) {
+  MapVisitor::visit_ConstructorExtraInfo_TypeName(env.base(), type_name)
 }
 
 ///|
-impl MapVisitor with visit_ConstructorExtraInfo_Package(env, package_) {
-  MapVisitorBase::visit_ConstructorExtraInfo_Package(env, package_)
+impl MapVisitor with fn visit_ConstructorExtraInfo_Package(env, package_) {
+  MapVisitor::visit_ConstructorExtraInfo_Package(env.base(), package_)
 }
 
 ///|
-impl MapVisitor with visit_Constructor(env, constructor_) {
-  MapVisitorBase::visit_Constructor(env, constructor_)
+impl MapVisitor with fn visit_Constructor(env, constructor_) {
+  MapVisitor::visit_Constructor(env.base(), constructor_)
 }
 
 ///|
-impl MapVisitor with visit_Accessor(env, accessor) {
-  MapVisitorBase::visit_Accessor(env, accessor)
+impl MapVisitor with fn visit_Accessor(env, accessor) {
+  MapVisitor::visit_Accessor(env.base(), accessor)
 }
 
 ///|
-impl MapVisitor with visit_Accessor_Label(env, label) {
-  MapVisitorBase::visit_Accessor_Label(env, label)
+impl MapVisitor with fn visit_Accessor_Label(env, label) {
+  MapVisitor::visit_Accessor_Label(env.base(), label)
 }
 
 ///|
-impl MapVisitor with visit_Accessor_Index(env, tuple_index~, loc~) {
-  MapVisitorBase::visit_Accessor_Index(env, tuple_index~, loc~)
+impl MapVisitor with fn visit_Accessor_Index(env, tuple_index~, loc~) {
+  MapVisitor::visit_Accessor_Index(env.base(), tuple_index~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Accessor_Newtype(env, loc~) {
-  MapVisitorBase::visit_Accessor_Newtype(env, loc~)
+impl MapVisitor with fn visit_Accessor_Newtype(env, loc~) {
+  MapVisitor::visit_Accessor_Newtype(env.base(), loc~)
 }
 
 ///|
-impl MapVisitor with visit_AliasTarget(env, alias_target) {
-  MapVisitorBase::visit_AliasTarget(env, alias_target)
+impl MapVisitor with fn visit_AliasTarget(env, alias_target) {
+  MapVisitor::visit_AliasTarget(env.base(), alias_target)
 }
 
 ///|
-impl MapVisitor with visit_Argument(env, argument) {
-  MapVisitorBase::visit_Argument(env, argument)
+impl MapVisitor with fn visit_Argument(env, argument) {
+  MapVisitor::visit_Argument(env.base(), argument)
 }
 
 ///|
-impl MapVisitor with visit_Parameter(env, parameter) {
-  MapVisitorBase::visit_Parameter(env, parameter)
+impl MapVisitor with fn visit_Parameter(env, parameter) {
+  MapVisitor::visit_Parameter(env.base(), parameter)
 }
 
 ///|
-impl MapVisitor with visit_Parameter_DiscardPositional(env, ty~, loc~) {
-  MapVisitorBase::visit_Parameter_DiscardPositional(env, ty~, loc~)
+impl MapVisitor with fn visit_Parameter_DiscardPositional(env, ty~, loc~) {
+  MapVisitor::visit_Parameter_DiscardPositional(env.base(), ty~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Parameter_Positional(env, binder~, ty~) {
-  MapVisitorBase::visit_Parameter_Positional(env, binder~, ty~)
+impl MapVisitor with fn visit_Parameter_Positional(env, binder~, ty~) {
+  MapVisitor::visit_Parameter_Positional(env.base(), binder~, ty~)
 }
 
 ///|
-impl MapVisitor with visit_Parameter_Labelled(env, binder~, ty~) {
-  MapVisitorBase::visit_Parameter_Labelled(env, binder~, ty~)
+impl MapVisitor with fn visit_Parameter_Labelled(env, binder~, ty~) {
+  MapVisitor::visit_Parameter_Labelled(env.base(), binder~, ty~)
 }
 
 ///|
-impl MapVisitor with visit_Parameter_Optional(env, binder~, default~, ty~) {
-  MapVisitorBase::visit_Parameter_Optional(env, binder~, default~, ty~)
+impl MapVisitor with fn visit_Parameter_Optional(env, binder~, default~, ty~) {
+  MapVisitor::visit_Parameter_Optional(env.base(), binder~, default~, ty~)
 }
 
 ///|
-impl MapVisitor with visit_Parameter_QuestionOptional(env, binder~, ty~) {
-  MapVisitorBase::visit_Parameter_QuestionOptional(env, binder~, ty~)
+impl MapVisitor with fn visit_Parameter_QuestionOptional(env, binder~, ty~) {
+  MapVisitor::visit_Parameter_QuestionOptional(env.base(), binder~, ty~)
 }
 
 ///|
-impl MapVisitor with visit_Case(env, case) {
-  MapVisitorBase::visit_Case(env, case)
+impl MapVisitor with fn visit_Case(env, case) {
+  MapVisitor::visit_Case(env.base(), case)
 }
 
 ///|
-impl MapVisitor with visit_SpreadableElem(env, spreadable_elem) {
-  MapVisitorBase::visit_SpreadableElem(env, spreadable_elem)
+impl MapVisitor with fn visit_SpreadableElem(env, spreadable_elem) {
+  MapVisitor::visit_SpreadableElem(env.base(), spreadable_elem)
 }
 
 ///|
-impl MapVisitor with visit_SpreadableElem_Regular(env, expr) {
-  MapVisitorBase::visit_SpreadableElem_Regular(env, expr)
+impl MapVisitor with fn visit_SpreadableElem_Regular(env, expr) {
+  MapVisitor::visit_SpreadableElem_Regular(env.base(), expr)
 }
 
 ///|
-impl MapVisitor with visit_SpreadableElem_Spread(env, expr~, loc~) {
-  MapVisitorBase::visit_SpreadableElem_Spread(env, expr~, loc~)
+impl MapVisitor with fn visit_SpreadableElem_Spread(env, expr~, loc~) {
+  MapVisitor::visit_SpreadableElem_Spread(env.base(), expr~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_MapExprElem(env, map_expr_elem) {
-  MapVisitorBase::visit_MapExprElem(env, map_expr_elem)
+impl MapVisitor with fn visit_MapExprElem(env, map_expr_elem) {
+  MapVisitor::visit_MapExprElem(env.base(), map_expr_elem)
 }
 
 ///|
-impl MapVisitor with visit_StaticAssertion(env, static_assertion) {
-  MapVisitorBase::visit_StaticAssertion(env, static_assertion)
+impl MapVisitor with fn visit_StaticAssertion(env, static_assertion) {
+  MapVisitor::visit_StaticAssertion(env.base(), static_assertion)
 }
 
 ///|
-impl MapVisitor with visit_Func(env, func) {
-  MapVisitorBase::visit_Func(env, func)
+impl MapVisitor with fn visit_Func(env, func) {
+  MapVisitor::visit_Func(env.base(), func)
 }
 
 ///|
-impl MapVisitor with visit_FieldDef(env, field_def) {
-  MapVisitorBase::visit_FieldDef(env, field_def)
+impl MapVisitor with fn visit_FieldDef(env, field_def) {
+  MapVisitor::visit_FieldDef(env.base(), field_def)
 }
 
 ///|
-impl MapVisitor with visit_InterpElem(env, interp_elem) {
-  MapVisitorBase::visit_InterpElem(env, interp_elem)
+impl MapVisitor with fn visit_InterpElem(env, interp_elem) {
+  MapVisitor::visit_InterpElem(env.base(), interp_elem)
 }
 
 ///|
-impl MapVisitor with visit_InterpElem_Literal(env, repr~, loc~) {
-  MapVisitorBase::visit_InterpElem_Literal(env, repr~, loc~)
+impl MapVisitor with fn visit_InterpElem_Literal(env, repr~, loc~) {
+  MapVisitor::visit_InterpElem_Literal(env.base(), repr~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_InterpElem_Expr(env, expr~, loc~) {
-  MapVisitorBase::visit_InterpElem_Expr(env, expr~, loc~)
+impl MapVisitor with fn visit_InterpElem_Expr(env, expr~, loc~) {
+  MapVisitor::visit_InterpElem_Expr(env.base(), expr~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_InterpElem_Source(env, interp_source) {
-  MapVisitorBase::visit_InterpElem_Source(env, interp_source)
+impl MapVisitor with fn visit_InterpElem_Source(env, interp_source) {
+  MapVisitor::visit_InterpElem_Source(env.base(), interp_source)
 }
 
 ///|
-impl MapVisitor with visit_MultilineStringElem(env, multiline_string_elem) {
-  MapVisitorBase::visit_MultilineStringElem(env, multiline_string_elem)
+impl MapVisitor with fn visit_MultilineStringElem(env, multiline_string_elem) {
+  MapVisitor::visit_MultilineStringElem(env.base(), multiline_string_elem)
 }
 
 ///|
-impl MapVisitor with visit_MultilineStringElem_String(env, string_val) {
-  MapVisitorBase::visit_MultilineStringElem_String(env, string_val)
+impl MapVisitor with fn visit_MultilineStringElem_String(env, string_val) {
+  MapVisitor::visit_MultilineStringElem_String(env.base(), string_val)
 }
 
 ///|
-impl MapVisitor with visit_MultilineStringElem_Interp(env, interp_elems) {
-  MapVisitorBase::visit_MultilineStringElem_Interp(env, interp_elems)
+impl MapVisitor with fn visit_MultilineStringElem_Interp(env, interp_elems) {
+  MapVisitor::visit_MultilineStringElem_Interp(env.base(), interp_elems)
 }
 
 ///|
-impl MapVisitor with visit_TryOperatorKind(env, try_operator_kind) {
-  MapVisitorBase::visit_TryOperatorKind(env, try_operator_kind)
+impl MapVisitor with fn visit_TryOperatorKind(env, try_operator_kind) {
+  MapVisitor::visit_TryOperatorKind(env.base(), try_operator_kind)
 }
 
 ///|
-impl MapVisitor with visit_DotDotBinder(env, dot_dot_binder) {
-  MapVisitorBase::visit_DotDotBinder(env, dot_dot_binder)
+impl MapVisitor with fn visit_DotDotBinder(env, dot_dot_binder) {
+  MapVisitor::visit_DotDotBinder(env.base(), dot_dot_binder)
 }
 
 ///|
-impl MapVisitor with visit_DotDotBinder_BinderAs(env, binder) {
-  MapVisitorBase::visit_DotDotBinder_BinderAs(env, binder)
+impl MapVisitor with fn visit_DotDotBinder_BinderAs(env, binder) {
+  MapVisitor::visit_DotDotBinder_BinderAs(env.base(), binder)
 }
 
 ///|
-impl MapVisitor with visit_DotDotBinder_Binder(env, binder) {
-  MapVisitorBase::visit_DotDotBinder_Binder(env, binder)
+impl MapVisitor with fn visit_DotDotBinder_Binder(env, binder) {
+  MapVisitor::visit_DotDotBinder_Binder(env.base(), binder)
 }
 
 ///|
-impl MapVisitor with visit_ArrayPattern(env, array_pattern) {
-  MapVisitorBase::visit_ArrayPattern(env, array_pattern)
+impl MapVisitor with fn visit_ArrayPattern(env, array_pattern) {
+  MapVisitor::visit_ArrayPattern(env.base(), array_pattern)
 }
 
 ///|
-impl MapVisitor with visit_ArrayPattern_Pattern(env, pattern) {
-  MapVisitorBase::visit_ArrayPattern_Pattern(env, pattern)
+impl MapVisitor with fn visit_ArrayPattern_Pattern(env, pattern) {
+  MapVisitor::visit_ArrayPattern_Pattern(env.base(), pattern)
 }
 
 ///|
-impl MapVisitor with visit_ArrayPattern_StringSpread(env, str~, loc~) {
-  MapVisitorBase::visit_ArrayPattern_StringSpread(env, str~, loc~)
+impl MapVisitor with fn visit_ArrayPattern_StringSpread(env, str~, loc~) {
+  MapVisitor::visit_ArrayPattern_StringSpread(env.base(), str~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_ArrayPattern_BytesSpread(env, bytes~, loc~) {
-  MapVisitorBase::visit_ArrayPattern_BytesSpread(env, bytes~, loc~)
+impl MapVisitor with fn visit_ArrayPattern_BytesSpread(env, bytes~, loc~) {
+  MapVisitor::visit_ArrayPattern_BytesSpread(env.base(), bytes~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_ArrayPattern_ConstSpread(env, binder~, pkg~, loc~) {
-  MapVisitorBase::visit_ArrayPattern_ConstSpread(env, binder~, pkg~, loc~)
+impl MapVisitor with fn visit_ArrayPattern_ConstSpread(env, binder~, pkg~, loc~) {
+  MapVisitor::visit_ArrayPattern_ConstSpread(env.base(), binder~, pkg~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_ArrayPatterns(env, array_patterns) {
-  MapVisitorBase::visit_ArrayPatterns(env, array_patterns)
+impl MapVisitor with fn visit_ArrayPatterns(env, array_patterns) {
+  MapVisitor::visit_ArrayPatterns(env.base(), array_patterns)
 }
 
 ///|
-impl MapVisitor with visit_ArrayPatterns_Closed(env, array_patterns) {
-  MapVisitorBase::visit_ArrayPatterns_Closed(env, array_patterns)
+impl MapVisitor with fn visit_ArrayPatterns_Closed(env, array_patterns) {
+  MapVisitor::visit_ArrayPatterns_Closed(env.base(), array_patterns)
 }
 
 ///|
-impl MapVisitor with visit_ArrayPatterns_Open(
+impl MapVisitor with fn visit_ArrayPatterns_Open(
   env,
   prefix_patterns,
   suffix_patterns,
   dot_dot_binder,
 ) {
-  MapVisitorBase::visit_ArrayPatterns_Open(
-    env, prefix_patterns, suffix_patterns, dot_dot_binder,
+  MapVisitor::visit_ArrayPatterns_Open(
+    env.base(),
+    prefix_patterns,
+    suffix_patterns,
+    dot_dot_binder,
   )
 }
 
 ///|
-impl MapVisitor with visit_FieldPat(env, field_pat) {
-  MapVisitorBase::visit_FieldPat(env, field_pat)
+impl MapVisitor with fn visit_WhereClause(env, where_clause) {
+  MapVisitor::visit_WhereClause(env.base(), where_clause)
 }
 
 ///|
-impl MapVisitor with visit_ConstrPatArg(env, const_pat_arg) {
-  MapVisitorBase::visit_ConstrPatArg(env, const_pat_arg)
+impl MapVisitor with fn visit_FieldPat(env, field_pat) {
+  MapVisitor::visit_FieldPat(env.base(), field_pat)
 }
 
 ///|
-impl MapVisitor with visit_MapPatElem(env, map_pat_elem) {
-  MapVisitorBase::visit_MapPatElem(env, map_pat_elem)
+impl MapVisitor with fn visit_ConstrPatArg(env, const_pat_arg) {
+  MapVisitor::visit_ConstrPatArg(env.base(), const_pat_arg)
 }
 
 ///|
-impl MapVisitor with visit_RangeKind(env, kind) {
-  MapVisitorBase::visit_RangeKind(env, kind)
+impl MapVisitor with fn visit_MapPatElem(env, map_pat_elem) {
+  MapVisitor::visit_MapPatElem(env.base(), map_pat_elem)
 }
 
 ///|
-impl MapVisitor with visit_Pattern(env, pattern) {
-  MapVisitorBase::visit_Pattern(env, pattern)
+impl MapVisitor with fn visit_RangeKind(env, kind) {
+  MapVisitor::visit_RangeKind(env.base(), kind)
 }
 
 ///|
-impl MapVisitor with visit_Pattern_Alias(env, pat~, alias_~, loc~) {
-  MapVisitorBase::visit_Pattern_Alias(env, pat~, alias_~, loc~)
+impl MapVisitor with fn visit_Pattern(env, pattern) {
+  MapVisitor::visit_Pattern(env.base(), pattern)
 }
 
 ///|
-impl MapVisitor with visit_Pattern_Any(env, loc~) {
-  MapVisitorBase::visit_Pattern_Any(env, loc~)
+impl MapVisitor with fn visit_Pattern_Alias(env, pat~, alias_~, loc~) {
+  MapVisitor::visit_Pattern_Alias(env.base(), pat~, alias_~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Pattern_Array(env, pats~, loc~) {
-  MapVisitorBase::visit_Pattern_Array(env, pats~, loc~)
+impl MapVisitor with fn visit_Pattern_Any(env, loc~) {
+  MapVisitor::visit_Pattern_Any(env.base(), loc~)
 }
 
 ///|
-impl MapVisitor with visit_Pattern_Constant(env, c~, loc~) {
-  MapVisitorBase::visit_Pattern_Constant(env, c~, loc~)
+impl MapVisitor with fn visit_Pattern_Array(env, pats~, loc~) {
+  MapVisitor::visit_Pattern_Array(env.base(), pats~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Pattern_Constraint(env, pat~, ty~, loc~) {
-  MapVisitorBase::visit_Pattern_Constraint(env, pat~, ty~, loc~)
+impl MapVisitor with fn visit_Pattern_Constant(env, c~, loc~) {
+  MapVisitor::visit_Pattern_Constant(env.base(), c~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Pattern_Constr(env, constr~, args~, is_open~, loc~) {
-  MapVisitorBase::visit_Pattern_Constr(env, constr~, args~, is_open~, loc~)
+impl MapVisitor with fn visit_Pattern_Constraint(env, pat~, ty~, loc~) {
+  MapVisitor::visit_Pattern_Constraint(env.base(), pat~, ty~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Pattern_Or(env, pat1~, pat2~, loc~) {
-  MapVisitorBase::visit_Pattern_Or(env, pat1~, pat2~, loc~)
+impl MapVisitor with fn visit_Pattern_Constr(
+  env,
+  constr~,
+  args~,
+  is_open~,
+  loc~,
+) {
+  MapVisitor::visit_Pattern_Constr(env.base(), constr~, args~, is_open~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Pattern_Tuple(env, pats~, loc~) {
-  MapVisitorBase::visit_Pattern_Tuple(env, pats~, loc~)
+impl MapVisitor with fn visit_Pattern_ConstrAny(env, type_name~, loc~) {
+  MapVisitor::visit_Pattern_ConstrAny(env.base(), type_name~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Pattern_Var(env, binder) {
-  MapVisitorBase::visit_Pattern_Var(env, binder)
+impl MapVisitor with fn visit_Pattern_ConstrUnknown(env, type_name~, loc~) {
+  MapVisitor::visit_Pattern_ConstrUnknown(env.base(), type_name~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Pattern_Record(env, fields~, is_closed~, loc~) {
-  MapVisitorBase::visit_Pattern_Record(env, fields~, is_closed~, loc~)
+impl MapVisitor with fn visit_Pattern_Or(env, pat1~, pat2~, loc~) {
+  MapVisitor::visit_Pattern_Or(env.base(), pat1~, pat2~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Pattern_Map(env, elems~, is_closed~, loc~) {
-  MapVisitorBase::visit_Pattern_Map(env, elems~, is_closed~, loc~)
+impl MapVisitor with fn visit_Pattern_Tuple(env, pats~, loc~) {
+  MapVisitor::visit_Pattern_Tuple(env.base(), pats~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_Pattern_Range(env, lhs~, rhs~, kind~, loc~) {
-  MapVisitorBase::visit_Pattern_Range(env, lhs~, rhs~, kind~, loc~)
+impl MapVisitor with fn visit_Pattern_Var(env, binder) {
+  MapVisitor::visit_Pattern_Var(env.base(), binder)
 }
 
 ///|
-impl MapVisitor with visit_Pattern_SpecialConstr(env, binder~, args~, loc~) {
-  MapVisitorBase::visit_Pattern_SpecialConstr(env, binder~, args~, loc~)
+impl MapVisitor with fn visit_Pattern_Record(env, fields~, is_closed~, loc~) {
+  MapVisitor::visit_Pattern_Record(env.base(), fields~, is_closed~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_LocalTypeDecl(env, localtype_decl) {
-  MapVisitorBase::visit_LocalTypeDecl(env, localtype_decl)
+impl MapVisitor with fn visit_Pattern_Map(env, elems~, is_closed~, loc~) {
+  MapVisitor::visit_Pattern_Map(env.base(), elems~, is_closed~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_DerivingDirective(env, deriving_directive) {
-  MapVisitorBase::visit_DerivingDirective(env, deriving_directive)
+impl MapVisitor with fn visit_Pattern_Range(env, lhs~, rhs~, kind~, loc~) {
+  MapVisitor::visit_Pattern_Range(env.base(), lhs~, rhs~, kind~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_TypeDecl(env, type_decl) {
-  MapVisitorBase::visit_TypeDecl(env, type_decl)
+impl MapVisitor with fn visit_Pattern_With(env, pat~, bindings~, loc~) {
+  MapVisitor::visit_Pattern_With(env.base(), pat~, bindings~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_FuncStubs(env, func_stubs) {
-  MapVisitorBase::visit_FuncStubs(env, func_stubs)
+impl MapVisitor with fn visit_Pattern_SpecialConstr(env, binder~, args~, loc~) {
+  MapVisitor::visit_Pattern_SpecialConstr(env.base(), binder~, args~, loc~)
 }
 
 ///|
-impl MapVisitor with visit_FuncStubs_Import(
+impl MapVisitor with fn visit_DerivingDirective(env, deriving_directive) {
+  MapVisitor::visit_DerivingDirective(env.base(), deriving_directive)
+}
+
+///|
+impl MapVisitor with fn visit_TypeDecl(env, type_decl) {
+  MapVisitor::visit_TypeDecl(env.base(), type_decl)
+}
+
+///|
+impl MapVisitor with fn visit_FuncStubs(env, func_stubs) {
+  MapVisitor::visit_FuncStubs(env.base(), func_stubs)
+}
+
+///|
+impl MapVisitor with fn visit_FuncStubs_Import(
   env,
   module_name~,
   func_name~,
   language~,
 ) {
-  MapVisitorBase::visit_FuncStubs_Import(
-    env,
+  MapVisitor::visit_FuncStubs_Import(
+    env.base(),
     module_name~,
     func_name~,
     language~,
@@ -2033,85 +2086,68 @@ impl MapVisitor with visit_FuncStubs_Import(
 }
 
 ///|
-impl MapVisitor with visit_FuncStubs_Embedded(env, language~, code~) {
-  MapVisitorBase::visit_FuncStubs_Embedded(env, language~, code~)
+impl MapVisitor with fn visit_FuncStubs_Embedded(env, language~, code~) {
+  MapVisitor::visit_FuncStubs_Embedded(env.base(), language~, code~)
 }
 
 ///|
-impl MapVisitor with visit_EmbeddedCode(env, embedded_code) {
-  MapVisitorBase::visit_EmbeddedCode(env, embedded_code)
+impl MapVisitor with fn visit_EmbeddedCode(env, embedded_code) {
+  MapVisitor::visit_EmbeddedCode(env.base(), embedded_code)
 }
 
 ///|
-impl MapVisitor with visit_EmbeddedCode_CodeString(env, string_literal) {
-  MapVisitorBase::visit_EmbeddedCode_CodeString(env, string_literal)
+impl MapVisitor with fn visit_EmbeddedCode_CodeString(env, string_literal) {
+  MapVisitor::visit_EmbeddedCode_CodeString(env.base(), string_literal)
 }
 
 ///|
-impl MapVisitor with visit_EmbeddedCode_CodeMultilineString(env, strings) {
-  MapVisitorBase::visit_EmbeddedCode_CodeMultilineString(env, strings)
+impl MapVisitor with fn visit_EmbeddedCode_CodeMultilineString(env, strings) {
+  MapVisitor::visit_EmbeddedCode_CodeMultilineString(env.base(), strings)
 }
 
 ///|
-impl MapVisitor with visit_DeclBody(env, decl_body) {
-  MapVisitorBase::visit_DeclBody(env, decl_body)
+impl MapVisitor with fn visit_DeclBody(env, decl_body) {
+  MapVisitor::visit_DeclBody(env.base(), decl_body)
 }
 
 ///|
-impl MapVisitor with visit_DeclBody_DeclBody(env, local_types~, expr~) {
-  MapVisitorBase::visit_DeclBody_DeclBody(env, local_types~, expr~)
+impl MapVisitor with fn visit_DeclBody_DeclBody(env, expr~) {
+  MapVisitor::visit_DeclBody_DeclBody(env.base(), expr~)
 }
 
 ///|
-impl MapVisitor with visit_DeclBody_DeclStubs(env, func_stubs) {
-  MapVisitorBase::visit_DeclBody_DeclStubs(env, func_stubs)
+impl MapVisitor with fn visit_DeclBody_DeclStubs(env, func_stubs) {
+  MapVisitor::visit_DeclBody_DeclStubs(env.base(), func_stubs)
 }
 
 ///|
-impl MapVisitor with visit_FunDecl(env, fun_decl) {
-  MapVisitorBase::visit_FunDecl(env, fun_decl)
+impl MapVisitor with fn visit_FunDecl(env, fun_decl) {
+  MapVisitor::visit_FunDecl(env.base(), fun_decl)
 }
 
 ///|
-impl MapVisitor with visit_TraitMethodDecl(env, trait_method_decl) {
-  MapVisitorBase::visit_TraitMethodDecl(env, trait_method_decl)
+impl MapVisitor with fn visit_TraitMethodDecl(env, trait_method_decl) {
+  MapVisitor::visit_TraitMethodDecl(env.base(), trait_method_decl)
 }
 
 ///|
-impl MapVisitor with visit_TraitDecl(env, trait_decl) {
-  MapVisitorBase::visit_TraitDecl(env, trait_decl)
+impl MapVisitor with fn visit_TraitDecl(env, trait_decl) {
+  MapVisitor::visit_TraitDecl(env.base(), trait_decl)
 }
 
 ///|
-impl MapVisitor with visit_Expr_IsLexMatch(
+impl MapVisitor with fn visit_Expr_LexScan(
   env,
-  expr~ : Expr,
-  strategy~,
-  pat~,
-  pat_loc~,
-  loc~,
-) {
-  MapVisitorBase::visit_Expr_IsLexMatch(
-    env,
-    expr~,
-    strategy~,
-    pat~,
-    pat_loc~,
-    loc~,
-  )
-}
-
-///|
-impl MapVisitor with visit_Expr_LexMatch(
-  env,
+  streaming~,
   strategy~,
   expr~,
   match_loc~,
   cases~,
   loc~,
 ) {
-  MapVisitorBase::visit_Expr_LexMatch(
-    env,
+  MapVisitor::visit_Expr_LexScan(
+    env.base(),
+    streaming~,
     strategy~,
     expr~,
     match_loc~,
@@ -2121,60 +2157,35 @@ impl MapVisitor with visit_Expr_LexMatch(
 }
 
 ///|
-impl MapVisitor with visit_LexCase(env, lex_case) {
-  MapVisitorBase::visit_LexCase(env, lex_case)
+impl MapVisitor with fn visit_LexScanCase(env, lex_scan_case) {
+  MapVisitor::visit_LexScanCase(env.base(), lex_scan_case)
 }
 
 ///|
-impl MapVisitor with visit_LexTopPattern(env, lex_top_pattern) {
-  MapVisitorBase::visit_LexTopPattern(env, lex_top_pattern)
+impl MapVisitor with fn visit_LexScanCasePattern(env, lex_scan_case_pattern) {
+  MapVisitor::visit_LexScanCasePattern(env.base(), lex_scan_case_pattern)
 }
 
 ///|
-impl MapVisitor with visit_LexTopPattern_Pattern(env, lex_pattern) {
-  MapVisitorBase::visit_LexTopPattern_Pattern(env, lex_pattern)
+impl MapVisitor with fn visit_LexScanCasePattern_Pattern(env, regex_pattern) {
+  MapVisitor::visit_LexScanCasePattern_Pattern(env.base(), regex_pattern)
 }
 
 ///|
-impl MapVisitor with visit_LexTopPattern_Binder(env, binder) {
-  MapVisitorBase::visit_LexTopPattern_Binder(env, binder)
+impl MapVisitor with fn visit_LexScanCasePattern_Binder(env, binder) {
+  MapVisitor::visit_LexScanCasePattern_Binder(env.base(), binder)
 }
 
 ///|
-impl MapVisitor with visit_LexTopPattern_Wildcard(env, loc~) {
-  MapVisitorBase::visit_LexTopPattern_Wildcard(env, loc~)
-}
-
-///|
-impl MapVisitor with visit_LexPattern(env, lex_pattern) {
-  MapVisitorBase::visit_LexPattern(env, lex_pattern)
-}
-
-///|
-impl MapVisitor with visit_LexPattern_Regex(env, lit~, loc~) {
-  MapVisitorBase::visit_LexPattern_Regex(env, lit~, loc~)
-}
-
-///|
-impl MapVisitor with visit_LexPattern_RegexInterp(env, elems~, loc~) {
-  MapVisitorBase::visit_LexPattern_RegexInterp(env, elems~, loc~)
-}
-
-///|
-impl MapVisitor with visit_LexPattern_Alias(env, pat~, binder~, loc~) {
-  MapVisitorBase::visit_LexPattern_Alias(env, pat~, binder~, loc~)
-}
-
-///|
-impl MapVisitor with visit_LexPattern_Sequence(env, pats~, loc~) {
-  MapVisitorBase::visit_LexPattern_Sequence(env, pats~, loc~)
+impl MapVisitor with fn visit_LexScanCasePattern_Wildcard(env, loc~) {
+  MapVisitor::visit_LexScanCasePattern_Wildcard(env.base(), loc~)
 }
 
 ///|
 pub(all) struct MapVisitorBase[T](T)
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Impl(
   env,
   impl_,
 ) {
@@ -2192,7 +2203,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl(
       vis~,
       attrs~,
       loc~,
-      doc~
+      doc~,
     ) =>
       env.0.visit_Impl_TopView(
         quantifiers~,
@@ -2213,54 +2224,46 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl(
       self_ty~,
       trait_~,
       method_name~,
-      has_error~,
       quantifiers~,
+      method_quantifiers~,
       params~,
       ret_ty~,
       err_ty~,
+      nocancel_~,
       body~,
       vis~,
       loc~,
       attrs~,
-      doc~
+      doc~,
     ) =>
       env.0.visit_Impl_TopImpl(
         self_ty~,
         trait_~,
         method_name~,
-        has_error~,
         quantifiers~,
+        method_quantifiers~,
         params~,
         ret_ty~,
         err_ty~,
+        nocancel_~,
         body~,
         vis~,
         loc~,
         attrs~,
         doc~,
       )
-    TopBatchTraitAlias(pkg~, targets~, vis~, loc~, attrs~, is_list~, doc~) =>
-      env.0.visit_Impl_TopBatchTraitAlias(
-        pkg~,
-        targets~,
-        vis~,
-        loc~,
-        attrs~,
-        is_list~,
-        doc~,
-      )
-    TopBatchTypeAlias(pkg~, targets~, vis~, loc~, attrs~, is_list~, doc~) =>
-      env.0.visit_Impl_TopBatchTypeAlias(
-        pkg~,
-        targets~,
-        vis~,
-        loc~,
-        attrs~,
-        is_list~,
-        doc~,
-      )
     TopTrait(trait_decl) => env.0.visit_Impl_TopTrait(trait_decl)
-    TopLetDef(binder~, ty~, expr~, vis~, is_constant~, loc~, attrs~, doc~) =>
+    TopLetDef(
+      binder~,
+      ty~,
+      expr~,
+      vis~,
+      is_constant~,
+      loc~,
+      attrs~,
+      doc~,
+      is_declare~,
+    ) =>
       env.0.visit_Impl_TopLetDef(
         binder~,
         ty~,
@@ -2270,35 +2273,33 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl(
         loc~,
         attrs~,
         doc~,
+        is_declare~,
       )
-    TopFuncAlias(pkg~, type_name~, targets~, vis~, attrs~, is_list~, doc~, loc~) =>
-      env.0.visit_Impl_TopFuncAlias(
-        pkg~,
-        type_name~,
-        targets~,
-        vis~,
-        attrs~,
-        is_list~,
-        doc~,
-        loc~,
-      )
-    TopFuncDef(fun_decl~, decl_body~, loc~) =>
-      env.0.visit_Impl_TopFuncDef(fun_decl~, decl_body~, loc~)
+    TopFuncDef(fun_decl~, decl_body~, where_clause~, loc~) =>
+      env.0.visit_Impl_TopFuncDef(fun_decl~, decl_body~, where_clause~, loc~)
     TopTypeDef(type_decl) => env.0.visit_Impl_TopTypeDef(type_decl)
-    TopTest(expr~, name~, params~, local_types~, is_async~, loc~, attrs~, doc~) =>
+    TopTest(expr~, name~, params~, is_async~, loc~, attrs~, doc~) =>
       env.0.visit_Impl_TopTest(
         expr~,
         name~,
         params~,
-        local_types~,
         is_async~,
         loc~,
         attrs~,
         doc~,
       )
-    TopExpr(expr~, is_main~, local_types~, is_async~, loc~) =>
-      env.0.visit_Impl_TopExpr(expr~, is_main~, local_types~, is_async~, loc~)
-    TopImplRelation(self_ty~, trait_~, quantifiers~, vis~, attrs~, loc~, doc~) =>
+    TopExpr(expr~, is_main~, is_async~, loc~) =>
+      env.0.visit_Impl_TopExpr(expr~, is_main~, is_async~, loc~)
+    TopImplRelation(
+      self_ty~,
+      trait_~,
+      quantifiers~,
+      vis~,
+      attrs~,
+      loc~,
+      doc~,
+      is_declare~,
+    ) =>
       env.0.visit_Impl_TopImplRelation(
         self_ty~,
         trait_~,
@@ -2307,14 +2308,27 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl(
         attrs~,
         loc~,
         doc~,
+        is_declare~,
       )
     TopUsing(pkg~, names~, vis~, attrs~, loc~, doc~) =>
       env.0.visit_Impl_TopUsing(pkg~, names~, vis~, attrs~, loc~, doc~)
+    TopExtend(type_name~, trait_~, names~, vis~, attrs~, loc~, doc~) =>
+      env.0.visit_Impl_TopExtend(
+        type_name~,
+        trait_~,
+        names~,
+        vis~,
+        attrs~,
+        loc~,
+        doc~,
+      )
+    TopImport(kind~, packages~, loc~, doc~) =>
+      env.0.visit_Impl_TopImport(kind~, packages~, loc~, doc~)
   }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Visibility(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Visibility(
   env,
   visibility,
 ) {
@@ -2326,7 +2340,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Visibility(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Visibility_Pub(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Visibility_Pub(
   _,
   attr~,
   loc~,
@@ -2335,7 +2349,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Visibility_
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Visibility_Priv(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Visibility_Priv(
   _,
   loc~,
 ) {
@@ -2343,7 +2357,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Visibility_
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Constant(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Constant(
   _,
   constant,
 ) {
@@ -2351,7 +2365,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Constant(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Label(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Label(
   _,
   label,
 ) {
@@ -2359,7 +2373,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Label(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ConstrName(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ConstrName(
   _,
   constr_name,
 ) {
@@ -2367,7 +2381,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ConstrName(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LongIdent(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_LongIdent(
   env,
   long_ident,
 ) {
@@ -2378,7 +2392,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LongIdent(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LongIdent_Ident(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_LongIdent_Ident(
   _,
   name~,
 ) {
@@ -2386,7 +2400,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LongIdent_I
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LongIdent_Dot(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_LongIdent_Dot(
   _,
   pkg~,
   id~,
@@ -2395,35 +2409,35 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LongIdent_D
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeName(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TypeName(
   env,
   type_name,
 ) {
   let name = env.0.visit_LongIdent(type_name.name)
   let is_object = type_name.is_object
   let loc = type_name.loc
-  TypeName::{ name, is_object, loc }
+  { name, is_object, loc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ConstrId(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ConstrId(
   env,
   constr_id,
 ) {
   let id = env.0.visit_LongIdent(constr_id.id)
   let loc = constr_id.loc
-  ConstrId::{ id, loc }
+  { id, loc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Type(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Type(
   env,
   type_,
 ) {
   match type_ {
     Any(loc~) => env.0.visit_Type_Any(loc~)
-    Arrow(args~, res~, err~, is_async~, loc~) =>
-      env.0.visit_Type_Arrow(args~, res~, err~, is_async~, loc~)
+    Arrow(args~, res~, err~, is_async~, nocancel_~, loc~) =>
+      env.0.visit_Type_Arrow(args~, res~, err~, is_async~, nocancel_~, loc~)
     Tuple(tys~, loc~) => env.0.visit_Type_Tuple(tys~, loc~)
     Name(constr_id~, tys~, loc~) =>
       env.0.visit_Type_Name(constr_id~, tys~, loc~)
@@ -2434,7 +2448,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Type(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Type_Any(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Type_Any(
   _,
   loc~,
 ) {
@@ -2442,44 +2456,45 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Type_Any(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Type_Arrow(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Type_Arrow(
   env,
   args~,
   res~,
   err~,
   is_async~,
+  nocancel_~,
   loc~,
 ) {
-  let args = args.map(env.0.visit_Type(_))
+  let args = args.map(x => env.0.visit_Type(x))
   let res = env.0.visit_Type(res)
   let err = env.0.visit_ErrorType(err)
-  Arrow(args~, res~, err~, is_async~, loc~)
+  Arrow(args~, res~, err~, is_async~, nocancel_~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Type_Tuple(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Type_Tuple(
   env,
   tys~,
   loc~,
 ) {
-  let tys = tys.map(env.0.visit_Type(_))
+  let tys = tys.map(x => env.0.visit_Type(x))
   Tuple(tys~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Type_Name(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Type_Name(
   env,
   constr_id~,
   tys~,
   loc~,
 ) {
   let constr_id = env.0.visit_ConstrId(constr_id)
-  let tys = tys.map(env.0.visit_Type(_))
+  let tys = tys.map(x => env.0.visit_Type(x))
   Name(constr_id~, tys~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Type_Option(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Type_Option(
   env,
   ty~,
   loc~,
@@ -2490,7 +2505,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Type_Option
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Type_Object(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Type_Object(
   env,
   constr_id,
 ) {
@@ -2499,7 +2514,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Type_Object
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ErrorType(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ErrorType(
   env,
   error_type,
 ) {
@@ -2507,13 +2522,13 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ErrorType(
     ErrorType(ty~) => env.0.visit_ErrorType_ErrorType(ty~)
     DefaultErrorType(loc~) => env.0.visit_ErrorType_DefaultErrorType(loc~)
     NoErrorType => NoErrorType
-    Noraise(loc~) => Noraise(loc~)
+    Noraise(loc~) => env.0.visit_ErrorType_Noraise(loc~)
     MaybeError(ty~) => env.0.visit_ErrorType_MaybeError(ty~)
   }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ErrorType_ErrorType(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ErrorType_ErrorType(
   env,
   ty~,
 ) {
@@ -2522,7 +2537,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ErrorType_E
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ErrorType_DefaultErrorType(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ErrorType_DefaultErrorType(
   _,
   loc~,
 ) {
@@ -2530,7 +2545,15 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ErrorType_D
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ErrorType_MaybeError(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ErrorType_Noraise(
+  _,
+  loc~,
+) {
+  Noraise(loc~)
+}
+
+///|
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ErrorType_MaybeError(
   env,
   ty~,
 ) {
@@ -2539,63 +2562,55 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ErrorType_M
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ConstrParam(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ConstrParam(
   env,
   constr_param,
 ) {
   let ty = env.0.visit_Type(constr_param.ty)
-  let label = constr_param.label.map(env.0.visit_Label(_))
+  let label = constr_param.label.map(x => env.0.visit_Label(x))
   let mut_ = constr_param.mut_
-  ConstrParam::{ ty, mut_, label }
+  { ty, mut_, label, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ConstrDecl(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ConstrDecl(
   env,
   constr_decl,
 ) {
   let name = env.0.visit_ConstrName(constr_decl.name)
-  let args = constr_decl.args.map(args => args.map(env.0.visit_ConstrParam(_)))
+  let args = constr_decl.args.map(args => {
+    args.map(x => env.0.visit_ConstrParam(x))
+  })
   let tag = constr_decl.tag
   let loc = constr_decl.loc
   let attrs = constr_decl.attrs
   let doc = constr_decl.doc
-  ConstrDecl::{ name, args, tag, loc, attrs, doc }
+  { name, args, tag, loc, attrs, doc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ExceptionDecl(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ExceptionDecl(
   env,
   exception_decl,
 ) {
   match exception_decl {
     NoPayload => NoPayload
-    SinglePayload(type_) => env.0.visit_ExceptionDecl_SinglePayload(type_)
     EnumPayload(constr_decls) =>
       env.0.visit_ExceptionDecl_EnumPayload(constr_decls)
   }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ExceptionDecl_SinglePayload(
-  env,
-  type_,
-) {
-  let type_ = env.0.visit_Type(type_)
-  SinglePayload(type_)
-}
-
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ExceptionDecl_EnumPayload(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ExceptionDecl_EnumPayload(
   env,
   constr_decls,
 ) {
-  let constr_decls = constr_decls.map(env.0.visit_ConstrDecl(_))
+  let constr_decls = constr_decls.map(x => env.0.visit_ConstrDecl(x))
   EnumPayload(constr_decls)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FieldName(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_FieldName(
   _,
   fieldname,
 ) {
@@ -2603,7 +2618,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FieldName(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FieldDecl(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_FieldDecl(
   env,
   field_decl,
 ) {
@@ -2614,37 +2629,36 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FieldDecl(
   let loc = field_decl.loc
   let attrs = field_decl.attrs
   let doc = field_decl.doc
-  FieldDecl::{ name, ty, mut_, vis, loc, attrs, doc }
+  { name, ty, mut_, vis, loc, attrs, doc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeDesc(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TypeDesc(
   env,
   type_desc,
 ) {
   match type_desc {
     Abstract => Abstract
-    Extern => Extern
-    Newtype(type_) => env.0.visit_TypeDesc_Newtype(type_)
+    ExtensibleEnum(constr_decls) =>
+      ExtensibleEnum(
+        constr_decls.map(constrs => constrs.map(x => env.0.visit_ConstrDecl(x))),
+      )
     Error(exception_decl) => env.0.visit_TypeDesc_Error(exception_decl)
     Variant(constr_decls) => env.0.visit_TypeDesc_Variant(constr_decls)
-    Record(field_decls) => env.0.visit_TypeDesc_Record(field_decls)
+    ExtendEnum(target~, constructors~) => {
+      let target = env.0.visit_TypeName(target)
+      let constructors = constructors.map(x => env.0.visit_ConstrDecl(x))
+      ExtendEnum(target~, constructors~)
+    }
+    Record(fields~, constr_decl~) =>
+      env.0.visit_TypeDesc_Record(fields~, constr_decl~)
     TupleStruct(types) => env.0.visit_TypeDesc_TupleStruct(types)
     Alias(type_) => env.0.visit_TypeDesc_Alias(type_)
   }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeDesc_Newtype(
-  env,
-  type_,
-) {
-  let type_ = env.0.visit_Type(type_)
-  Newtype(type_)
-}
-
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeDesc_Error(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TypeDesc_Error(
   env,
   exception_decl,
 ) {
@@ -2653,34 +2667,36 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeDesc_Er
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeDesc_Variant(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TypeDesc_Variant(
   env,
   constr_decls,
 ) {
-  let constr_decls = constr_decls.map(env.0.visit_ConstrDecl(_))
+  let constr_decls = constr_decls.map(x => env.0.visit_ConstrDecl(x))
   Variant(constr_decls)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeDesc_Record(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TypeDesc_Record(
   env,
-  field_decls,
+  fields~,
+  constr_decl~,
 ) {
-  let field_decls = field_decls.map(env.0.visit_FieldDecl(_))
-  Record(field_decls)
+  let fields = fields.map(x => env.0.visit_FieldDecl(x))
+  let constr_decl = constr_decl.map(x => env.0.visit_FunDecl(x))
+  Record(fields~, constr_decl~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeDesc_TupleStruct(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TypeDesc_TupleStruct(
   env,
   types,
 ) {
-  let types = types.map(env.0.visit_Type(_))
+  let types = types.map(x => env.0.visit_Type(x))
   TupleStruct(types)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeDesc_Alias(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TypeDesc_Alias(
   env,
   type_,
 ) {
@@ -2689,7 +2705,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeDesc_Al
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Hole(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Hole(
   _,
   hole,
 ) {
@@ -2697,7 +2713,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Hole(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArgumentKind(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ArgumentKind(
   env,
   argument_kind,
 ) {
@@ -2713,7 +2729,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArgumentKin
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArgumentKind_Labelled(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ArgumentKind_Labelled(
   _,
   label,
 ) {
@@ -2721,7 +2737,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArgumentKin
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArgumentKind_LabelledPun(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ArgumentKind_LabelledPun(
   _,
   label,
 ) {
@@ -2729,7 +2745,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArgumentKin
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArgumentKind_LabelledOption(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ArgumentKind_LabelledOption(
   _,
   label~,
   question_loc~,
@@ -2738,7 +2754,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArgumentKin
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArgumentKind_LabelledOptionPun(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ArgumentKind_LabelledOptionPun(
   _,
   label~,
   question_loc~,
@@ -2747,7 +2763,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArgumentKin
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FnKind(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_FnKind(
   _,
   fn_kind,
 ) {
@@ -2755,7 +2771,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FnKind(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Group(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Group(
   _,
   group,
 ) {
@@ -2763,48 +2779,40 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Group(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TrailingMark(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TrailingMark(
   _,
   trailing_mark,
 ) {
   trailing_mark
 }
 
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ApplyAttr(
-  _,
-  apply_attr,
-) {
-  apply_attr
-}
-
 // Continue with remaining MapVisitorBase implementations that are missing
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeVarConstraint(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TypeVarConstraint(
   env,
   type_var_constraint,
 ) {
   let trait_ = env.0.visit_LongIdent(type_var_constraint.trait_)
   let loc = type_var_constraint.loc
-  TypeVarConstraint::{ trait_, loc }
+  { trait_, loc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeVarBinder(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TypeVarBinder(
   env,
   type_var_binder,
 ) {
-  let constraints = type_var_binder.constraints.map(
-    env.0.visit_TypeVarConstraint(_),
-  )
+  let constraints = type_var_binder.constraints.map(x => {
+    env.0.visit_TypeVarConstraint(x)
+  })
   let name = type_var_binder.name
   let loc = type_var_binder.name_loc
-  TypeVarBinder::{ name, constraints, name_loc: loc }
+  { name, constraints, name_loc: loc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeDeclBinder(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TypeDeclBinder(
   _,
   type_decl_binder,
 ) {
@@ -2812,7 +2820,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeDeclBin
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Binder(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Binder(
   _,
   binder,
 ) {
@@ -2820,29 +2828,33 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Binder(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Var(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Var(
   env,
   var_,
 ) {
   let name = env.0.visit_LongIdent(var_.name)
   let loc = var_.loc
-  Var::{ name, loc }
+  { name, loc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ConstructorExtraInfo(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ConstructorExtraInfo(
   env,
   constructor_extra_info,
 ) {
   match constructor_extra_info {
     TypeName(type_name) => env.0.visit_ConstructorExtraInfo_TypeName(type_name)
+    TypeNameWithConstrPackage(type_name~, pkg~) => {
+      let type_name = env.0.visit_TypeName(type_name)
+      TypeNameWithConstrPackage(type_name~, pkg~)
+    }
     Package(package_) => env.0.visit_ConstructorExtraInfo_Package(package_)
     NoExtraInfo => NoExtraInfo
   }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ConstructorExtraInfo_TypeName(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ConstructorExtraInfo_TypeName(
   env,
   type_name,
 ) {
@@ -2851,7 +2863,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Constructor
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ConstructorExtraInfo_Package(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ConstructorExtraInfo_Package(
   _,
   package_,
 ) {
@@ -2859,18 +2871,18 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Constructor
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Constructor(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Constructor(
   env,
   constructor_,
 ) {
   let name = env.0.visit_ConstrName(constructor_.name)
   let extra_info = env.0.visit_ConstructorExtraInfo(constructor_.extra_info)
   let loc = constructor_.loc
-  Constructor::{ name, extra_info, loc }
+  { name, extra_info, loc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Accessor(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Accessor(
   env,
   accessor,
 ) {
@@ -2882,7 +2894,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Accessor(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Accessor_Label(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Accessor_Label(
   env,
   label,
 ) {
@@ -2891,7 +2903,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Accessor_La
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Accessor_Index(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Accessor_Index(
   _,
   tuple_index~,
   loc~,
@@ -2900,7 +2912,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Accessor_In
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Accessor_Newtype(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Accessor_Newtype(
   _,
   loc~,
 ) {
@@ -2908,27 +2920,27 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Accessor_Ne
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_AliasTarget(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_AliasTarget(
   env,
   alias_target,
 ) {
   let binder = env.0.visit_Binder(alias_target.binder)
   let target = alias_target.target
-  AliasTarget::{ binder, target }
+  { binder, target, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Argument(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Argument(
   env,
   argument,
 ) {
   let value = env.0.visit_Expr(argument.value)
   let kind = env.0.visit_ArgumentKind(argument.kind)
-  Argument::{ value, kind }
+  { value, kind, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Parameter(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Parameter(
   env,
   parameter,
 ) {
@@ -2945,28 +2957,28 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Parameter(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Parameter_DiscardPositional(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Parameter_DiscardPositional(
   env,
   ty~,
   loc~,
 ) {
-  let ty = ty.map(env.0.visit_Type(_))
+  let ty = ty.map(x => env.0.visit_Type(x))
   DiscardPositional(ty~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Parameter_Positional(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Parameter_Positional(
   env,
   binder~,
   ty~,
 ) {
   let binder = env.0.visit_Binder(binder)
-  let ty = ty.map(env.0.visit_Type(_))
+  let ty = ty.map(x => env.0.visit_Type(x))
   Positional(binder~, ty~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Parameter_Labelled(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Parameter_Labelled(
   env,
   binder~,
   ty~,
@@ -2976,7 +2988,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Parameter_L
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Parameter_Optional(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Parameter_Optional(
   env,
   binder~,
   default~,
@@ -2984,34 +2996,34 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Parameter_O
 ) {
   let binder = env.0.visit_Binder(binder)
   let default = env.0.visit_Expr(default)
-  let ty = ty.map(env.0.visit_Type(_))
+  let ty = ty.map(x => env.0.visit_Type(x))
   Optional(binder~, default~, ty~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Parameter_QuestionOptional(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Parameter_QuestionOptional(
   env,
   binder~,
   ty~,
 ) {
   let binder = env.0.visit_Binder(binder)
-  let ty = ty.map(env.0.visit_Type(_))
+  let ty = ty.map(x => env.0.visit_Type(x))
   QuestionOptional(binder~, ty~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Case(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Case(
   env,
   case,
 ) {
   let pattern = env.0.visit_Pattern(case.pattern)
-  let guard_ = case.guard_.map(env.0.visit_Expr(_))
+  let guard_ = case.guard_.map(x => env.0.visit_Expr(x))
   let body = env.0.visit_Expr(case.body)
-  Case::{ pattern, guard_, body }
+  { pattern, guard_, body, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_SpreadableElem(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_SpreadableElem(
   env,
   spreadable_elem,
 ) {
@@ -3022,7 +3034,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_SpreadableE
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_SpreadableElem_Regular(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_SpreadableElem_Regular(
   env,
   expr,
 ) {
@@ -3031,7 +3043,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_SpreadableE
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_SpreadableElem_Spread(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_SpreadableElem_Spread(
   env,
   expr~,
   loc~,
@@ -3041,7 +3053,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_SpreadableE
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_MapExprElem(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_MapExprElem(
   env,
   mapexpr_elem,
 ) {
@@ -3049,11 +3061,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_MapExprElem
   let expr = env.0.visit_Expr(mapexpr_elem.expr)
   let key_loc = mapexpr_elem.key_loc
   let loc = mapexpr_elem.loc
-  MapExprElem::{ key, expr, key_loc, loc }
+  { key, expr, key_loc, loc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_StaticAssertion(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_StaticAssertion(
   env,
   static_assertion,
 ) {
@@ -3061,23 +3073,23 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_StaticAsser
   let trait_ = env.0.visit_LongIdent(static_assertion.trait_)
   let loc = static_assertion.loc
   let msg = static_assertion.msg
-  StaticAssertion::{ ty, trait_, loc, msg }
+  { ty, trait_, loc, msg, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Func(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Func(
   env,
   func,
 ) {
   let {
     is_async,
+    nocancel_,
     parameters,
     params_loc,
     body,
     return_type,
     error_type,
     kind,
-    has_error,
     loc,
   } = func
   let parameters = parameters.map(p => env.0.visit_Parameter(p))
@@ -3087,19 +3099,19 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Func(
   let kind = env.0.visit_FnKind(kind)
   {
     is_async,
+    nocancel_,
     parameters,
     params_loc,
     body,
     return_type,
     error_type,
     kind,
-    has_error,
     loc,
   }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FieldDef(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_FieldDef(
   env,
   field_def,
 ) {
@@ -3107,11 +3119,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FieldDef(
   let expr = env.0.visit_Expr(field_def.expr)
   let is_pun = field_def.is_pun
   let loc = field_def.loc
-  FieldDef::{ label, expr, is_pun, loc }
+  { label, expr, is_pun, loc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_InterpElem(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_InterpElem(
   env,
   interp_elem,
 ) {
@@ -3123,7 +3135,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_InterpElem(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_InterpElem_Literal(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_InterpElem_Literal(
   _,
   repr~,
   loc~,
@@ -3132,7 +3144,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_InterpElem_
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_InterpElem_Expr(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_InterpElem_Expr(
   env,
   expr~,
   loc~,
@@ -3142,7 +3154,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_InterpElem_
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_InterpElem_Source(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_InterpElem_Source(
   _,
   interp_source,
 ) {
@@ -3150,7 +3162,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_InterpElem_
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_MultilineStringElem(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_MultilineStringElem(
   env,
   multiline_string_elem,
 ) {
@@ -3161,7 +3173,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_MultilineSt
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_MultilineStringElem_String(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_MultilineStringElem_String(
   _,
   string_val,
 ) {
@@ -3169,7 +3181,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_MultilineSt
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_MultilineStringElem_Interp(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_MultilineStringElem_Interp(
   _,
   interp_elems,
 ) {
@@ -3177,7 +3189,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_MultilineSt
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TryOperatorKind(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TryOperatorKind(
   _,
   try_operator_kind,
 ) {
@@ -3185,7 +3197,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TryOperator
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_DotDotBinder(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_DotDotBinder(
   env,
   dot_dot_binder,
 ) {
@@ -3198,7 +3210,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_DotDotBinde
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_DotDotBinder_BinderAs(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_DotDotBinder_BinderAs(
   env,
   binder,
 ) {
@@ -3207,7 +3219,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_DotDotBinde
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_DotDotBinder_Binder(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_DotDotBinder_Binder(
   env,
   binder,
 ) {
@@ -3216,7 +3228,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_DotDotBinde
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPattern(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ArrayPattern(
   env,
   array_pattern,
 ) {
@@ -3232,7 +3244,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPatter
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPattern_Pattern(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ArrayPattern_Pattern(
   env,
   pattern,
 ) {
@@ -3241,7 +3253,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPatter
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPattern_StringSpread(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ArrayPattern_StringSpread(
   _,
   str~,
   loc~,
@@ -3250,7 +3262,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPatter
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPattern_BytesSpread(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ArrayPattern_BytesSpread(
   _,
   bytes~,
   loc~,
@@ -3259,7 +3271,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPatter
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPattern_ConstSpread(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ArrayPattern_ConstSpread(
   env,
   binder~,
   pkg~,
@@ -3270,7 +3282,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPatter
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPatterns(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ArrayPatterns(
   env,
   array_patterns,
 ) {
@@ -3284,29 +3296,39 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPatter
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPatterns_Closed(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ArrayPatterns_Closed(
   env,
   array_patterns,
 ) {
-  let array_patterns = array_patterns.map(env.0.visit_ArrayPattern(_))
+  let array_patterns = array_patterns.map(x => env.0.visit_ArrayPattern(x))
   Closed(array_patterns)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ArrayPatterns_Open(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ArrayPatterns_Open(
   env,
   prefix_patterns,
   suffix_patterns,
   dot_dot_binder,
 ) {
-  let prefix_patterns = prefix_patterns.map(env.0.visit_ArrayPattern(_))
-  let suffix_patterns = suffix_patterns.map(env.0.visit_ArrayPattern(_))
+  let prefix_patterns = prefix_patterns.map(x => env.0.visit_ArrayPattern(x))
+  let suffix_patterns = suffix_patterns.map(x => env.0.visit_ArrayPattern(x))
   let dot_dot_binder = env.0.visit_DotDotBinder(dot_dot_binder)
   Open(prefix_patterns, suffix_patterns, dot_dot_binder)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FieldPat(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_WhereClause(
+  env,
+  where_clause,
+) {
+  let fields = where_clause.fields.map(x => env.0.visit_FieldDef(x))
+  let loc = where_clause.loc
+  { fields, loc, }
+}
+
+///|
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_FieldPat(
   env,
   field_pat,
 ) {
@@ -3314,21 +3336,21 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FieldPat(
   let pattern = env.0.visit_Pattern(field_pat.pattern)
   let is_pun = field_pat.is_pun
   let loc = field_pat.loc
-  FieldPat::{ label, pattern, is_pun, loc }
+  { label, pattern, is_pun, loc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_ConstrPatArg(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ConstrPatArg(
   env,
   constr_pat_arg,
 ) {
   let pat = env.0.visit_Pattern(constr_pat_arg.pat)
   let kind = env.0.visit_ArgumentKind(constr_pat_arg.kind)
-  ConstrPatArg::{ pat, kind }
+  { pat, kind, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_MapPatElem(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_MapPatElem(
   env,
   mappat_elem,
 ) {
@@ -3337,11 +3359,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_MapPatElem(
   let match_absent = mappat_elem.match_absent
   let key_loc = mappat_elem.key_loc
   let loc = mappat_elem.loc
-  MapPatElem::{ key, pat, match_absent, key_loc, loc }
+  { key, pat, match_absent, key_loc, loc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_RangeKind(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_RangeKind(
   env,
   kind,
 ) {
@@ -3350,7 +3372,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_RangeKind(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern(
   env,
   pattern,
 ) {
@@ -3363,6 +3385,10 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern(
       env.0.visit_Pattern_Constraint(pat~, ty~, loc~)
     Constr(constr~, args~, is_open~, loc~) =>
       env.0.visit_Pattern_Constr(constr~, args~, is_open~, loc~)
+    ConstrAny(type_name~, loc~) =>
+      env.0.visit_Pattern_ConstrAny(type_name~, loc~)
+    ConstrUnknown(type_name~, loc~) =>
+      env.0.visit_Pattern_ConstrUnknown(type_name~, loc~)
     Or(pat1~, pat2~, loc~) => env.0.visit_Pattern_Or(pat1~, pat2~, loc~)
     Tuple(pats~, loc~) => env.0.visit_Pattern_Tuple(pats~, loc~)
     Var(binder) => env.0.visit_Pattern_Var(binder)
@@ -3372,13 +3398,15 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern(
       env.0.visit_Pattern_Map(elems~, is_closed~, loc~)
     Range(lhs~, rhs~, kind~, loc~) =>
       env.0.visit_Pattern_Range(lhs~, rhs~, kind~, loc~)
+    With(pat~, bindings~, loc~) =>
+      env.0.visit_Pattern_With(pat~, bindings~, loc~)
     SpecialConstr(binder~, args~, loc~) =>
       env.0.visit_Pattern_SpecialConstr(binder~, args~, loc~)
   }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Alias(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_Alias(
   env,
   pat~,
   alias_~,
@@ -3390,7 +3418,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Ali
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Any(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_Any(
   _,
   loc~,
 ) {
@@ -3398,7 +3426,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Any
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Array(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_Array(
   env,
   pats~,
   loc~,
@@ -3408,7 +3436,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Arr
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Constant(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_Constant(
   env,
   c~,
   loc~,
@@ -3418,7 +3446,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Con
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Constraint(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_Constraint(
   env,
   pat~,
   ty~,
@@ -3430,7 +3458,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Con
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Constr(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_Constr(
   env,
   constr~,
   args~,
@@ -3438,12 +3466,32 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Con
   loc~,
 ) {
   let constr = env.0.visit_Constructor(constr)
-  let args = args.map(args => args.map(env.0.visit_ConstrPatArg(_)))
+  let args = args.map(args => args.map(x => env.0.visit_ConstrPatArg(x)))
   Constr(constr~, args~, is_open~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Or(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_ConstrAny(
+  env,
+  type_name~,
+  loc~,
+) {
+  let type_name = env.0.visit_TypeName(type_name)
+  ConstrAny(type_name~, loc~)
+}
+
+///|
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_ConstrUnknown(
+  env,
+  type_name~,
+  loc~,
+) {
+  let type_name = env.0.visit_TypeName(type_name)
+  ConstrUnknown(type_name~, loc~)
+}
+
+///|
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_Or(
   env,
   pat1~,
   pat2~,
@@ -3455,17 +3503,17 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Or(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Tuple(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_Tuple(
   env,
   pats~,
   loc~,
 ) {
-  let pats = pats.map(env.0.visit_Pattern(_))
+  let pats = pats.map(x => env.0.visit_Pattern(x))
   Tuple(pats~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Var(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_Var(
   env,
   binder,
 ) {
@@ -3474,29 +3522,29 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Var
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Record(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_Record(
   env,
   fields~,
   is_closed~,
   loc~,
 ) {
-  let fields = fields.map(env.0.visit_FieldPat(_))
+  let fields = fields.map(x => env.0.visit_FieldPat(x))
   Record(fields~, is_closed~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Map(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_Map(
   env,
   elems~,
   is_closed~,
   loc~,
 ) {
-  let elems = elems.map(env.0.visit_MapPatElem(_))
+  let elems = elems.map(x => env.0.visit_MapPatElem(x))
   Map(elems~, is_closed~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Range(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_Range(
   env,
   lhs~,
   rhs~,
@@ -3510,55 +3558,59 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_Ran
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Pattern_SpecialConstr(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_With(
+  env,
+  pat~,
+  bindings~,
+  loc~,
+) {
+  let pat = env.0.visit_Pattern(pat)
+  let bindings = bindings.map(binding => {
+    let (binder, expr) = binding
+    (env.0.visit_Binder(binder), env.0.visit_Expr(expr))
+  })
+  With(pat~, bindings~, loc~)
+}
+
+///|
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Pattern_SpecialConstr(
   env,
   binder~,
   args~,
   loc~,
 ) {
   let binder = env.0.visit_Binder(binder)
-  let args = args.map(env.0.visit_ConstrPatArg(_))
+  let args = args.map(x => env.0.visit_ConstrPatArg(x))
   SpecialConstr(binder~, args~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LocalTypeDecl(
-  env,
-  localtype_decl,
-) {
-  let components = env.0.visit_TypeDesc(localtype_decl.components)
-  let deriving = localtype_decl.deriving.map(env.0.visit_DerivingDirective(_))
-  let tycon = localtype_decl.tycon
-  let tycon_loc = localtype_decl.tycon_loc
-  LocalTypeDecl::{ tycon, tycon_loc, components, deriving }
-}
-
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_DerivingDirective(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_DerivingDirective(
   env,
   deriving_directive,
 ) {
   let type_name = env.0.visit_TypeName(deriving_directive.type_name)
-  let args = deriving_directive.args.map(env.0.visit_Argument(_))
+  let args = deriving_directive.args.map(x => env.0.visit_Argument(x))
   let loc = deriving_directive.loc
-  DerivingDirective::{ type_name, args, loc }
+  { type_name, args, loc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeDecl(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TypeDecl(
   env,
   type_decl,
 ) {
-  let params = type_decl.params.map(env.0.visit_TypeDeclBinder(_))
+  let params = type_decl.params.map(x => env.0.visit_TypeDeclBinder(x))
   let components = env.0.visit_TypeDesc(type_decl.components)
-  let deriving = type_decl.deriving.map(env.0.visit_DerivingDirective(_))
+  let deriving = type_decl.deriving.map(x => env.0.visit_DerivingDirective(x))
   let type_vis = env.0.visit_Visibility(type_decl.type_vis)
   let tycon = type_decl.tycon
   let tycon_loc = type_decl.tycon_loc
   let attrs = type_decl.attrs
   let doc = type_decl.doc
   let loc = type_decl.loc
-  TypeDecl::{
+  let is_declare = type_decl.is_declare
+  {
     tycon,
     tycon_loc,
     params,
@@ -3568,11 +3620,12 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TypeDecl(
     type_vis,
     deriving,
     loc,
+    is_declare,
   }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FuncStubs(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_FuncStubs(
   env,
   func_stubs,
 ) {
@@ -3585,7 +3638,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FuncStubs(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FuncStubs_Import(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_FuncStubs_Import(
   _,
   module_name~,
   func_name~,
@@ -3595,7 +3648,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FuncStubs_I
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FuncStubs_Embedded(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_FuncStubs_Embedded(
   env,
   language~,
   code~,
@@ -3605,7 +3658,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FuncStubs_E
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_EmbeddedCode(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_EmbeddedCode(
   env,
   embedded_code,
 ) {
@@ -3618,7 +3671,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_EmbeddedCod
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_EmbeddedCode_CodeString(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_EmbeddedCode_CodeString(
   _,
   string_literal,
 ) {
@@ -3626,7 +3679,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_EmbeddedCod
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_EmbeddedCode_CodeMultilineString(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_EmbeddedCode_CodeMultilineString(
   _,
   strings,
 ) {
@@ -3634,30 +3687,28 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_EmbeddedCod
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_DeclBody(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_DeclBody(
   env,
   decl_body,
 ) {
   match decl_body {
-    DeclBody(local_types~, expr~) =>
-      env.0.visit_DeclBody_DeclBody(local_types~, expr~)
+    DeclBody(expr~) => env.0.visit_DeclBody_DeclBody(expr~)
     DeclStubs(func_stubs) => env.0.visit_DeclBody_DeclStubs(func_stubs)
+    DeclNone => DeclNone
   }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_DeclBody_DeclBody(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_DeclBody_DeclBody(
   env,
-  local_types~,
   expr~,
 ) {
-  let local_types = local_types.map(env.0.visit_LocalTypeDecl(_))
   let expr = env.0.visit_Expr(expr)
-  DeclBody(local_types~, expr~)
+  DeclBody(expr~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_DeclBody_DeclStubs(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_DeclBody_DeclStubs(
   env,
   func_stubs,
 ) {
@@ -3666,63 +3717,67 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_DeclBody_De
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_FunDecl(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_FunDecl(
   env,
   fun_decl,
 ) {
-  let type_name = fun_decl.type_name.map(env.0.visit_TypeName(_))
+  let type_name = fun_decl.type_name.map(x => env.0.visit_TypeName(x))
   let name = env.0.visit_Binder(fun_decl.name)
-  let decl_params = fun_decl.decl_params.map(decl_params => decl_params.map(param => env.0.visit_Parameter(
-    param,
-  )))
-  let quantifiers = fun_decl.quantifiers.map(env.0.visit_TypeVarBinder(_))
-  let return_type = fun_decl.return_type.map(env.0.visit_Type(_))
+  let decl_params = fun_decl.decl_params.map(decl_params => {
+    decl_params.map(param => env.0.visit_Parameter(param))
+  })
+  let quantifiers = fun_decl.quantifiers.map(x => env.0.visit_TypeVarBinder(x))
+  let return_type = fun_decl.return_type.map(x => env.0.visit_Type(x))
   let error_type = env.0.visit_ErrorType(fun_decl.error_type)
+  let nocancel_ = fun_decl.nocancel_
   let vis = env.0.visit_Visibility(fun_decl.vis)
-  let has_error = fun_decl.has_error
   let is_async = fun_decl.is_async
   let params_loc = fun_decl.params_loc
   let attrs = fun_decl.attrs
   let doc = fun_decl.doc
-  FunDecl::{
+  let loc = fun_decl.loc
+  {
     type_name,
     name,
-    has_error,
     is_async,
     decl_params,
     params_loc,
     quantifiers,
     return_type,
     error_type,
+    nocancel_,
     vis,
     attrs,
     doc,
+    loc,
   }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TraitMethodDecl(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TraitMethodDecl(
   env,
   method_decl,
 ) {
   let name = env.0.visit_Binder(method_decl.name)
-  let quantifiers = method_decl.quantifiers.map(env.0.visit_TypeVarBinder(_))
+  let quantifiers = method_decl.quantifiers.map(x => {
+    env.0.visit_TypeVarBinder(x)
+  })
   let params = method_decl.params.map(param => env.0.visit_Parameter(param))
-  let return_type = method_decl.return_type.map(env.0.visit_Type(_))
+  let return_type = method_decl.return_type.map(x => env.0.visit_Type(x))
   let error_type = env.0.visit_ErrorType(method_decl.error_type)
-  let has_error = method_decl.has_error
+  let nocancel_ = method_decl.nocancel_
   let is_async = method_decl.is_async
   let has_default = method_decl.has_default
   let attrs = method_decl.attrs
   let loc = method_decl.loc
-  TraitMethodDecl::{
+  {
     name,
-    has_error,
     is_async,
     quantifiers,
     params,
     return_type,
     error_type,
+    nocancel_,
     has_default,
     attrs,
     loc,
@@ -3730,56 +3785,53 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TraitMethod
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_TraitDecl(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_TraitDecl(
   env,
   trait_decl,
 ) {
   let name = env.0.visit_Binder(trait_decl.name)
-  let supers = trait_decl.supers.map(env.0.visit_TypeVarConstraint(_))
-  let methods = trait_decl.methods.map(env.0.visit_TraitMethodDecl(_))
+  let supers = trait_decl.supers.map(x => env.0.visit_TypeVarConstraint(x))
+  let methods = trait_decl.methods.map(x => env.0.visit_TraitMethodDecl(x))
   let vis = env.0.visit_Visibility(trait_decl.vis)
   let loc = trait_decl.loc
   let attrs = trait_decl.attrs
   let doc = trait_decl.doc
-  TraitDecl::{ name, supers, methods, vis, loc, attrs, doc }
+  let is_declare = trait_decl.is_declare
+  { name, supers, methods, vis, loc, attrs, doc, is_declare, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopExpr(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Impl_TopExpr(
   env,
   expr~,
   is_main~,
-  local_types~,
   is_async~,
   loc~,
 ) {
   let expr = env.0.visit_Expr(expr)
-  let local_types = local_types.map(env.0.visit_LocalTypeDecl(_))
-  TopExpr(expr~, is_main~, local_types~, is_async~, loc~)
+  TopExpr(expr~, is_main~, is_async~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopTest(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Impl_TopTest(
   env,
   expr~,
   name~,
   params~,
-  local_types~,
   is_async~,
   loc~,
   attrs~,
   doc~,
 ) {
   let expr = env.0.visit_Expr(expr)
-  let params = params.map(params => params.map(param => env.0.visit_Parameter(
-    param,
-  )))
-  let local_types = local_types.map(env.0.visit_LocalTypeDecl(_))
-  TopTest(expr~, name~, params~, local_types~, is_async~, loc~, attrs~, doc~)
+  let params = params.map(params => {
+    params.map(param => env.0.visit_Parameter(param))
+  })
+  TopTest(expr~, name~, params~, is_async~, loc~, attrs~, doc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopTypeDef(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Impl_TopTypeDef(
   env,
   type_decl,
 ) {
@@ -3788,38 +3840,21 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopTyp
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopFuncDef(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Impl_TopFuncDef(
   env,
   fun_decl~,
   decl_body~,
+  where_clause~,
   loc~,
 ) {
   let fun_decl = env.0.visit_FunDecl(fun_decl)
   let decl_body = env.0.visit_DeclBody(decl_body)
-  TopFuncDef(fun_decl~, decl_body~, loc~)
+  let where_clause = where_clause.map(x => env.0.visit_WhereClause(x))
+  TopFuncDef(fun_decl~, decl_body~, where_clause~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopFuncAlias(
-  env,
-  pkg~,
-  type_name~,
-  targets~,
-  vis~,
-  attrs~,
-  is_list~,
-  doc~,
-  loc~,
-) {
-  let pkg = pkg.map(env.0.visit_Label(_))
-  let type_name = type_name.map(env.0.visit_Label(_))
-  let targets = targets.map(env.0.visit_AliasTarget(_))
-  let vis = env.0.visit_Visibility(vis)
-  TopFuncAlias(pkg~, type_name~, targets~, vis~, attrs~, is_list~, doc~, loc~)
-}
-
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopLetDef(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Impl_TopLetDef(
   env,
   binder~,
   ty~,
@@ -3829,16 +3864,27 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopLet
   loc~,
   attrs~,
   doc~,
+  is_declare~,
 ) {
   let binder = env.0.visit_Binder(binder)
-  let ty = ty.map(env.0.visit_Type(_))
+  let ty = ty.map(x => env.0.visit_Type(x))
   let expr = env.0.visit_Expr(expr)
   let vis = env.0.visit_Visibility(vis)
-  TopLetDef(binder~, ty~, expr~, vis~, is_constant~, loc~, attrs~, doc~)
+  TopLetDef(
+    binder~,
+    ty~,
+    expr~,
+    vis~,
+    is_constant~,
+    loc~,
+    attrs~,
+    doc~,
+    is_declare~,
+  )
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopTrait(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Impl_TopTrait(
   env,
   trait_decl,
 ) {
@@ -3847,62 +3893,32 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopTra
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopBatchTypeAlias(
-  env,
-  pkg~,
-  targets~,
-  vis~,
-  loc~,
-  attrs~,
-  is_list~,
-  doc~,
-) {
-  let pkg = pkg.map(env.0.visit_Label(_))
-  let targets = targets.map(env.0.visit_AliasTarget(_))
-  let vis = env.0.visit_Visibility(vis)
-  TopBatchTypeAlias(pkg~, targets~, vis~, loc~, attrs~, is_list~, doc~)
-}
-
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopBatchTraitAlias(
-  env,
-  pkg~,
-  targets~,
-  vis~,
-  loc~,
-  attrs~,
-  is_list~,
-  doc~,
-) {
-  let pkg = pkg.map(env.0.visit_Label(_))
-  let targets = targets.map(env.0.visit_AliasTarget(_))
-  let vis = env.0.visit_Visibility(vis)
-  TopBatchTraitAlias(pkg~, targets~, vis~, loc~, attrs~, is_list~, doc~)
-}
-
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopImpl(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Impl_TopImpl(
   env,
   self_ty~,
   trait_~,
   method_name~,
-  has_error~,
   quantifiers~,
+  method_quantifiers~,
   params~,
   ret_ty~,
   err_ty~,
+  nocancel_~,
   body~,
   vis~,
   loc~,
   attrs~,
   doc~,
 ) {
-  let self_ty = self_ty.map(env.0.visit_Type(_))
+  let self_ty = self_ty.map(x => env.0.visit_Type(x))
   let trait_ = env.0.visit_TypeName(trait_)
   let method_name = env.0.visit_Binder(method_name)
-  let quantifiers = quantifiers.map(env.0.visit_TypeVarBinder(_))
+  let quantifiers = quantifiers.map(x => env.0.visit_TypeVarBinder(x))
+  let method_quantifiers = method_quantifiers.map(x => {
+    env.0.visit_TypeVarBinder(x)
+  })
   let params = params.map(param => env.0.visit_Parameter(param))
-  let ret_ty = ret_ty.map(env.0.visit_Type(_))
+  let ret_ty = ret_ty.map(x => env.0.visit_Type(x))
   let err_ty = env.0.visit_ErrorType(err_ty)
   let body = env.0.visit_DeclBody(body)
   let vis = env.0.visit_Visibility(vis)
@@ -3910,11 +3926,12 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopImp
     self_ty~,
     trait_~,
     method_name~,
-    has_error~,
     quantifiers~,
+    method_quantifiers~,
     params~,
     ret_ty~,
     err_ty~,
+    nocancel_~,
     body~,
     vis~,
     loc~,
@@ -3924,7 +3941,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopImp
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopView(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Impl_TopView(
   env,
   quantifiers~,
   source_ty~,
@@ -3940,9 +3957,9 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopVie
   attrs~,
   doc~,
 ) {
-  let quantifiers = quantifiers.map(env.0.visit_TypeVarBinder(_))
+  let quantifiers = quantifiers.map(x => env.0.visit_TypeVarBinder(x))
   let source_ty = env.0.visit_Type(source_ty)
-  let view_constrs = view_constrs.map(env.0.visit_ConstrDecl(_))
+  let view_constrs = view_constrs.map(x => env.0.visit_ConstrDecl(x))
   let view_func_name = env.0.visit_Binder(view_func_name)
   let parameters = parameters.map(param => env.0.visit_Parameter(param))
   let body = env.0.visit_Expr(body)
@@ -3965,7 +3982,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopVie
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopImplRelation(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Impl_TopImplRelation(
   env,
   self_ty~,
   trait_~,
@@ -3974,16 +3991,27 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopImp
   attrs~,
   loc~,
   doc~,
+  is_declare~,
 ) {
   let self_ty = env.0.visit_Type(self_ty)
   let trait_ = env.0.visit_TypeName(trait_)
-  let quantifiers = quantifiers.map(env.0.visit_TypeVarBinder(_))
+  let quantifiers = quantifiers.map(x => env.0.visit_TypeVarBinder(x))
   let vis = env.0.visit_Visibility(vis)
-  TopImplRelation(self_ty~, trait_~, quantifiers~, vis~, attrs~, loc~, doc~)
+  let is_declare = is_declare
+  TopImplRelation(
+    self_ty~,
+    trait_~,
+    quantifiers~,
+    vis~,
+    attrs~,
+    loc~,
+    doc~,
+    is_declare~,
+  )
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopUsing(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Impl_TopUsing(
   env,
   pkg~,
   names~,
@@ -3993,29 +4021,65 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Impl_TopUsi
   doc~,
 ) {
   let pkg = env.0.visit_Label(pkg)
-  let names = names.map(name => (
-    env.0.visit_AliasTarget(name.0),
-    env.0.visit_UsingKind(name.1),
-  ))
+  let names = names.map(name => {
+    (env.0.visit_AliasTarget(name.0), env.0.visit_UsingKind(name.1))
+  })
   let vis = env.0.visit_Visibility(vis)
   TopUsing(pkg~, names~, vis~, attrs~, loc~, doc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Apply(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Impl_TopExtend(
   env,
-  func~,
-  args~,
-  attr~,
+  type_name~,
+  trait_~,
+  names~,
+  vis~,
+  attrs~,
   loc~,
+  doc~,
 ) {
-  let func = env.0.visit_Expr(func)
-  let args = args.map(env.0.visit_Argument(_))
-  Expr::Apply(func~, args~, attr~, loc~)
+  let type_name = env.0.visit_TypeName(type_name)
+  let trait_ = env.0.visit_TypeName(trait_)
+  let names = names.map(name => env.0.visit_AliasTarget(name))
+  let vis = env.0.visit_Visibility(vis)
+  TopExtend(type_name~, trait_~, names~, vis~, attrs~, loc~, doc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Infix(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Impl_TopImport(
+  env,
+  kind~,
+  packages~,
+  loc~,
+  doc~,
+) {
+  let packages = packages.map(pkg_item => env.0.visit_ImportPackage(pkg_item))
+  TopImport(kind~, packages~, loc~, doc~)
+}
+
+///|
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_ImportPackage(
+  _,
+  import_package,
+) {
+  import_package
+}
+
+///|
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Apply(
+  env,
+  func~,
+  args~,
+  loc~,
+) {
+  let func = env.0.visit_Expr(func)
+  let args = args.map(x => env.0.visit_Argument(x))
+  Apply(func~, args~, loc~)
+}
+
+///|
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Infix(
   env,
   op~,
   lhs~,
@@ -4025,11 +4089,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Infix(
   let op = env.0.visit_Var(op)
   let lhs = env.0.visit_Expr(lhs)
   let rhs = env.0.visit_Expr(rhs)
-  Expr::Infix(op~, lhs~, rhs~, loc~)
+  Infix(op~, lhs~, rhs~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Unary(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Unary(
   env,
   op~,
   expr~,
@@ -4037,23 +4101,25 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Unary(
 ) {
   let op = env.0.visit_Var(op)
   let expr = env.0.visit_Expr(expr)
-  Expr::Unary(op~, expr~, loc~)
+  Unary(op~, expr~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Array(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Array(
   env,
   exprs~,
+  is_iter~,
   loc~,
 ) {
   let exprs = exprs.map(expr => env.0.visit_Expr(expr))
-  Expr::Array(exprs~, loc~)
+  Array(exprs~, is_iter~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_ArraySpread(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_ArraySpread(
   env,
   elems~,
+  is_iter~,
   loc~,
 ) {
   let elems = elems.map(fn(elem) {
@@ -4062,11 +4128,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_ArrayS
       Spread(expr~, loc~) => Spread(expr=env.0.visit_Expr(expr), loc~)
     }
   })
-  Expr::ArraySpread(elems~, loc~)
+  ArraySpread(elems~, is_iter~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_ArrayGet(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_ArrayGet(
   env,
   array~,
   index~,
@@ -4074,11 +4140,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_ArrayG
 ) {
   let array = env.0.visit_Expr(array)
   let index = env.0.visit_Expr(index)
-  Expr::ArrayGet(array~, index~, loc~)
+  ArrayGet(array~, index~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_ArrayGetSlice(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_ArrayGetSlice(
   env,
   array~,
   start_index~,
@@ -4089,11 +4155,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_ArrayG
   let array = env.0.visit_Expr(array)
   let start_index = start_index.map(e => env.0.visit_Expr(e))
   let end_index = end_index.map(e => env.0.visit_Expr(e))
-  Expr::ArrayGetSlice(array~, start_index~, end_index~, index_loc~, loc~)
+  ArrayGetSlice(array~, start_index~, end_index~, index_loc~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_ArraySet(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_ArraySet(
   env,
   array~,
   index~,
@@ -4103,11 +4169,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_ArrayS
   let index = env.0.visit_Expr(index)
   let value = env.0.visit_Expr(value)
   let array = env.0.visit_Expr(array)
-  Expr::ArraySet(array~, index~, value~, loc~)
+  ArraySet(array~, index~, value~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_ArrayAugmentedSet(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_ArrayAugmentedSet(
   env,
   op~,
   array~,
@@ -4119,41 +4185,51 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_ArrayA
   let array = env.0.visit_Expr(array)
   let index = env.0.visit_Expr(index)
   let value = env.0.visit_Expr(value)
-  Expr::ArrayAugmentedSet(op~, array~, index~, value~, loc~)
+  ArrayAugmentedSet(op~, array~, index~, value~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Constant(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Constant(
   env,
   c~,
   loc~,
 ) {
   let c = env.0.visit_Constant(c)
-  Expr::Constant(c~, loc~)
+  Constant(c~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_MultilineString(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_MultilineString(
   env,
   elems~,
   loc~,
 ) {
   let elems = elems.map(elem => env.0.visit_MultilineStringElem(elem))
-  Expr::MultilineString(elems~, loc~)
+  MultilineString(elems~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Interp(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Interp(
   env,
   elems~,
   loc~,
 ) {
   let elems = elems.map(elem => env.0.visit_InterpElem(elem))
-  Expr::Interp(elems~, loc~)
+  Interp(elems~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Constraint(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_BytesInterp(
+  env,
+  elems~,
+  loc~,
+) {
+  let elems = elems.map(elem => env.0.visit_InterpElem(elem))
+  BytesInterp(elems~, loc~)
+}
+
+///|
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Constraint(
   env,
   expr~,
   ty~,
@@ -4161,21 +4237,33 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Constr
 ) {
   let ty = env.0.visit_Type(ty)
   let expr = env.0.visit_Expr(expr)
-  Expr::Constraint(expr~, ty~, loc~)
+  Constraint(expr~, ty~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Constr(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Constr(
   env,
   constr~,
   loc~,
 ) {
   let constr = env.0.visit_Constructor(constr)
-  Expr::Constr(constr~, loc~)
+  Constr(constr~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_While(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_LabelledBlock(
+  env,
+  label~,
+  body~,
+  loc~,
+) {
+  let label = env.0.visit_Label(label)
+  let body = env.0.visit_Expr(body)
+  LabelledBlock(label~, body~, loc~)
+}
+
+///|
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_While(
   env,
   loop_cond~,
   loop_body~,
@@ -4186,32 +4274,32 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_While(
   let loop_cond = env.0.visit_Expr(loop_cond)
   let loop_body = env.0.visit_Expr(loop_body)
   let while_else = while_else.map(else_block => env.0.visit_Expr(else_block))
-  let label = label.map(env.0.visit_Label(_))
-  Expr::While(loop_cond~, loop_body~, while_else~, label~, loc~)
+  let label = label.map(x => env.0.visit_Label(x))
+  While(loop_cond~, loop_body~, while_else~, label~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Function(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Function(
   env,
   func~,
   loc~,
 ) {
   let func = env.0.visit_Func(func)
-  Expr::Function(func~, loc~)
+  Function(func~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Ident(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Ident(
   env,
   id~,
   loc~,
 ) {
   let id = env.0.visit_Var(id)
-  Expr::Ident(id~, loc~)
+  Ident(id~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_If(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_If(
   env,
   cond~,
   ifso~,
@@ -4221,25 +4309,27 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_If(
   let cond = env.0.visit_Expr(cond)
   let ifso = env.0.visit_Expr(ifso)
   let ifnot = ifnot.map(expr => env.0.visit_Expr(expr))
-  Expr::If(cond~, ifso~, ifnot~, loc~)
+  If(cond~, ifso~, ifnot~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Guard(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Guard(
   env,
   cond~,
   otherwise~,
   body~,
+  exclamation~,
+  guard_loc~,
   loc~,
 ) {
   let cond = env.0.visit_Expr(cond)
   let body = env.0.visit_Expr(body)
   let otherwise = otherwise.map(expr => env.0.visit_Expr(expr))
-  Expr::Guard(cond~, otherwise~, body~, loc~)
+  Guard(cond~, otherwise~, body~, exclamation~, guard_loc~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Is(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Is(
   env,
   expr~,
   pat~,
@@ -4247,11 +4337,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Is(
 ) {
   let expr = env.0.visit_Expr(expr)
   let pat = env.0.visit_Pattern(pat)
-  Expr::Is(expr~, pat~, loc~)
+  Is(expr~, pat~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Defer(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Defer(
   env,
   expr~,
   body~,
@@ -4259,11 +4349,23 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Defer(
 ) {
   let expr = env.0.visit_Expr(expr)
   let body = env.0.visit_Expr(body)
-  Expr::Defer(expr~, body~, loc~)
+  Defer(expr~, body~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_LetFn(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_ErrDefer(
+  env,
+  expr~,
+  body~,
+  loc~,
+) {
+  let expr = env.0.visit_Expr(expr)
+  let body = env.0.visit_Expr(body)
+  ErrDefer(expr~, body~, loc~)
+}
+
+///|
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_LetFn(
   env,
   name~,
   func~,
@@ -4273,44 +4375,32 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_LetFn(
   let name = env.0.visit_Binder(name)
   let func = env.0.visit_Func(func)
   let body = env.0.visit_Expr(body)
-  Expr::LetFn(name~, func~, body~, loc~)
+  LetFn(name~, func~, body~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_LetRec(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_LetAnd(
   env,
   bindings~,
   body~,
   loc~,
 ) {
-  let bindings = bindings.map(binding => match binding {
-    (name, func) => (env.0.visit_Binder(name), env.0.visit_Func(func))
+  let bindings = bindings.map(binding => {
+    match binding {
+      (binder, ty, func) =>
+        (
+          env.0.visit_Binder(binder),
+          ty.map(x => env.0.visit_Type(x)),
+          env.0.visit_Func(func),
+        )
+    }
   })
   let body = env.0.visit_Expr(body)
-  Expr::LetRec(bindings~, body~, loc~)
+  LetAnd(bindings~, body~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_LetAnd(
-  env,
-  bindings~,
-  body~,
-  loc~,
-) {
-  let bindings = bindings.map(binding => match binding {
-    (binder, ty, func) =>
-      (
-        env.0.visit_Binder(binder),
-        ty.map(env.0.visit_Type(_)),
-        env.0.visit_Func(func),
-      )
-  })
-  let body = env.0.visit_Expr(body)
-  Expr::LetAnd(bindings~, body~, loc~)
-}
-
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Let(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Let(
   env,
   pattern~,
   expr~,
@@ -4320,11 +4410,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Let(
   let pattern = env.0.visit_Pattern(pattern)
   let expr = env.0.visit_Expr(expr)
   let body = env.0.visit_Expr(body)
-  Expr::Let(pattern~, expr~, body~, loc~)
+  Let(pattern~, expr~, body~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Sequence(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Sequence(
   env,
   exprs~,
   last_expr~,
@@ -4332,49 +4422,49 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Sequen
 ) {
   let exprs = exprs.map(expr => env.0.visit_Expr(expr))
   let last_expr = env.0.visit_Expr(last_expr)
-  Expr::Sequence(exprs~, last_expr~, loc~)
+  Sequence(exprs~, last_expr~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Tuple(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Tuple(
   env,
   exprs~,
   loc~,
 ) {
   let exprs = exprs.map(expr => env.0.visit_Expr(expr))
-  Expr::Tuple(exprs~, loc~)
+  Tuple(exprs~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Record(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Record(
   env,
   type_name~,
   fields~,
   trailing~,
   loc~,
 ) {
-  let type_name = type_name.map(env.0.visit_TypeName(_))
-  let fields = fields.map(env.0.visit_FieldDef(_))
+  let type_name = type_name.map(x => env.0.visit_TypeName(x))
+  let fields = fields.map(x => env.0.visit_FieldDef(x))
   let trailing = env.0.visit_TrailingMark(trailing)
-  Expr::Record(type_name~, fields~, trailing~, loc~)
+  Record(type_name~, fields~, trailing~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_RecordUpdate(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_RecordUpdate(
   env,
   type_name~,
   record~,
   fields~,
   loc~,
 ) {
-  let type_name = type_name.map(env.0.visit_TypeName(_))
-  let fields = fields.map(env.0.visit_FieldDef(_))
+  let type_name = type_name.map(x => env.0.visit_TypeName(x))
+  let fields = fields.map(x => env.0.visit_FieldDef(x))
   let record = env.0.visit_Expr(record)
-  Expr::RecordUpdate(type_name~, record~, fields~, loc~)
+  RecordUpdate(type_name~, record~, fields~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Field(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Field(
   env,
   record~,
   accessor~,
@@ -4382,11 +4472,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Field(
 ) {
   let record = env.0.visit_Expr(record)
   let accessor = env.0.visit_Accessor(accessor)
-  Expr::Field(record~, accessor~, loc~)
+  Field(record~, accessor~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Method(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Method(
   env,
   type_name~,
   method_name~,
@@ -4394,27 +4484,26 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Method
 ) {
   let type_name = env.0.visit_TypeName(type_name)
   let method_name = env.0.visit_Label(method_name)
-  Expr::Method(type_name~, method_name~, loc~)
+  Method(type_name~, method_name~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_DotApply(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_DotApply(
   env,
   self~,
   method_name~,
   args~,
   return_self~,
-  attr~,
   loc~,
 ) {
   let self = env.0.visit_Expr(self)
   let method_name = env.0.visit_Label(method_name)
-  let args = args.map(env.0.visit_Argument(_))
-  Expr::DotApply(self~, method_name~, args~, return_self~, attr~, loc~)
+  let args = args.map(x => env.0.visit_Argument(x))
+  DotApply(self~, method_name~, args~, return_self~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_As(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_As(
   env,
   expr~,
   trait_~,
@@ -4422,11 +4511,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_As(
 ) {
   let trait_ = env.0.visit_TypeName(trait_)
   let expr = env.0.visit_Expr(expr)
-  Expr::As(expr~, trait_~, loc~)
+  As(expr~, trait_~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Mutate(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Mutate(
   env,
   record~,
   accessor~,
@@ -4437,12 +4526,12 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Mutate
   let record = env.0.visit_Expr(record)
   let accessor = env.0.visit_Accessor(accessor)
   let field = env.0.visit_Expr(field)
-  let augmented_by = augmented_by.map(env.0.visit_Var(_))
-  Expr::Mutate(record~, accessor~, field~, augmented_by~, loc~)
+  let augmented_by = augmented_by.map(x => env.0.visit_Var(x))
+  Mutate(record~, accessor~, field~, augmented_by~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Match(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Match(
   env,
   expr~,
   cases~,
@@ -4450,12 +4539,12 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Match(
   loc~,
 ) {
   let expr = env.0.visit_Expr(expr)
-  let cases = cases.map(env.0.visit_Case(_))
-  Expr::Match(expr~, cases~, match_loc~, loc~)
+  let cases = cases.map(x => env.0.visit_Case(x))
+  Match(expr~, cases~, match_loc~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_LetMut(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_LetMut(
   env,
   binder~,
   ty~,
@@ -4464,14 +4553,14 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_LetMut
   loc~,
 ) {
   let binder = env.0.visit_Binder(binder)
-  let ty = ty.map(env.0.visit_Type(_))
+  let ty = ty.map(x => env.0.visit_Type(x))
   let expr = env.0.visit_Expr(expr)
   let body = env.0.visit_Expr(body)
-  Expr::LetMut(binder~, ty~, expr~, body~, loc~)
+  LetMut(binder~, ty~, expr~, body~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Pipe(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Pipe(
   env,
   lhs~,
   rhs~,
@@ -4479,11 +4568,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Pipe(
 ) {
   let lhs = env.0.visit_Expr(lhs)
   let rhs = env.0.visit_Expr(rhs)
-  Expr::Pipe(lhs~, rhs~, loc~)
+  Pipe(lhs~, rhs~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Assign(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Assign(
   env,
   var_~,
   expr~,
@@ -4491,91 +4580,76 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Assign
   loc~,
 ) {
   let var_ = env.0.visit_Var(var_)
-  let augmented_by = augmented_by.map(env.0.visit_Var(_))
+  let augmented_by = augmented_by.map(x => env.0.visit_Var(x))
   let expr = env.0.visit_Expr(expr)
-  Expr::Assign(var_~, expr~, augmented_by~, loc~)
+  Assign(var_~, expr~, augmented_by~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Hole(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Hole(
   env,
   loc~,
   kind~,
 ) {
   let kind = env.0.visit_Hole(kind)
-  Expr::Hole(loc~, kind~)
+  Hole(loc~, kind~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Return(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Return(
   env,
   return_value~,
   loc~,
 ) {
   let return_value = return_value.map(value => env.0.visit_Expr(value))
-  Expr::Return(return_value~, loc~)
+  Return(return_value~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Raise(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Raise(
   env,
   err_value~,
   loc~,
 ) {
   let err_value = env.0.visit_Expr(err_value)
-  Expr::Raise(err_value~, loc~)
+  Raise(err_value~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Unit(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Unit(
   _,
   loc~,
   faked~,
 ) {
-  Expr::Unit(loc~, faked~)
+  Unit(loc~, faked~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Break(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Break(
   env,
   arg~,
   label~,
   loc~,
 ) {
-  let label = label.map(env.0.visit_Label(_))
-  let arg = arg.map(env.0.visit_Expr(_))
-  Expr::Break(arg~, label~, loc~)
+  let label = label.map(x => env.0.visit_Label(x))
+  let arg = arg.map(x => env.0.visit_Expr(x))
+  Break(arg~, label~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Continue(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Continue(
   env,
   args~,
   label~,
   loc~,
 ) {
   let args = args.map(arg => env.0.visit_Expr(arg))
-  let label = label.map(env.0.visit_Label(_))
-  Expr::Continue(args~, label~, loc~)
+  let label = label.map(x => env.0.visit_Label(x))
+  Continue(args~, label~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Loop(
-  env,
-  arg~,
-  body~,
-  label~,
-  loop_loc~,
-  loc~,
-) {
-  let arg = env.0.visit_Expr(arg)
-  let body = body.map(env.0.visit_Case(_))
-  let label = label.map(env.0.visit_Label(_))
-  Expr::Loop(arg~, body~, label~, loop_loc~, loc~)
-}
-
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_For(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_For(
   env,
   binders~,
   condition~,
@@ -4584,20 +4658,20 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_For(
   for_else~,
   label~,
   loc~,
+  where_clause~,
 ) {
-  let binders = binders.map(p => (
-    env.0.visit_Binder(p.0),
-    env.0.visit_Expr(p.1),
-  ))
+  let binders = binders.map(p => {
+    (env.0.visit_Binder(p.0), env.0.visit_Expr(p.1))
+  })
   let condition = condition.map(cond => env.0.visit_Expr(cond))
-  let continue_block = continue_block.map(p => (
-    env.0.visit_Binder(p.0),
-    env.0.visit_Expr(p.1),
-  ))
+  let continue_block = continue_block.map(p => {
+    (env.0.visit_Binder(p.0), env.0.visit_Expr(p.1))
+  })
   let body = env.0.visit_Expr(body)
   let for_else = for_else.map(else_block => env.0.visit_Expr(else_block))
-  let label = label.map(env.0.visit_Label(_))
-  Expr::For(
+  let label = label.map(x => env.0.visit_Label(x))
+  let where_clause = where_clause.map(x => env.0.visit_WhereClause(x))
+  For(
     binders~,
     condition~,
     continue_block~,
@@ -4605,33 +4679,51 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_For(
     for_else~,
     label~,
     loc~,
+    where_clause~,
   )
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_ForEach(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_ForEach(
   env,
-  binders~,
+  patterns~,
   expr~,
+  init~,
+  continue_block~,
   body~,
   else_block~,
+  where_clause~,
   label~,
   loc~,
 ) {
-  let binders = binders.map(binder => binder.map(env.0.visit_Binder(_)))
+  let patterns = patterns.map(pattern => env.0.visit_Pattern(pattern))
   let expr = env.0.visit_Expr(expr)
+  let init = init.map(p => (env.0.visit_Binder(p.0), env.0.visit_Expr(p.1)))
+  let continue_block = continue_block.map(p => {
+    (env.0.visit_Binder(p.0), env.0.visit_Expr(p.1))
+  })
   let body = env.0.visit_Expr(body)
   let else_block = else_block.map(else_block => env.0.visit_Expr(else_block))
-  let label = label.map(env.0.visit_Label(_))
-  Expr::ForEach(binders~, expr~, body~, else_block~, label~, loc~)
+  let where_clause = where_clause.map(x => env.0.visit_WhereClause(x))
+  let label = label.map(x => env.0.visit_Label(x))
+  ForEach(
+    patterns~,
+    expr~,
+    init~,
+    continue_block~,
+    body~,
+    else_block~,
+    where_clause~,
+    label~,
+    loc~,
+  )
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Try(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Try(
   env,
   body~,
   catch_~,
-  catch_all~,
   try_else~,
   has_try~,
   try_loc~,
@@ -4640,12 +4732,11 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Try(
   loc~,
 ) {
   let body = env.0.visit_Expr(body)
-  let catch_ = catch_.map(env.0.visit_Case(_))
-  let try_else = try_else.map(try_else => try_else.map(env.0.visit_Case(_)))
-  Expr::Try(
+  let catch_ = catch_.map(x => env.0.visit_Case(x))
+  let try_else = try_else.map(try_else => try_else.map(x => env.0.visit_Case(x)))
+  Try(
     body~,
     catch_~,
-    catch_all~,
     try_else~,
     has_try~,
     try_loc~,
@@ -4656,7 +4747,7 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Try(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_TryOperator(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_TryOperator(
   env,
   body~,
   kind~,
@@ -4665,21 +4756,21 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_TryOpe
 ) {
   let body = env.0.visit_Expr(body)
   let kind = env.0.visit_TryOperatorKind(kind)
-  Expr::TryOperator(body~, kind~, try_loc~, loc~)
+  TryOperator(body~, kind~, try_loc~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Map(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Map(
   env,
   elems~,
   loc~,
 ) {
-  let elems = elems.map(env.0.visit_MapExprElem(_))
-  Expr::Map(elems~, loc~)
+  let elems = elems.map(x => env.0.visit_MapExprElem(x))
+  Map(elems~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Group(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_Group(
   env,
   expr~,
   group~,
@@ -4687,33 +4778,98 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_Group(
 ) {
   let expr = env.0.visit_Expr(expr)
   let group = env.0.visit_Group(group)
-  Expr::Group(expr~, group~, loc~)
+  Group(expr~, group~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_StaticAssert(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_StaticAssert(
   env,
   asserts~,
   body~,
 ) {
-  let asserts = asserts.map(env.0.visit_StaticAssertion(_))
+  let asserts = asserts.map(x => env.0.visit_StaticAssertion(x))
   let body = env.0.visit_Expr(body)
-  Expr::StaticAssert(asserts~, body~)
+  StaticAssert(asserts~, body~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr(
+fn[T : MapVisitor] map_regex_pattern(
+  env : MapVisitorBase[T],
+  pat : RegexPattern,
+) -> RegexPattern {
+  match pat {
+    Literal(lit~, recovered_~, loc~) => Literal(lit~, recovered_~, loc~)
+    BytesLiteral(lit~, loc~) => BytesLiteral(lit~, loc~)
+    Reference(lid~, loc~) => {
+      let lid = env.0.visit_LongIdent(lid)
+      Reference(lid~, loc~)
+    }
+    Sequence(pat1~, pat2~, loc~) => {
+      let pat1 = map_regex_pattern(env, pat1)
+      let pat2 = map_regex_pattern(env, pat2)
+      Sequence(pat1~, pat2~, loc~)
+    }
+    Alternation(pat1~, pat2~, loc~) => {
+      let pat1 = map_regex_pattern(env, pat1)
+      let pat2 = map_regex_pattern(env, pat2)
+      Alternation(pat1~, pat2~, loc~)
+    }
+    Alias(pat~, binder~, loc~) => {
+      let pat = map_regex_pattern(env, pat)
+      let binder = env.0.visit_Binder(binder)
+      Alias(pat~, binder~, loc~)
+    }
+  }
+}
+
+///|
+fn[T : MapVisitor] map_list_comprehension_kind(
+  env : MapVisitorBase[T],
+  kind : ListComprehensionKind,
+) -> ListComprehensionKind {
+  match kind {
+    Foreach(patterns~, expr~, init~, continue_block~) => {
+      let patterns = patterns.map(pattern => env.0.visit_Pattern(pattern))
+      let expr = env.0.visit_Expr(expr)
+      let init = init.map(p => (env.0.visit_Binder(p.0), env.0.visit_Expr(p.1)))
+      let continue_block = continue_block.map(p => {
+        (env.0.visit_Binder(p.0), env.0.visit_Expr(p.1))
+      })
+      Foreach(patterns~, expr~, init~, continue_block~)
+    }
+    For(binders~, condition~, continue_block~, for_loc~) => {
+      let binders = binders.map(p => {
+        (env.0.visit_Binder(p.0), env.0.visit_Expr(p.1))
+      })
+      let condition = condition.map(cond => env.0.visit_Expr(cond))
+      let continue_block = continue_block.map(p => {
+        (env.0.visit_Binder(p.0), env.0.visit_Expr(p.1))
+      })
+      For(binders~, condition~, continue_block~, for_loc~)
+    }
+  }
+}
+
+///|
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr(
   env,
   expr,
 ) {
   match expr {
-    Apply(func~, args~, attr~, loc~) =>
-      env.0.visit_Expr_Apply(func~, args~, attr~, loc~)
+    Apply(func~, args~, loc~) => env.0.visit_Expr_Apply(func~, args~, loc~)
     Infix(op~, lhs~, rhs~, loc~) =>
       env.0.visit_Expr_Infix(op~, lhs~, rhs~, loc~)
     Unary(op~, expr~, loc~) => env.0.visit_Expr_Unary(op~, expr~, loc~)
-    Array(exprs~, loc~) => env.0.visit_Expr_Array(exprs~, loc~)
-    ArraySpread(elems~, loc~) => env.0.visit_Expr_ArraySpread(elems~, loc~)
+    Array(exprs~, is_iter~, loc~) =>
+      env.0.visit_Expr_Array(exprs~, is_iter~, loc~)
+    ArraySpread(elems~, is_iter~, loc~) =>
+      env.0.visit_Expr_ArraySpread(elems~, is_iter~, loc~)
+    ListComprehension(kind~, guard_~, body~, is_iter~, loc~) => {
+      let kind = map_list_comprehension_kind(env, kind)
+      let guard_ = guard_.map(x => env.0.visit_Expr(x))
+      let body = env.0.visit_Expr(body)
+      ListComprehension(kind~, guard_~, body~, is_iter~, loc~)
+    }
     ArrayGet(array~, index~, loc~) =>
       env.0.visit_Expr_ArrayGet(array~, index~, loc~)
     ArrayGetSlice(array~, start_index~, end_index~, index_loc~, loc~) =>
@@ -4732,25 +4888,42 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr(
     MultilineString(elems~, loc~) =>
       env.0.visit_Expr_MultilineString(elems~, loc~)
     Interp(elems~, loc~) => env.0.visit_Expr_Interp(elems~, loc~)
+    BytesInterp(elems~, loc~) => env.0.visit_Expr_BytesInterp(elems~, loc~)
     Constraint(expr~, ty~, loc~) =>
       env.0.visit_Expr_Constraint(expr~, ty~, loc~)
     Constr(constr~, loc~) => env.0.visit_Expr_Constr(constr~, loc~)
+    LabelledBlock(label~, body~, loc~) =>
+      env.0.visit_Expr_LabelledBlock(label~, body~, loc~)
     While(loop_cond~, loop_body~, while_else~, label~, loc~) =>
       env.0.visit_Expr_While(loop_cond~, loop_body~, while_else~, label~, loc~)
     Function(func~, loc~) => env.0.visit_Expr_Function(func~, loc~)
     Ident(id~, loc~) => env.0.visit_Expr_Ident(id~, loc~)
     If(cond~, ifso~, ifnot~, loc~) =>
       env.0.visit_Expr_If(cond~, ifso~, ifnot~, loc~)
-    Guard(cond~, otherwise~, body~, loc~) =>
-      env.0.visit_Expr_Guard(cond~, otherwise~, body~, loc~)
+    Guard(cond~, otherwise~, body~, exclamation~, guard_loc~, loc~) =>
+      env.0.visit_Expr_Guard(
+        cond~,
+        otherwise~,
+        body~,
+        exclamation~,
+        guard_loc~,
+        loc~,
+      )
     Is(expr~, pat~, loc~) => env.0.visit_Expr_Is(expr~, pat~, loc~)
-    IsLexMatch(expr~, strategy~, pat~, pat_loc~, loc~) =>
-      env.0.visit_Expr_IsLexMatch(expr~, strategy~, pat~, pat_loc~, loc~)
+    RegexMatch(expr~, pat~, bindings~, loc~) => {
+      let expr = env.0.visit_Expr(expr)
+      let pat = map_regex_pattern(env, pat)
+      let bindings = bindings.map(binding => {
+        let (label, binder) = binding
+        (env.0.visit_Label(label), binder.map(x => env.0.visit_Binder(x)))
+      })
+      RegexMatch(expr~, pat~, bindings~, loc~)
+    }
     Defer(expr~, body~, loc~) => env.0.visit_Expr_Defer(expr~, body~, loc~)
+    ErrDefer(expr~, body~, loc~) =>
+      env.0.visit_Expr_ErrDefer(expr~, body~, loc~)
     LetFn(name~, func~, body~, loc~) =>
       env.0.visit_Expr_LetFn(name~, func~, body~, loc~)
-    LetRec(bindings~, body~, loc~) =>
-      env.0.visit_Expr_LetRec(bindings~, body~, loc~)
     LetAnd(bindings~, body~, loc~) =>
       env.0.visit_Expr_LetAnd(bindings~, body~, loc~)
     Let(pattern~, expr~, body~, loc~) =>
@@ -4766,37 +4939,69 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr(
       env.0.visit_Expr_Field(record~, accessor~, loc~)
     Method(type_name~, method_name~, loc~) =>
       env.0.visit_Expr_Method(type_name~, method_name~, loc~)
-    DotApply(self~, method_name~, args~, return_self~, attr~, loc~) =>
-      env.0.visit_Expr_DotApply(
-        self~,
-        method_name~,
-        args~,
-        return_self~,
-        attr~,
-        loc~,
-      )
+    DotApply(self~, method_name~, args~, return_self~, loc~) =>
+      env.0.visit_Expr_DotApply(self~, method_name~, args~, return_self~, loc~)
     As(expr~, trait_~, loc~) => env.0.visit_Expr_As(expr~, trait_~, loc~)
     Mutate(record~, accessor~, field~, augmented_by~, loc~) =>
       env.0.visit_Expr_Mutate(record~, accessor~, field~, augmented_by~, loc~)
     Match(expr~, cases~, match_loc~, loc~) =>
       env.0.visit_Expr_Match(expr~, cases~, match_loc~, loc~)
-    LexMatch(strategy~, expr~, match_loc~, cases~, loc~) =>
-      env.0.visit_Expr_LexMatch(strategy~, expr~, match_loc~, cases~, loc~)
+    LexScan(streaming~, strategy~, expr~, match_loc~, cases~, loc~) =>
+      env.0.visit_Expr_LexScan(
+        streaming~,
+        strategy~,
+        expr~,
+        match_loc~,
+        cases~,
+        loc~,
+      )
     LetMut(binder~, ty~, expr~, body~, loc~) =>
       env.0.visit_Expr_LetMut(binder~, ty~, expr~, body~, loc~)
     Pipe(lhs~, rhs~, loc~) => env.0.visit_Expr_Pipe(lhs~, rhs~, loc~)
+    RevPipe(lhs~, rhs~, loc~) => {
+      let lhs = env.0.visit_Expr(lhs)
+      let rhs = env.0.visit_Expr(rhs)
+      RevPipe(lhs~, rhs~, loc~)
+    }
     Assign(var_~, expr~, augmented_by~, loc~) =>
       env.0.visit_Expr_Assign(var_~, expr~, augmented_by~, loc~)
     Hole(loc~, kind~) => env.0.visit_Expr_Hole(loc~, kind~)
     Return(return_value~, loc~) => env.0.visit_Expr_Return(return_value~, loc~)
     Raise(err_value~, loc~) => env.0.visit_Expr_Raise(err_value~, loc~)
+    Quantifier(kind~, binder~, binder_ty~, body~, loc~) => {
+      let binder = env.0.visit_Binder(binder)
+      let binder_ty = env.0.visit_Type(binder_ty)
+      let body = env.0.visit_Expr(body)
+      Quantifier(kind~, binder~, binder_ty~, body~, loc~)
+    }
+    Implies(lhs~, rhs~, loc~) => {
+      let lhs = env.0.visit_Expr(lhs)
+      let rhs = env.0.visit_Expr(rhs)
+      Implies(lhs~, rhs~, loc~)
+    }
+    ProofAssert(expr~, loc~) => {
+      let expr = env.0.visit_Expr(expr)
+      ProofAssert(expr~, loc~)
+    }
+    ProofLet(binder~, expr~, loc~) => {
+      let binder = env.0.visit_Binder(binder)
+      let expr = env.0.visit_Expr(expr)
+      ProofLet(binder~, expr~, loc~)
+    }
     Unit(loc~, faked~) => env.0.visit_Expr_Unit(loc~, faked~)
     Break(arg~, label~, loc~) => env.0.visit_Expr_Break(arg~, label~, loc~)
     Continue(args~, label~, loc~) =>
       env.0.visit_Expr_Continue(args~, label~, loc~)
-    Loop(arg~, body~, label~, loop_loc~, loc~) =>
-      env.0.visit_Expr_Loop(arg~, body~, label~, loop_loc~, loc~)
-    For(binders~, condition~, continue_block~, body~, for_else~, label~, loc~) =>
+    For(
+      binders~,
+      condition~,
+      continue_block~,
+      body~,
+      for_else~,
+      label~,
+      loc~,
+      where_clause~,
+    ) =>
       env.0.visit_Expr_For(
         binders~,
         condition~,
@@ -4805,31 +5010,43 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr(
         for_else~,
         label~,
         loc~,
+        where_clause~,
       )
-    ForEach(binders~, expr~, body~, else_block~, label~, loc~) =>
+    ForEach(
+      patterns~,
+      expr~,
+      init~,
+      continue_block~,
+      body~,
+      else_block~,
+      where_clause~,
+      label~,
+      loc~,
+    ) =>
       env.0.visit_Expr_ForEach(
-        binders~,
+        patterns~,
         expr~,
+        init~,
+        continue_block~,
         body~,
         else_block~,
+        where_clause~,
         label~,
         loc~,
       )
     Try(
       body~,
       catch_~,
-      catch_all~,
       try_else~,
       has_try~,
       try_loc~,
       catch_loc~,
       else_loc~,
-      loc~
+      loc~,
     ) =>
       env.0.visit_Expr_Try(
         body~,
         catch_~,
-        catch_all~,
         try_else~,
         has_try~,
         try_loc~,
@@ -4841,13 +5058,18 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr(
       env.0.visit_Expr_TryOperator(body~, kind~, try_loc~, loc~)
     Map(elems~, loc~) => env.0.visit_Expr_Map(elems~, loc~)
     Group(expr~, group~, loc~) => env.0.visit_Expr_Group(expr~, group~, loc~)
+    TemplateWriting(expr~, template~, is_conditional~, loc~) => {
+      let expr = env.0.visit_Expr(expr)
+      let template = env.0.visit_Expr(template)
+      TemplateWriting(expr~, template~, is_conditional~, loc~)
+    }
     StaticAssert(asserts~, body~) =>
       env.0.visit_Expr_StaticAssert(asserts~, body~)
   }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_UsingKind(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_UsingKind(
   env,
   using_kind,
 ) {
@@ -4856,23 +5078,9 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_UsingKind(
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_IsLexMatch(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_Expr_LexScan(
   env,
-  expr~,
-  strategy~,
-  pat~,
-  pat_loc~,
-  loc~,
-) {
-  let strategy = strategy.map(strategy => env.0.visit_Label(strategy))
-  let pat = pat.map(pat => env.0.visit_LexTopPattern(pat))
-  let expr = env.0.visit_Expr(expr)
-  IsLexMatch(strategy~, expr~, pat~, pat_loc~, loc~)
-}
-
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_LexMatch(
-  env,
+  streaming~,
   strategy~,
   expr~,
   match_loc~,
@@ -4881,113 +5089,271 @@ pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_Expr_LexMat
 ) {
   let strategy = strategy.map(strategy => env.0.visit_Label(strategy))
   let expr = env.0.visit_Expr(expr)
-  let cases = cases.map(case => env.0.visit_LexCase(case))
-  Expr::LexMatch(strategy~, expr~, match_loc~, cases~, loc~)
+  let cases = cases.map(case => env.0.visit_LexScanCase(case))
+  LexScan(streaming~, strategy~, expr~, match_loc~, cases~, loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LexCase(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_LexScanCase(
   env,
-  lex_case,
+  lex_scan_case,
 ) {
-  let pat = lex_case.pat.map(pat => env.0.visit_LexTopPattern(pat))
-  let body = env.0.visit_Expr(lex_case.body)
-  let pat_loc = lex_case.pat_loc
-  { pat, body, pat_loc }
+  let pat = env.0.visit_LexScanCasePattern(lex_scan_case.pat)
+  let bindings = lex_scan_case.bindings.map(binding => {
+    let (label, binder) = binding
+    (env.0.visit_Label(label), binder.map(x => env.0.visit_Binder(x)))
+  })
+  let body = env.0.visit_Expr(lex_scan_case.body)
+  let arrow_loc = lex_scan_case.arrow_loc
+  { pat, bindings, body, arrow_loc, }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LexTopPattern(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_LexScanCasePattern(
   env,
-  lex_top_pattern,
+  lex_scan_case_pattern,
 ) {
-  match lex_top_pattern {
-    Pattern(lex_pattern) => env.0.visit_LexTopPattern_Pattern(lex_pattern)
-    Binder(binder) => env.0.visit_LexTopPattern_Binder(binder)
-    Wildcard(loc~) => env.0.visit_LexTopPattern_Wildcard(loc~)
+  match lex_scan_case_pattern {
+    Pattern(regex_pattern) =>
+      env.0.visit_LexScanCasePattern_Pattern(regex_pattern)
+    Binder(binder) => env.0.visit_LexScanCasePattern_Binder(binder)
+    Wildcard(loc~) => env.0.visit_LexScanCasePattern_Wildcard(loc~)
   }
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LexTopPattern_Pattern(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_LexScanCasePattern_Pattern(
   env,
-  lex_pattern,
+  regex_pattern,
 ) {
-  let lex_pattern = env.0.visit_LexPattern(lex_pattern)
-  LexTopPattern::Pattern(lex_pattern)
+  let regex_pattern = map_regex_pattern(env, regex_pattern)
+  Pattern(regex_pattern)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LexTopPattern_Binder(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_LexScanCasePattern_Binder(
   env,
   binder,
 ) {
   let binder = env.0.visit_Binder(binder)
-  LexTopPattern::Binder(binder)
+  Binder(binder)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LexTopPattern_Wildcard(
+pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with fn visit_LexScanCasePattern_Wildcard(
   env,
   loc~,
 ) {
   ignore(env)
-  LexTopPattern::Wildcard(loc~)
+  Wildcard(loc~)
 }
 
 ///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LexPattern(
-  env,
-  lex_pattern,
-) {
-  match lex_pattern {
-    Alias(pat~, binder~, loc~) =>
-      env.0.visit_LexPattern_Alias(pat~, binder~, loc~)
-    RegexInterp(elems~, loc~) =>
-      env.0.visit_LexPattern_RegexInterp(elems~, loc~)
-    Regex(lit~, loc~) => env.0.visit_LexPattern_Regex(lit~, loc~)
-    Sequence(pats~, loc~) => env.0.visit_LexPattern_Sequence(pats~, loc~)
-  }
-}
-
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LexPattern_Regex(
-  env,
-  lit~,
-  loc~,
-) {
-  ignore(env)
-  LexPattern::Regex(lit~, loc~)
-}
-
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LexPattern_RegexInterp(
-  env,
-  elems~,
-  loc~,
-) {
-  let elems = elems.map(elem => env.0.visit_InterpElem(elem))
-  LexPattern::RegexInterp(elems~, loc~)
-}
-
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LexPattern_Alias(
-  env,
-  pat~,
-  binder~,
-  loc~,
-) {
-  let pat = env.0.visit_LexPattern(pat)
-  let binder = env.0.visit_Binder(binder)
-  LexPattern::Alias(pat~, binder~, loc~)
-}
-
-///|
-pub impl[T : MapVisitor] MapVisitor for MapVisitorBase[T] with visit_LexPattern_Sequence(
-  env,
-  pats~,
-  loc~,
-) {
-  let pats = pats.map(pat => env.0.visit_LexPattern(pat))
-  LexPattern::Sequence(pats~, loc~)
+#deprecated
+#doc(hidden)
+pub extend MapVisitorBase with MapVisitor::{
+  visit_Expr_Infix,
+  visit_Case,
+  visit_ConstrDecl,
+  visit_ArrayPattern_Pattern,
+  visit_ConstrPatArg,
+  visit_Pattern_Record,
+  visit_ConstrId,
+  visit_ArgumentKind_Labelled,
+  visit_Expr_For,
+  visit_Type_Any,
+  visit_Pattern_Any,
+  visit_Expr_LetFn,
+  visit_Pattern_Or,
+  visit_LexScanCasePattern_Wildcard,
+  visit_UsingKind,
+  visit_Expr_Break,
+  visit_Type_Name,
+  visit_Type_Object,
+  visit_TraitMethodDecl,
+  visit_ArgumentKind_LabelledOptionPun,
+  visit_Pattern_Map,
+  visit_Parameter_DiscardPositional,
+  visit_StaticAssertion,
+  visit_Pattern,
+  visit_WhereClause,
+  visit_Expr_Tuple,
+  base,
+  visit_Expr_While,
+  visit_ImportPackage,
+  visit_TraitDecl,
+  visit_Type_Tuple,
+  visit_Pattern_Array,
+  visit_Expr_Map,
+  visit_AliasTarget,
+  visit_DeclBody,
+  visit_Expr_Mutate,
+  visit_Expr_Assign,
+  visit_Parameter_Positional,
+  visit_InterpElem,
+  visit_Expr_ErrDefer,
+  visit_Expr_Field,
+  visit_Label,
+  visit_TypeDesc_Variant,
+  visit_FieldDecl,
+  visit_Expr_LabelledBlock,
+  visit_TypeDesc_TupleStruct,
+  visit_MultilineStringElem,
+  visit_LexScanCase,
+  visit_Expr,
+  visit_Expr_Record,
+  visit_Expr_TryOperator,
+  visit_RangeKind,
+  visit_Impl_TopLetDef,
+  visit_ConstrName,
+  visit_Constructor,
+  visit_ArrayPatterns_Open,
+  visit_DerivingDirective,
+  visit_Expr_Apply,
+  visit_Parameter_Labelled,
+  visit_FuncStubs_Embedded,
+  visit_Expr_ArrayGet,
+  visit_Accessor_Label,
+  visit_Impl_TopImpl,
+  visit_Visibility,
+  visit_ArgumentKind_LabelledOption,
+  visit_Expr_Sequence,
+  visit_Binder,
+  visit_MapPatElem,
+  visit_Type_Option,
+  visit_Expr_LexScan,
+  visit_Expr_Hole,
+  visit_DeclBody_DeclBody,
+  visit_TypeName,
+  visit_Impl,
+  visit_Impl_TopImplRelation,
+  visit_ArrayPattern_ConstSpread,
+  visit_Impl_TopExtend,
+  visit_ConstructorExtraInfo,
+  visit_Expr_LetAnd,
+  visit_Pattern_Constr,
+  visit_Pattern_Tuple,
+  visit_Expr_DotApply,
+  visit_ConstructorExtraInfo_TypeName,
+  visit_Group,
+  visit_Expr_ArraySpread,
+  visit_Expr_Group,
+  visit_Argument,
+  visit_LongIdent_Ident,
+  visit_LongIdent_Dot,
+  visit_ArrayPatterns,
+  visit_Pattern_SpecialConstr,
+  visit_Expr_Match,
+  visit_FieldName,
+  visit_Pattern_Var,
+  visit_Impl_TopFuncDef,
+  visit_Expr_Constr,
+  visit_ErrorType,
+  visit_TryOperatorKind,
+  visit_Pattern_Constant,
+  visit_Impl_TopTypeDef,
+  visit_Expr_Interp,
+  visit_Expr_ForEach,
+  visit_InterpElem_Literal,
+  visit_Impl_TopTrait,
+  visit_ArgumentKind,
+  visit_SpreadableElem,
+  visit_EmbeddedCode_CodeString,
+  visit_TrailingMark,
+  visit_Parameter,
+  visit_FuncStubs_Import,
+  visit_Expr_Constraint,
+  visit_Pattern_Constraint,
+  visit_LexScanCasePattern_Pattern,
+  visit_ArrayPatterns_Closed,
+  visit_ErrorType_MaybeError,
+  visit_Hole,
+  visit_ConstructorExtraInfo_Package,
+  visit_Parameter_QuestionOptional,
+  visit_Expr_Return,
+  visit_Expr_Ident,
+  visit_LexScanCasePattern_Binder,
+  visit_InterpElem_Source,
+  visit_ArrayPattern,
+  visit_Expr_Constant,
+  visit_TypeDesc_Record,
+  visit_ArgumentKind_LabelledPun,
+  visit_Expr_Let,
+  visit_Expr_Pipe,
+  visit_InterpElem_Expr,
+  visit_Expr_If,
+  visit_Constant,
+  visit_TypeDesc,
+  visit_SpreadableElem_Regular,
+  visit_DotDotBinder_Binder,
+  visit_TypeDecl,
+  visit_ErrorType_ErrorType,
+  visit_Expr_StaticAssert,
+  visit_FunDecl,
+  visit_ArrayPattern_StringSpread,
+  visit_Impl_TopTest,
+  visit_Accessor_Index,
+  visit_Func,
+  visit_Impl_TopExpr,
+  visit_ErrorType_DefaultErrorType,
+  visit_Expr_LetMut,
+  visit_Pattern_ConstrAny,
+  visit_Pattern_ConstrUnknown,
+  visit_TypeVarConstraint,
+  visit_DotDotBinder_BinderAs,
+  visit_Expr_Guard,
+  visit_Impl_TopImport,
+  visit_ExceptionDecl_EnumPayload,
+  visit_Visibility_Priv,
+  visit_ConstrParam,
+  visit_Accessor,
+  visit_Expr_As,
+  visit_Expr_Try,
+  visit_Accessor_Newtype,
+  visit_FnKind,
+  visit_Expr_ArraySet,
+  visit_DotDotBinder,
+  visit_Expr_Defer,
+  visit_Expr_Method,
+  visit_ErrorType_Noraise,
+  visit_MapExprElem,
+  visit_Expr_ArrayGetSlice,
+  visit_Expr_Function,
+  visit_MultilineStringElem_String,
+  visit_TypeDeclBinder,
+  visit_Expr_Continue,
+  visit_Expr_Unary,
+  visit_Expr_ArrayAugmentedSet,
+  visit_Parameter_Optional,
+  visit_Pattern_Alias,
+  visit_Expr_Is,
+  visit_TypeDesc_Error,
+  visit_Pattern_With,
+  visit_ExceptionDecl,
+  visit_Expr_BytesInterp,
+  visit_FuncStubs,
+  visit_Pattern_Range,
+  visit_Visibility_Pub,
+  visit_EmbeddedCode,
+  visit_TypeDesc_Alias,
+  visit_TypeVarBinder,
+  visit_FieldDef,
+  visit_Expr_MultilineString,
+  visit_FieldPat,
+  visit_Impl_TopUsing,
+  visit_Impl_TopView,
+  visit_EmbeddedCode_CodeMultilineString,
+  visit_Expr_Raise,
+  visit_Var,
+  visit_Expr_Unit,
+  visit_Expr_RecordUpdate,
+  visit_SpreadableElem_Spread,
+  visit_Type,
+  visit_Type_Arrow,
+  visit_LexScanCasePattern,
+  visit_LongIdent,
+  visit_DeclBody_DeclStubs,
+  visit_MultilineStringElem_Interp,
+  visit_ArrayPattern_BytesSpread,
+  visit_Expr_Array,
 }

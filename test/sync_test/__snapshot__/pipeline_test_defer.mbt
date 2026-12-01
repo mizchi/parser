@@ -5,7 +5,7 @@ fn init {
   println("code finished")
 }
 
-suberror Err derive(Show)
+suberror Err
 
 fn function_with_error(coin : Bool) -> Unit raise Err {
   if coin {
@@ -20,11 +20,12 @@ fn basic_err(coin : Bool) -> Unit raise {
 
 fn init {
   println("==== basic err, normal return ====")
-  ignore(try? basic_err(false))
+  ignore(to_result(() => basic_err(false)))
   println("==== basic err, raise error ====")
-  ignore(try? basic_err(true))
+  ignore(to_result(() => basic_err(true)))
 }
 
+#warnings("-fragile_catch_all")
 fn basic_try(coin : Bool) -> Unit raise {
   defer println("defer outside try")
   try {
@@ -42,9 +43,9 @@ fn basic_try(coin : Bool) -> Unit raise {
 
 fn init {
   println("==== basic try, normal return ====")
-  ignore(try? basic_try(false))
+  ignore(to_result(() => basic_try(false)))
   println("==== basic try, raise error ====")
-  ignore(try? basic_try(true))
+  ignore(to_result(() => basic_try(true)))
 }
 
 fn lexical_scope(coin : Bool) -> Unit {
@@ -82,7 +83,7 @@ fn init {
 
 fn loop_control(cmd : String) -> Unit {
   defer println("defer outside loop")
-  for _ in 0..<1 {
+  for i = 0; i < 1; i = i + 1 {
     defer println("defer inside loop")
     match cmd {
       "continue" => {
@@ -95,7 +96,7 @@ fn loop_control(cmd : String) -> Unit {
       }
       _ => panic()
     }
-  } else {
+  } nobreak {
     println("after loop")
   }
 }
@@ -120,13 +121,13 @@ fn labelled_loop_control(cmd : String) -> Unit {
           "break" => break l1~
           _ => panic()
         }
-      } else {
+      } nobreak {
         println("after loop 3")
       }
-    } else {
+    } nobreak {
       println("after loop 2")
     }
-  } else {
+  } nobreak {
     println("after loop 1")
   }
 }
@@ -163,7 +164,7 @@ fn init {
 
 fn basic_for_in(cmd : String, it : Iter[Int]) -> Unit raise {
   defer println("outer-most defer")
-  l1~: for _ in 0..<1 {
+  l1~: for i = 0; i < 1; i = i + 1 {
     defer println("defer for outer loop")
     for _ in it {
       defer println("defer inside `for .. in`")
@@ -176,10 +177,10 @@ fn basic_for_in(cmd : String, it : Iter[Int]) -> Unit raise {
         "return" => return
         _ => println("normal fallthrough")
       }
-    } else {
+    } nobreak {
       println("after `for .. in`")
     }
-  } else {
+  } nobreak {
     println("after outer loop")
   }
 }
@@ -187,17 +188,30 @@ fn basic_for_in(cmd : String, it : Iter[Int]) -> Unit raise {
 fn init {
   let data = [ 42 ]
   println("==== `for .. in`: fallthrough ====")
-  ignore(try? basic_for_in("normal", data.iter()))
+  ignore(to_result(() => basic_for_in("normal", data.iter())))
   println("==== `for .. in`: continue ====")
-  ignore(try? basic_for_in("continue", data.iter()))
+  ignore(to_result(() => basic_for_in("continue", data.iter())))
   println("==== `for .. in`: break ====")
-  ignore(try? basic_for_in("break", data.iter()))
+  ignore(to_result(() => basic_for_in("break", data.iter())))
   println("==== `for .. in`: continue to outer loop ====")
-  ignore(try? basic_for_in("continue-outer", data.iter()))
+  ignore(to_result(() => basic_for_in("continue-outer", data.iter())))
   println("==== `for .. in`: break to outer loop ====")
-  ignore(try? basic_for_in("break-outer", data.iter()))
+  ignore(to_result(() => basic_for_in("break-outer", data.iter())))
   println("==== `for .. in`: error ====")
-  ignore(try? basic_for_in("raise", data.iter()))
+  ignore(to_result(() => basic_for_in("raise", data.iter())))
   println("==== `for .. in`: return ====")
-  ignore(try? basic_for_in("return", data.iter()))
+  ignore(to_result(() => basic_for_in("return", data.iter())))
+}
+
+impl Show for Err with output(self, logger) {
+  logger.write_string("Err")
+}
+
+fn[T, E : Error] to_result(f : () -> T raise E) -> Result[T, E] {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
 }

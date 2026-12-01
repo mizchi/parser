@@ -1,16 +1,16 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "moonbitlang/parser/lexer"
+package "moonbitlang/lexer"
 
-import(
-  "moonbitlang/core/list"
-  "moonbitlang/parser/basic"
-  "moonbitlang/parser/tokens"
-)
+import {
+  "moonbitlang/core/list",
+  "moonbitlang/lexer/basic",
+  "moonbitlang/lexer/tokens",
+}
 
 // Values
-pub fn tokens_from_string(name? : String, start_pos? : @basic.Position, is_interpolation? : Bool, comment~ : Bool, String) -> LexResult
+pub fn tokens_from_string(name? : String, start_pos? : @basic.Position, is_interpolation? : Bool, enable_metavar? : Bool, comment~ : Bool, StringView) -> LexResult
 
-pub fn tokens_from_string_with_utf16_location(name? : String, start_pos? : @basic.Position, is_interpolation? : Bool, comment~ : Bool, String) -> LexResult
+pub fn tokens_from_string_with_utf16_location(name? : String, start_pos? : @basic.Position, is_interpolation? : Bool, enable_metavar? : Bool, comment~ : Bool, StringView) -> LexResult
 
 // Errors
 
@@ -30,12 +30,13 @@ pub enum LexicalError {
   InterpInvalidAttribute
   InterpMissingExpression
   InvalidDotInt(String)
+  MissingIdentifierAfterDot
   InvalidByteLiteral(String)
   Reserved_keyword(String)
+  InvalidMetavarSyntax(String)
 }
 pub impl Show for LexicalError
 
 // Type aliases
 
 // Traits
-

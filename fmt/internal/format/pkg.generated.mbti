@@ -1,0 +1,40 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitlang/parser/fmt/internal/format"
+
+import {
+  "moonbitlang/core/list",
+  "moonbitlang/lexer/basic",
+  "moonbitlang/lexer/tokens",
+  "moonbitlang/parser/syntax",
+}
+
+// Values
+pub fn debug_comment(String) -> (String, String)
+
+pub fn format(String, block_line? : Bool) -> String
+
+pub fn format_json_to_moon_mod(String) -> String raise
+
+pub fn format_json_to_moon_pkg(String) -> String raise
+
+pub fn format_markdown(String, name? : String, block_line? : Bool) -> String
+
+pub fn format_moon_mod(String, add_dependencies? : ArrayView[String], remove_dependencies? : ArrayView[String]) -> String
+
+pub fn format_moon_pkg(String) -> String
+
+pub fn format_nth_impl_from_source(String, Int32, is_markdown? : Bool) -> (Int32, Int32, String)?
+
+pub fn impls_to_string(@list.List[@syntax.Impl]) -> String
+
+pub fn parse(String) -> (@list.List[@syntax.Impl], Array[@basic.Report], Array[(@tokens.Token, @basic.Position, @basic.Position)])
+
+pub fn semantically_equivalent(String, String) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

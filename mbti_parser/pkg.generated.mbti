@@ -1,25 +1,27 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonbitlang/parser/mbti_parser"
 
-import(
-  "moonbitlang/parser/basic"
-  "moonbitlang/parser/mbti_ast"
-  "moonbitlang/parser/tokens"
-)
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/lexer/basic",
+  "moonbitlang/lexer/tokens",
+  "moonbitlang/parser/mbti_ast",
+}
 
 // Values
 pub fn mbti(Array[(@tokens.Token, @basic.Position, @basic.Position)], initial_pos? : @basic.Position) -> @mbti_ast.Mbti raise ParseError
 
+pub fn parse_string(String, name? : String) -> (@mbti_ast.Mbti, Array[@basic.Report])
+
 // Errors
+#derive(@debug.Debug)
 pub suberror ParseError {
   UnexpectedToken(@tokens.Token, (@basic.Position, @basic.Position), Array[@tokens.TokenKind])
   UnexpectedEndOfInput(@basic.Position, Array[@tokens.TokenKind])
 }
-pub impl Show for ParseError
 
 // Types and methods
 
 // Type aliases
 
 // Traits
-

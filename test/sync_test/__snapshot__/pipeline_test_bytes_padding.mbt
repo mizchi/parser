@@ -8,7 +8,7 @@ fn strlen(bytes : Bytes) -> Int {
     if bytes[i] == 0 {
       break i
     }
-  } else {
+  } nobreak {
     bytes.length()
   }
 }
@@ -18,5 +18,5 @@ fn main {
   println(strlen(b"ab\x00cd"))
   println(strlen(Bytes::make(4, b'a')))
   println(strlen(Bytes::make(4, 0)))
-  println(strlen([ 'a', 'a' + 1, 'a' + 2, 'a' + 3 ]))
+  println(strlen([ b'a', b'a' + 1, b'a' + 2, b'a' + 3 ]))
 }

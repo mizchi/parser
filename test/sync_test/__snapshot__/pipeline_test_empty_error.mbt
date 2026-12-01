@@ -3,5 +3,14 @@ fn f() -> Int raise {
 }
 
 fn main {
-    println(try? f())
+    debug(to_result(() => f()))
+}
+
+fn[T, E : Error] to_result(f : () -> T raise E) -> Result[T, E] {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
 }

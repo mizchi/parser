@@ -1,9 +1,6 @@
 /// @intrinsic %string.substring
 fn substring(str : String, start : Int, end : Int) -> String {
-  let len = end - start
-  let buf = @buffer.new(size_hint=len)
-  buf.write_substring(str, start, len)
-  buf.contents().to_unchecked_string()
+  str.view(start_offset=start, end_offset=end).to_owned()
 }
 
 fn use_substring(substring : (String, Int, Int) -> String, str : String, start : Int, end : Int) -> String {

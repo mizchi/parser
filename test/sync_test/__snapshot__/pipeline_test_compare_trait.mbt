@@ -1,9 +1,9 @@
 trait MyCompare {
-  compare(Self, Self) -> Int
-  lt(Self, Self) -> Bool = _
-  le(Self, Self) -> Bool = _
-  gt(Self, Self) -> Bool = _
-  ge(Self, Self) -> Bool = _
+  fn compare(Self, Self) -> Int
+  fn lt(Self, Self) -> Bool = _
+  fn le(Self, Self) -> Bool = _
+  fn gt(Self, Self) -> Bool = _
+  fn ge(Self, Self) -> Bool = _
 }
 
 impl MyCompare with lt(x, y) {
@@ -72,18 +72,18 @@ impl MyCompare for Double with le(x, y) = "%f64.le"
 impl MyCompare for Double with gt(x, y) = "%f64.gt"
 impl MyCompare for Double with ge(x, y) = "%f64.ge"
 
-struct CustomType (Int) derive(Show)
+struct CustomType (Int)
 
 impl MyCompare for CustomType with compare(x, y) {
   MyCompare::compare(x.0, y.0)
 }
 
 fn[A : MyCompare + Show] test_compare(x : A, y : A) -> Unit {
-  println("\{x}.compare(\{y}) => \{x.compare(y)}")
-  println("\{x} < \{y} => \{x.lt(y)}")
-  println("\{x} <= \{y} => \{x.le(y)}")
-  println("\{x} > \{y} => \{x.gt(y)}")
-  println("\{x} >= \{y} => \{x.ge(y)}")
+  println("\{x}.compare(\{y}) => \{MyCompare::compare(x, y)}")
+  println("\{x} < \{y} => \{MyCompare::lt(x, y)}")
+  println("\{x} <= \{y} => \{MyCompare::le(x, y)}")
+  println("\{x} > \{y} => \{MyCompare::gt(x, y)}")
+  println("\{x} >= \{y} => \{MyCompare::ge(x, y)}")
 }
 
 fn main {
@@ -108,4 +108,10 @@ fn main {
   println("==== custom type ====")
   test_compare(CustomType(1), CustomType(2))
   test_compare(CustomType(1), CustomType(1))
+}
+
+impl Show for CustomType with output(self, logger) {
+  logger.write_string("CustomType(")
+  Show::output(self.0, logger)
+  logger.write_string(")")
 }

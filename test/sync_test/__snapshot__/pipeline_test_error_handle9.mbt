@@ -1,4 +1,4 @@
-pub(all) suberror FooError derive(Show)
+pub(all) suberror FooError derive(Debug)
 
 fn foo(r : Ref[Int], err : Bool) -> Unit raise FooError {
   if err {
@@ -8,6 +8,15 @@ fn foo(r : Ref[Int], err : Bool) -> Unit raise FooError {
 }
 
 fn main {
-  let r = try? foo(Ref::new(0), false)
-  println(r)
+  let r = to_result(() => foo(Ref(0), false))
+  debug(r)
+}
+
+fn[T, E : Error] to_result(f : () -> T raise E) -> Result[T, E] {
+  try f()
+  catch {
+    err => Result::Err(err)
+  } noraise {
+    value => Result::Ok(value)
+  }
 }

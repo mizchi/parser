@@ -7,13 +7,14 @@ pub struct LexResult {
 
 ///|
 pub fn tokens_from_string(
-  name? : String = "",
-  start_pos? : Position = Position::{ fname: "", lnum: 1, bol: 0, cnum: 0 },
-  is_interpolation? : Bool = false,
+  name~ : String = "",
+  start_pos~ : Position = { fname: "", lnum: 1, bol: 0, cnum: 0, },
+  is_interpolation~ : Bool = false,
+  enable_metavar~ : Bool = false,
   comment~ : Bool,
-  str : String,
+  str : StringView,
 ) -> LexResult {
-  let arr = Array::new(capacity=100)
+  let arr : Array[(Token, Position, Position)] = Array(capacity=100)
   let (start_lnum, start_bol, start_cnum) = (
     start_pos.lnum,
     start_pos.bol,
@@ -28,34 +29,37 @@ pub fn tokens_from_string(
     current_line: start_lnum,
     current_bol: start_bol,
     start_cnum,
-    last_unhandled_comment: @ref.new(None),
+    last_unhandled_comment: Ref(None),
     asi_context: ASIContext::new(),
     is_interpolation,
+    enable_metavar,
     surrogate_pair_count: 0,
   }
   lex_tokens(str, base=str, env~, preserve_comment=env.preserve_comment())
   let docstrings = env.docstrings
-  if not(docstrings.is_empty()) {
+  if !docstrings.is_empty() {
     let last_idx = docstrings.length() - 1
     docstrings[last_idx] = docstrings[last_idx].rev()
   }
   docstrings.rev_in_place()
-  LexResult::{ tokens: env.tokens, errors: env.errors, docstrings }
+  { tokens: env.tokens, errors: env.errors, docstrings, }
 }
 
 ///|
 pub fn tokens_from_string_with_utf16_location(
-  name? : String = "",
-  start_pos? : Position = Position::{ fname: "", lnum: 1, bol: 0, cnum: 0 },
-  is_interpolation? : Bool = false,
+  name~ : String = "",
+  start_pos~ : Position = { fname: "", lnum: 1, bol: 0, cnum: 0, },
+  is_interpolation~ : Bool = false,
+  enable_metavar~ : Bool = false,
   comment~ : Bool,
-  str : String,
+  str : StringView,
 ) -> LexResult {
   use_utf16_location.val = true
   let result = tokens_from_string(
     name~,
     start_pos~,
     is_interpolation~,
+    enable_metavar~,
     comment~,
     str,
   )

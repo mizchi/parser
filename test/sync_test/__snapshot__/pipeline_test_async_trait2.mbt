@@ -1,8 +1,8 @@
-async fn[T] suspend(cb : ((T) -> Unit) -> Unit) -> T noraise = "%async.suspend"
+async fn[T] suspend(cb : ((T) -> Unit) -> Unit) -> T noraise + nocancel = "%async.suspend"
 fn run_async(f : async () -> Unit noraise) -> Unit = "%async.run"
 
 trait I {
-  async f(Self) -> Self noraise
+  async fn f(Self) -> Self noraise
 }
 
 impl I for Int with f(self) {
@@ -10,7 +10,7 @@ impl I for Int with f(self) {
 }
 
 fn main {
-  run_async(fn () {
+  run_async(() => {
     I::f(42) |> println
   })
 }

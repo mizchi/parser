@@ -5,12 +5,14 @@ fn can_occur_before_semicolon(token : Token) -> Bool {
     | LIDENT(_)
     | DOT_UIDENT(_)
     | DOT_LIDENT(_)
+    | DOT_LPAREN
     | DOT_INT(_)
     | FLOAT(_)
     | DOUBLE(_)
     | INT(_)
     | BYTE(_)
     | BYTES(_)
+    | BYTES_INTERP(_)
     | TRUE
     | FALSE
     | STRING(_)
@@ -19,10 +21,12 @@ fn can_occur_before_semicolon(token : Token) -> Bool {
     | INTERP(_)
     | CHAR(_)
     | REGEX_LITERAL(_)
+    | BYTES_REGEX_LITERAL(_)
     | REGEX_INTERP(_)
     | RBRACE
     | RPAREN
     | RBRACKET
+    | BAR_RBRACKET
     | UNDERSCORE
     | BREAK
     | CONTINUE
@@ -32,19 +36,26 @@ fn can_occur_before_semicolon(token : Token) -> Bool {
     | QUESTION
     | EXCLAMATION
     | RANGE_INCLUSIVE
+    | RANGE_LT_INCLUSIVE
     | RANGE_EXCLUSIVE
+    | RANGE_INCLUSIVE_REV
+    | RANGE_EXCLUSIVE_REV
     | PIPE
     | ELLIPSIS
-    | POST_LABEL(_) => true
+    | NORAISE
+    | NOCANCEL
+    | EXTEND
+    | POST_LABEL(_)
+    | POST_LABEL_TRANSPARENT(_) => true
     // ---------------------------
     // | EXCEPT
     TYPE
-    | TYPEALIAS
     | SUBERROR
     | STRUCT
     | SEMI(_)
     | PLUS
     | PACKAGE_NAME(_)
+    | PACKAGE
     | NEWLINE
     | MUTABLE
     | MINUS
@@ -54,37 +65,43 @@ fn can_occur_before_semicolon(token : Token) -> Bool {
     | TRY_EXCLAMATION
     | CATCH
     | LPAREN
-    | DOT_LPAREN
     | LET
+    | VAR
     | LETREC
     | AND
     | CONST
     | LBRACKET
+    | LBRACKET_BAR
     | LBRACE
     | INFIX1(_)
     | INFIX4(_)
     | INFIX3(_)
+    | STAR
     | INFIX2(_)
     | IMPL
     | WITH
     | IMPORT
     | IF
     | GUARD
+    | GUARD_EXCLAMATION
+    | DECLARE
     | DEFER
+    | ERRDEFER
     | WHILE
     | ASYNC
     | FN
-    | FNALIAS
     | FAT_ARROW
     | THIN_ARROW
     | IN
     | EQUAL
     | AUGMENTED_ASSIGNMENT(_)
+    | PLUS_EQUAL
+    | EQ_TILDE
     | EOF
     | ENUM
+    | EXTENUM
     | ENUMVIEW
     | ELSE
-    | NORAISE
     | EXTERN
     | COMMENT(_)
     | COMMA
@@ -99,7 +116,12 @@ fn can_occur_before_semicolon(token : Token) -> Bool {
     | PRIV
     | READONLY
     | TRAIT
-    | TRAITALIAS
+    | PROOF_ASSERT
+    | PROOF_LET
+    | FORALL
+    | EXISTS
+    | IMPLIES
+    | LT_PLUS
     | DERIVE
     | COLONCOLON
     | TEST
@@ -110,7 +132,11 @@ fn can_occur_before_semicolon(token : Token) -> Bool {
     | ATTRIBUTE(_)
     | USING
     | LEXMATCH
-    | LEXMATCH_QUESTION => false
+    | LEXSCAN
+    | LT_QUESTION
+    | WHERE
+    | PIPE_LEFT
+    | NOBREAK => false
   }
 }
 
@@ -124,6 +150,7 @@ fn can_occur_after_semicolon(token : Token) -> Bool {
     | INT(_)
     | BYTE(_)
     | BYTES(_)
+    | BYTES_INTERP(_)
     | TRUE
     | FALSE
     | STRING(_)
@@ -132,10 +159,12 @@ fn can_occur_after_semicolon(token : Token) -> Bool {
     | INTERP(_)
     | CHAR(_)
     | REGEX_LITERAL(_)
+    | BYTES_REGEX_LITERAL(_)
     | REGEX_INTERP(_)
     | LBRACE
     | LPAREN
     | LBRACKET
+    | LBRACKET_BAR
     | UNDERSCORE
     | BREAK
     | CONTINUE
@@ -143,18 +172,21 @@ fn can_occur_after_semicolon(token : Token) -> Bool {
     | THROW
     | RAISE
     | TYPE
-    | TYPEALIAS
     | SUBERROR
     | STRUCT
+    | EXTENUM
     | TRAIT
-    | TRAITALIAS
     | PACKAGE_NAME(_)
+    | PACKAGE
     | MUTABLE
     | MATCH
     | TRY
     | TRY_QUESTION
     | TRY_EXCLAMATION
     | LET
+    | VAR
+    | PROOF_ASSERT
+    | PROOF_LET
     | LETREC
     | CONST
     | IMPL
@@ -162,13 +194,17 @@ fn can_occur_after_semicolon(token : Token) -> Bool {
     | EXTERN
     | IF
     | GUARD
+    | GUARD_EXCLAMATION
     | DEFER
+    | ERRDEFER
+    | DECLARE
     | WHILE
     | ASYNC
     | FN
-    | FNALIAS
     | EOF
     | ENUM
+    | FORALL
+    | EXISTS
     | ENUMVIEW
     | PUB
     | PRIV
@@ -178,8 +214,12 @@ fn can_occur_after_semicolon(token : Token) -> Bool {
     | FOR
     | ELLIPSIS
     | POST_LABEL(_)
+    | POST_LABEL_TRANSPARENT(_)
     | ATTRIBUTE(_)
-    | LEXMATCH => true
+    | USING
+    | LEXMATCH
+    | LEXSCAN
+    | EXTEND => true
     // the lexer should skip these two tokens before trying to insert semi
     COMMENT(_) | NEWLINE => true
     // [MINUS] is both a binary operator and a unary operator.
@@ -213,7 +253,9 @@ fn can_occur_after_semicolon(token : Token) -> Bool {
     | INFIX1(_)
     | INFIX2(_)
     | INFIX3(_)
+    | STAR
     | INFIX4(_)
+    | IMPLIES
     | AMPERAMPER
     | BARBAR
     | CARET
@@ -235,30 +277,40 @@ fn can_occur_after_semicolon(token : Token) -> Bool {
     | COLONCOLON
     | RPAREN
     | RBRACKET
+    | BAR_RBRACKET
     | SEMI(_)
     | FAT_ARROW
     | THIN_ARROW
     | IN
     | PIPE
+    | PIPE_LEFT
     | EQUAL
     | AUGMENTED_ASSIGNMENT(_)
+    | PLUS_EQUAL
+    | EQ_TILDE
     | ELSE
     | NORAISE
+    | NOCANCEL
     | CATCH
     | COMMA
     | COLON
     | BAR
     | AS
     | IS
+    | LT_PLUS
+    | LT_QUESTION
     | DOTDOT
     | DERIVE
     | WITH
     | QUESTION
     | RANGE_INCLUSIVE
+    | RANGE_LT_INCLUSIVE
     | RANGE_EXCLUSIVE
-    | USING
+    | RANGE_INCLUSIVE_REV
+    | RANGE_EXCLUSIVE_REV
     | AND
-    | LEXMATCH_QUESTION => false
+    | WHERE
+    | NOBREAK => false
   }
 }
 
@@ -271,12 +323,18 @@ fn can_occur_after_semicolon(token : Token) -> Bool {
 
 ///|
 priv struct ASIContext {
-  mut last_unhandled_newline : Int
+  mut last_unhandled_newline : Int32
+  mut delimiter_depth : Int32
+  mut last_is_extend_decl : Bool
 }
 
 ///|
 fn ASIContext::new() -> ASIContext {
-  ASIContext::{ last_unhandled_newline: -1 }
+  {
+    last_unhandled_newline: -1,
+    delimiter_depth: 0,
+    last_is_extend_decl: false,
+  }
 }
 
 //  [add_token] informs the presence of a new token,
@@ -291,7 +349,7 @@ fn ASIContext::new() -> ASIContext {
 fn[C] ASIContext::add_token(
   self : ASIContext,
   tokens~ : Array[(Token, Position, Position)],
-  last_unhandled_comment~ : Ref[(C, Int)?],
+  last_unhandled_comment~ : Ref[(C, Int32)?],
   next_token : Token,
 ) -> Unit {
   match next_token {
@@ -302,35 +360,98 @@ fn[C] ASIContext::add_token(
       }
     _ if self.last_unhandled_newline >= 0 => {
       // try insert
-      loop self.last_unhandled_newline - 1 {
-        0..<_ as top =>
-          match tokens[top] {
-            (COMMENT(_), _, _) => continue top - 1
-            (last_token, _, endp) =>
-              if can_occur_before_semicolon(last_token) &&
-                can_occur_after_semicolon(next_token) {
-                match (last_token, next_token) {
-                  (
-                    MULTILINE_STRING(_)
-                    | MULTILINE_INTERP(_),
-                    MULTILINE_STRING(_)
-                    | MULTILINE_INTERP(_),
-                  ) => ()
-                  _ => {
-                    tokens.insert(top + 1, (SEMI(false), endp, endp))
-                    match last_unhandled_comment.val {
-                      Some((c, i)) if i >= top + 1 =>
-                        last_unhandled_comment.val = Some((c, i + 1))
-                      _ => ()
+      for top = self.last_unhandled_newline - 1 {
+        match top {
+          0..<_ as top =>
+            match tokens[top] {
+              (COMMENT(_), _, _) => continue top - 1
+              (last_token, _, endp) => {
+                if can_occur_before_semicolon(last_token) &&
+                  can_occur_after_semicolon(next_token) &&
+                  !self.last_is_extend_decl {
+                  match (last_token, next_token) {
+                    (
+                      MULTILINE_STRING(_)
+                      | MULTILINE_INTERP(_),
+                      MULTILINE_STRING(_)
+                      | MULTILINE_INTERP(_),
+                    ) => ()
+                    _ => {
+                      tokens.insert(top + 1, (SEMI(false), endp, endp))
+                      match last_unhandled_comment.val {
+                        Some((c, i)) if i >= top + 1 =>
+                          last_unhandled_comment.val = Some((c, i + 1))
+                        _ => ()
+                      }
                     }
                   }
                 }
+                break ()
               }
-          }
-        _ => ()
+            }
+          _ => break ()
+        }
       }
       self.last_unhandled_newline = -1
     }
     _ => ()
   }
+  match next_token {
+    COMMENT(_) | NEWLINE => ()
+    _ => {
+      // EXTEND is also an identifier. Only a declaration keyword suppresses ASI.
+      self.last_is_extend_decl = next_token is EXTEND &&
+        self.delimiter_depth == 0 &&
+        extend_declaration_prefix(tokens)
+      match next_token {
+        LPAREN | DOT_LPAREN | LBRACKET | LBRACKET_BAR | LBRACE =>
+          self.delimiter_depth += 1
+        RPAREN | RBRACKET | BAR_RBRACKET | RBRACE =>
+          self.delimiter_depth = @cmp.maximum(0, self.delimiter_depth - 1)
+        _ => ()
+      }
+    }
+  }
+}
+
+///|
+fn previous_significant_token(
+  tokens : @tokens.Triples,
+  before : Int32,
+) -> Int32 {
+  let mut i = before - 1
+  while i >= 0 {
+    match tokens[i].0 {
+      COMMENT(_) | NEWLINE => i -= 1
+      _ => return i
+    }
+  }
+  -1
+}
+
+///|
+fn extend_declaration_prefix(tokens : @tokens.Triples) -> Bool {
+  let mut i = previous_significant_token(tokens, tokens.length())
+  // Visibility may have a parenthesized modifier. Do not cross a semicolon.
+  if i >= 0 && tokens[i].0 is RPAREN {
+    i = previous_significant_token(tokens, i)
+    if i < 0 || !(tokens[i].0 is (LIDENT(_) | READONLY | EXTEND)) {
+      return false
+    }
+    i = previous_significant_token(tokens, i)
+    if i < 0 || !(tokens[i].0 is LPAREN) {
+      return false
+    }
+    i = previous_significant_token(tokens, i)
+    if i < 0 || !(tokens[i].0 is PUB) {
+      return false
+    }
+    i = previous_significant_token(tokens, i)
+  } else if i >= 0 && tokens[i].0 is (PUB | PRIV) {
+    i = previous_significant_token(tokens, i)
+  }
+  while i >= 0 && tokens[i].0 is ATTRIBUTE(_) {
+    i = previous_significant_token(tokens, i)
+  }
+  i < 0 || tokens[i].0 is (SEMI(_) | RBRACE)
 }

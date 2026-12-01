@@ -1,8 +1,7 @@
+#alias(A)
 trait I {
-  f(Self) -> Unit = _
+  fn f(Self) -> Unit = _
 }
-
-traitalias I as A
 
 impl A with f(self) {
   println("I::f default impl")
@@ -23,7 +22,7 @@ fn[X : A] use_A(x : X) -> Unit {
 }
 
 trait Derived : A {
-  g(Self) -> Unit
+  fn g(Self) -> Unit
 }
 
 impl Derived for Int with g(self) {

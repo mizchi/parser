@@ -1,8 +1,9 @@
-import "test" {
+import {
+  "moonbitlang/parser/frontmatter",
   "moonbitlang/parser",
-  "moonbitlang/parser/syntax",
-  "moonbitlang/parser/basic",
-  "moonbitlang/parser/lexer",
-  "moonbitlang/parser/tokens",
+  "moonbitlang/lexer/basic",
+  "moonbitlang/lexer",
+  "moonbitlang/parser/untyped_cst",
   "moonbitlang/x/fs",
-}
+  "moonbitlang/core/test",
+} for "test"

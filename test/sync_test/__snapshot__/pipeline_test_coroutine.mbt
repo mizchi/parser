@@ -1,4 +1,4 @@
-async fn[T] callcc(cb : ((T) -> Unit) -> Unit) -> T noraise = "%async.suspend"
+async fn[T] callcc(cb : ((T) -> Unit) -> Unit) -> T noraise + nocancel = "%async.suspend"
 fn run_async(f : async () -> Unit noraise) -> Unit = "%async.run"
 
 struct Scheduler {
@@ -7,7 +7,7 @@ struct Scheduler {
 }
 
 fn Scheduler::new() -> Scheduler {
-  { next_id: 0, coros: @queue.new() }
+  { next_id: 0, coros: @queue.Queue([]) }
 }
 
 fn Scheduler::step(self : Scheduler) -> Unit {
@@ -22,11 +22,13 @@ async fn Scheduler::suspend(self : Scheduler) -> Unit noraise {
 }
 
 fn Scheduler::run_all(self : Scheduler) -> Unit {
-  loop self.coros.pop() {
-    None => ()
-    Some(coro) => {
-      coro()
-      continue self.coros.pop()
+  for next_coro = self.coros.pop() {
+    match next_coro {
+      None => break
+      Some(coro) => {
+        coro()
+        continue self.coros.pop()
+      }
     }
   }
 }
@@ -34,27 +36,25 @@ fn Scheduler::run_all(self : Scheduler) -> Unit {
 fn Scheduler::spawn_lazy(self : Scheduler, f : async (Int) -> Unit noraise) -> Unit {
   let id = self.next_id
   self.next_id += 1
-  self.coros.push(fn () {
-    run_async(fn () { f(id) })
-  })
+  self.coros.push(() => run_async(() => f(id)))
 }
 
 fn Scheduler::spawn(self : Scheduler, f : async (Int) -> Unit noraise) -> Unit {
   let id = self.next_id
   self.next_id += 1
-  run_async(fn () { f(id) })
+  run_async(() => f(id))
 }
 
 fn init {
   let ctx = Scheduler::new()
-  ctx.spawn_lazy(fn (id) {
+  ctx.spawn_lazy(id => {
     for i = 0; i < 10; i = i + 1 {
       println("thread \{id}: \{i}")
       ctx.suspend()
     }
     println("thread \{id}: done")
   })
-  ctx.spawn(fn (id) {
+  ctx.spawn(id => {
     for i = 0; i < 5; i = i + 1 {
       println("thread \{id}: \{i}")
       ctx.suspend()
@@ -94,27 +94,31 @@ async fn[T] Channel::send(self : Channel[T], value : T) -> Unit raise ChannelTer
     No_value => self.value = Has_value(value)
   }
   // wait until the value is read
-  loop self.value {
-    Has_value(_) => {
-      self.ctx.suspend()
-      continue self.value
+  for state = self.value {
+    match state {
+      Has_value(_) => {
+        self.ctx.suspend()
+        continue self.value
+      }
+      No_value => break
+      Terminated => raise ChannelTerminated
     }
-    No_value => ()
-    Terminated => raise ChannelTerminated
   }
 }
 
 async fn[T] Channel::recv(self : Channel[T]) -> T raise ChannelTerminated {
-  loop self.value {
-    Has_value(value) => {
-      self.value = No_value
-      value
+  for state = self.value {
+    match state {
+      Has_value(value) => {
+        self.value = No_value
+        break value
+      }
+      No_value => {
+        self.ctx.suspend()
+        continue self.value
+      }
+      Terminated => raise ChannelTerminated
     }
-    No_value => {
-      self.ctx.suspend()
-      continue self.value
-    }
-    Terminated => raise ChannelTerminated
   }
 }
 
@@ -122,25 +126,25 @@ fn init {
   let ctx = Scheduler::new()
   let c1 : Channel[Int] = ctx.make_channel()
   let c2 : Channel[Int] = ctx.make_channel()
-  ctx.spawn(fn (id) {
+  ctx.spawn(id => {
     try {
-      for {
+      for ;; {
         println("thread \{id}: received \{c1.recv()} from channel 1")
       }
     } catch {
       ChannelTerminated => println("thread \{id}: received termination")
     }
   })
-  ctx.spawn(fn (id) {
+  ctx.spawn(id => {
     try {
-      for {
+      for ;; {
         println("thread \{id}: received \{c2.recv()} from channel 2")
       }
     } catch {
       ChannelTerminated => println("thread \{id}: received termination")
     }
   })
-  ctx.spawn(fn (id) {
+  ctx.spawn(id => {
     try {
       println("thread \{id}: sending 1 to channel 1")
       c1.send(1)

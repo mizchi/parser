@@ -1,21 +1,17 @@
-struct T(Int?) derive (Show)
+struct T(Int?) derive(Debug)
 
-fn[X, Y] apply(f: (X) -> Y, x: X) -> Y {
-  f(x)
+fn init {
+  let a = T::T(Option::Some(1))
+  debug(a)
 }
 
 fn init {
-  let a = apply(T::T, Option::Some(1))
-  println(a)
-}
-
-fn init {
-  let a = apply(Some, 1)
-  println(a)
+  let a = Some(1)
+  debug(a)
 }
 
 struct Point(Int,Int,Int) derive(ToJson)
 
 fn init {
-  println(Point(1,2,3).to_json().stringify())
+  println(@json.to_json(Point(1,2,3)).stringify())
 }

@@ -2,7 +2,7 @@
 using @tokens {type Token, type TokenKind}
 
 ///|
-using @basic {type Location, type Position}
+using @basic {type Location, type Position, type Report}
 
 ///|
 using @tokens {
@@ -20,7 +20,6 @@ using @attribute {type Attribute}
 
 ///|
 using @mbti_ast {
-  type QualifiedIdent,
   type Name,
   type QualifiedName,
   type Label,
@@ -31,12 +30,9 @@ using @mbti_ast {
   type Parameter,
   type TypeParamNoConstraints,
   type TypeParamWithConstraints,
-  type TraitMethodParameter,
   type FieldDecl,
-  type FieldName,
   type ConstrDecl,
   type ConstrId,
-  type ConstrName,
   type ConstrParam,
   type AliasSig,
   type TraitSig,
@@ -49,4 +45,6 @@ using @mbti_ast {
   type Sig,
   type PackageImport,
   type Mbti,
+  type MethodSelfType,
+  type TypeDefinition,
 }

@@ -1,602 +1,940 @@
-{
-  "type": "Program",
-  "body": [
-    {
-      "type": "Impl::TopFuncDef",
+[
+  {
+    "kind": "Impl::TopFuncDef",
+    "loc": null,
+    "children": {
       "fun_decl": {
-        "type": "FunDecl",
-        "type_name": null,
-        "name": {
-          "type": "Binder",
-          "name": "init",
-          "loc": null
-        },
-        "has_error": null,
-        "is_async": null,
-        "decl_params": null,
-        "params_loc": null,
-        "quantifiers": [],
-        "return_type": null,
-        "error_type": {
-          "type": "ErrorType::NoErrorType"
-        },
-        "vis": {
-          "type": "Visibility::Default"
-        },
-        "attrs": [],
-        "doc": ""
+        "kind": "FunDecl",
+        "loc": null,
+        "children": {
+          "type_name": null,
+          "name": {
+            "kind": "Binder",
+            "loc": null,
+            "children": {
+              "name": "init"
+            }
+          },
+          "has_error": null,
+          "is_async": null,
+          "decl_params": null,
+          "quantifiers": {
+            "kind": "FunDecl::QuantifierList",
+            "loc": null,
+            "children": []
+          },
+          "return_type": null,
+          "error_type": {
+            "kind": "ErrorType::NoErrorType",
+            "loc": null,
+            "children": {}
+          },
+          "vis": {
+            "kind": "Visibility::Default",
+            "loc": null,
+            "children": {}
+          },
+          "attrs": {
+            "kind": "FunDecl::AttrList",
+            "loc": null,
+            "children": []
+          },
+          "doc": ""
+        }
       },
+      "where_clause": null,
       "decl_body": {
-        "type": "DeclBody::DeclBody",
-        "local_types": [],
-        "expr": {
-          "type": "Expr::Let",
-          "pattern": {
-            "type": "Pattern::Any",
-            "loc": null
-          },
+        "kind": "DeclBody::DeclBody",
+        "loc": null,
+        "children": {
           "expr": {
-            "type": "Expr::Function",
-            "func": {
-              "type": "Func::Lambda",
-              "parameters": [
-                {
-                  "type": "Parameter::Positional",
-                  "binder": {
-                    "type": "Binder",
-                    "name": "a",
-                    "loc": null
-                  },
-                  "ty": null
-                }
-              ],
-              "params_loc": null,
-              "body": {
-                "type": "Expr::Assign",
-                "var": {
-                  "type": "Var",
-                  "name": {
-                    "type": "LongIdent::Ident",
-                    "0": "a"
-                  },
-                  "loc": null
-                },
-                "expr": {
-                  "type": "Expr::Constant",
-                  "c": {
-                    "type": "Constant::Int",
-                    "0": "1"
-                  },
-                  "loc": null
-                },
-                "augmented_by": {
-                  "type": "Var",
-                  "name": {
-                    "type": "LongIdent::Ident",
-                    "0": "+"
-                  },
-                  "loc": null
-                },
-                "loc": null
-              },
-              "return_type": null,
-              "error_type": {
-                "type": "ErrorType::NoErrorType"
-              },
-              "kind": {
-                "type": "FnKind::Arrow"
-              },
-              "has_error": null,
-              "is_async": null,
-              "loc": null
-            },
-            "loc": null
-          },
-          "body": {
-            "type": "Expr::Let",
-            "pattern": {
-              "type": "Pattern::Any",
-              "loc": null
-            },
-            "expr": {
-              "type": "Expr::Function",
-              "func": {
-                "type": "Func::Lambda",
-                "parameters": [
-                  {
-                    "type": "Parameter::Positional",
-                    "binder": {
-                      "type": "Binder",
-                      "name": "a",
-                      "loc": null
-                    },
-                    "ty": null
-                  }
-                ],
-                "params_loc": null,
-                "body": {
-                  "type": "Expr::ArraySet",
-                  "array": {
-                    "type": "Expr::Ident",
-                    "id": {
-                      "type": "Var",
-                      "name": {
-                        "type": "LongIdent::Ident",
-                        "0": "a"
-                      },
-                      "loc": null
-                    },
-                    "loc": null
-                  },
-                  "index": {
-                    "type": "Expr::Constant",
-                    "c": {
-                      "type": "Constant::Int",
-                      "0": "0"
-                    },
-                    "loc": null
-                  },
-                  "value": {
-                    "type": "Expr::Constant",
-                    "c": {
-                      "type": "Constant::Int",
-                      "0": "1"
-                    },
-                    "loc": null
-                  },
-                  "loc": null
-                },
-                "return_type": null,
-                "error_type": {
-                  "type": "ErrorType::NoErrorType"
-                },
-                "kind": {
-                  "type": "FnKind::Arrow"
-                },
-                "has_error": null,
-                "is_async": null,
-                "loc": null
-              },
-              "loc": null
-            },
-            "body": {
-              "type": "Expr::Let",
+            "kind": "Expr::Let",
+            "loc": null,
+            "children": {
               "pattern": {
-                "type": "Pattern::Any",
-                "loc": null
+                "kind": "Pattern::Any",
+                "loc": null,
+                "children": {}
               },
               "expr": {
-                "type": "Expr::Function",
-                "func": {
-                  "type": "Func::Lambda",
-                  "parameters": [
-                    {
-                      "type": "Parameter::Positional",
-                      "binder": {
-                        "type": "Binder",
-                        "name": "a",
-                        "loc": null
-                      },
-                      "ty": null
-                    }
-                  ],
-                  "params_loc": null,
-                  "body": {
-                    "type": "Expr::Raise",
-                    "err_value": {
-                      "type": "Expr::Ident",
-                      "id": {
-                        "type": "Var",
-                        "name": {
-                          "type": "LongIdent::Ident",
-                          "0": "a"
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "loc": null
-                  },
-                  "return_type": null,
-                  "error_type": {
-                    "type": "ErrorType::NoErrorType"
-                  },
-                  "kind": {
-                    "type": "FnKind::Arrow"
-                  },
-                  "has_error": null,
-                  "is_async": null,
-                  "loc": null
-                },
-                "loc": null
-              },
-              "body": {
-                "type": "Expr::Let",
-                "pattern": {
-                  "type": "Pattern::Any",
-                  "loc": null
-                },
-                "expr": {
-                  "type": "Expr::Function",
+                "kind": "Expr::Function",
+                "loc": null,
+                "children": {
                   "func": {
-                    "type": "Func::Lambda",
-                    "parameters": [
-                      {
-                        "type": "Parameter::Positional",
-                        "binder": {
-                          "type": "Binder",
-                          "name": "a",
-                          "loc": null
-                        },
-                        "ty": null
-                      }
-                    ],
-                    "params_loc": null,
-                    "body": {
-                      "type": "Expr::Hole",
-                      "loc": null,
-                      "kind": {
-                        "type": "Hole::Todo"
-                      }
-                    },
-                    "return_type": null,
-                    "error_type": {
-                      "type": "ErrorType::NoErrorType"
-                    },
-                    "kind": {
-                      "type": "FnKind::Arrow"
-                    },
-                    "has_error": null,
-                    "is_async": null,
-                    "loc": null
-                  },
-                  "loc": null
-                },
-                "body": {
-                  "type": "Expr::Let",
-                  "pattern": {
-                    "type": "Pattern::Any",
-                    "loc": null
-                  },
-                  "expr": {
-                    "type": "Expr::Function",
-                    "func": {
-                      "type": "Func::Lambda",
-                      "parameters": [
-                        {
-                          "type": "Parameter::Positional",
-                          "binder": {
-                            "type": "Binder",
-                            "name": "a",
-                            "loc": null
-                          },
-                          "ty": null
-                        },
-                        {
-                          "type": "Parameter::Positional",
-                          "binder": {
-                            "type": "Binder",
-                            "name": "b",
-                            "loc": null
-                          },
-                          "ty": null
-                        }
-                      ],
-                      "params_loc": null,
-                      "body": {
-                        "type": "Expr::Assign",
-                        "var": {
-                          "type": "Var",
-                          "name": {
-                            "type": "LongIdent::Ident",
-                            "0": "a"
-                          },
-                          "loc": null
-                        },
-                        "expr": {
-                          "type": "Expr::Ident",
-                          "id": {
-                            "type": "Var",
-                            "name": {
-                              "type": "LongIdent::Ident",
-                              "0": "b"
-                            },
-                            "loc": null
-                          },
-                          "loc": null
-                        },
-                        "augmented_by": {
-                          "type": "Var",
-                          "name": {
-                            "type": "LongIdent::Ident",
-                            "0": "+"
-                          },
-                          "loc": null
-                        },
-                        "loc": null
-                      },
-                      "return_type": null,
-                      "error_type": {
-                        "type": "ErrorType::NoErrorType"
-                      },
-                      "kind": {
-                        "type": "FnKind::Arrow"
-                      },
-                      "has_error": null,
-                      "is_async": null,
-                      "loc": null
-                    },
-                    "loc": null
-                  },
-                  "body": {
-                    "type": "Expr::Let",
-                    "pattern": {
-                      "type": "Pattern::Any",
-                      "loc": null
-                    },
-                    "expr": {
-                      "type": "Expr::Function",
-                      "func": {
-                        "type": "Func::Lambda",
-                        "parameters": [
+                    "kind": "Func::Lambda",
+                    "loc": null,
+                    "children": {
+                      "parameters": {
+                        "kind": "Func::Lambda::ParameterList",
+                        "loc": null,
+                        "children": [
                           {
-                            "type": "Parameter::Positional",
-                            "binder": {
-                              "type": "Binder",
-                              "name": "a",
-                              "loc": null
-                            },
-                            "ty": null
-                          },
-                          {
-                            "type": "Parameter::Positional",
-                            "binder": {
-                              "type": "Binder",
-                              "name": "b",
-                              "loc": null
-                            },
-                            "ty": null
-                          }
-                        ],
-                        "params_loc": null,
-                        "body": {
-                          "type": "Expr::ArraySet",
-                          "array": {
-                            "type": "Expr::Ident",
-                            "id": {
-                              "type": "Var",
-                              "name": {
-                                "type": "LongIdent::Ident",
-                                "0": "a"
-                              },
-                              "loc": null
-                            },
-                            "loc": null
-                          },
-                          "index": {
-                            "type": "Expr::Constant",
-                            "c": {
-                              "type": "Constant::Int",
-                              "0": "0"
-                            },
-                            "loc": null
-                          },
-                          "value": {
-                            "type": "Expr::Ident",
-                            "id": {
-                              "type": "Var",
-                              "name": {
-                                "type": "LongIdent::Ident",
-                                "0": "b"
-                              },
-                              "loc": null
-                            },
-                            "loc": null
-                          },
-                          "loc": null
-                        },
-                        "return_type": null,
-                        "error_type": {
-                          "type": "ErrorType::NoErrorType"
-                        },
-                        "kind": {
-                          "type": "FnKind::Arrow"
-                        },
-                        "has_error": null,
-                        "is_async": null,
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "body": {
-                      "type": "Expr::Let",
-                      "pattern": {
-                        "type": "Pattern::Any",
-                        "loc": null
-                      },
-                      "expr": {
-                        "type": "Expr::Function",
-                        "func": {
-                          "type": "Func::Lambda",
-                          "parameters": [
-                            {
-                              "type": "Parameter::Positional",
+                            "kind": "Parameter::Positional",
+                            "loc": null,
+                            "children": {
                               "binder": {
-                                "type": "Binder",
-                                "name": "a",
-                                "loc": null
-                              },
-                              "ty": null
-                            },
-                            {
-                              "type": "Parameter::Positional",
-                              "binder": {
-                                "type": "Binder",
-                                "name": "b",
-                                "loc": null
+                                "kind": "Binder",
+                                "loc": null,
+                                "children": {
+                                  "name": "a"
+                                }
                               },
                               "ty": null
                             }
-                          ],
-                          "params_loc": null,
+                          }
+                        ]
+                      },
+                      "body": {
+                        "kind": "Expr::Assign",
+                        "loc": null,
+                        "children": {
+                          "var": {
+                            "kind": "Var",
+                            "loc": null,
+                            "children": {
+                              "name": {
+                                "kind": "LongIdent::Ident",
+                                "loc": null,
+                                "children": {
+                                  "value": "a"
+                                }
+                              }
+                            }
+                          },
+                          "expr": {
+                            "kind": "Expr::Constant",
+                            "loc": null,
+                            "children": {
+                              "constant": {
+                                "kind": "Constant::Int",
+                                "loc": null,
+                                "children": {
+                                  "value": "1"
+                                }
+                              }
+                            }
+                          },
+                          "augmented_by": {
+                            "kind": "Var",
+                            "loc": null,
+                            "children": {
+                              "name": {
+                                "kind": "LongIdent::Ident",
+                                "loc": null,
+                                "children": {
+                                  "value": "+"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "return_type": null,
+                      "error_type": {
+                        "kind": "ErrorType::NoErrorType",
+                        "loc": null,
+                        "children": {}
+                      },
+                      "nocancel": null,
+                      "kind": {
+                        "kind": "FnKind::Arrow",
+                        "loc": null,
+                        "children": {}
+                      },
+                      "has_error": null,
+                      "is_async": null
+                    }
+                  }
+                }
+              },
+              "body": {
+                "kind": "Expr::Let",
+                "loc": null,
+                "children": {
+                  "pattern": {
+                    "kind": "Pattern::Any",
+                    "loc": null,
+                    "children": {}
+                  },
+                  "expr": {
+                    "kind": "Expr::Function",
+                    "loc": null,
+                    "children": {
+                      "func": {
+                        "kind": "Func::Lambda",
+                        "loc": null,
+                        "children": {
+                          "parameters": {
+                            "kind": "Func::Lambda::ParameterList",
+                            "loc": null,
+                            "children": [
+                              {
+                                "kind": "Parameter::Positional",
+                                "loc": null,
+                                "children": {
+                                  "binder": {
+                                    "kind": "Binder",
+                                    "loc": null,
+                                    "children": {
+                                      "name": "a"
+                                    }
+                                  },
+                                  "ty": null
+                                }
+                              }
+                            ]
+                          },
                           "body": {
-                            "type": "Expr::Raise",
-                            "err_value": {
-                              "type": "Expr::Ident",
-                              "id": {
-                                "type": "Var",
-                                "name": {
-                                  "type": "LongIdent::Ident",
-                                  "0": "a"
-                                },
-                                "loc": null
+                            "kind": "Expr::ArraySet",
+                            "loc": null,
+                            "children": {
+                              "array": {
+                                "kind": "Expr::Ident",
+                                "loc": null,
+                                "children": {
+                                  "id": {
+                                    "kind": "Var",
+                                    "loc": null,
+                                    "children": {
+                                      "name": {
+                                        "kind": "LongIdent::Ident",
+                                        "loc": null,
+                                        "children": {
+                                          "value": "a"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
                               },
-                              "loc": null
-                            },
-                            "loc": null
+                              "index": {
+                                "kind": "Expr::Constant",
+                                "loc": null,
+                                "children": {
+                                  "constant": {
+                                    "kind": "Constant::Int",
+                                    "loc": null,
+                                    "children": {
+                                      "value": "0"
+                                    }
+                                  }
+                                }
+                              },
+                              "value": {
+                                "kind": "Expr::Constant",
+                                "loc": null,
+                                "children": {
+                                  "constant": {
+                                    "kind": "Constant::Int",
+                                    "loc": null,
+                                    "children": {
+                                      "value": "1"
+                                    }
+                                  }
+                                }
+                              }
+                            }
                           },
                           "return_type": null,
                           "error_type": {
-                            "type": "ErrorType::NoErrorType"
+                            "kind": "ErrorType::NoErrorType",
+                            "loc": null,
+                            "children": {}
                           },
+                          "nocancel": null,
                           "kind": {
-                            "type": "FnKind::Arrow"
+                            "kind": "FnKind::Arrow",
+                            "loc": null,
+                            "children": {}
                           },
                           "has_error": null,
-                          "is_async": null,
-                          "loc": null
-                        },
-                        "loc": null
+                          "is_async": null
+                        }
+                      }
+                    }
+                  },
+                  "body": {
+                    "kind": "Expr::Let",
+                    "loc": null,
+                    "children": {
+                      "pattern": {
+                        "kind": "Pattern::Any",
+                        "loc": null,
+                        "children": {}
+                      },
+                      "expr": {
+                        "kind": "Expr::Function",
+                        "loc": null,
+                        "children": {
+                          "func": {
+                            "kind": "Func::Lambda",
+                            "loc": null,
+                            "children": {
+                              "parameters": {
+                                "kind": "Func::Lambda::ParameterList",
+                                "loc": null,
+                                "children": [
+                                  {
+                                    "kind": "Parameter::Positional",
+                                    "loc": null,
+                                    "children": {
+                                      "binder": {
+                                        "kind": "Binder",
+                                        "loc": null,
+                                        "children": {
+                                          "name": "a"
+                                        }
+                                      },
+                                      "ty": null
+                                    }
+                                  }
+                                ]
+                              },
+                              "body": {
+                                "kind": "Expr::Raise",
+                                "loc": null,
+                                "children": {
+                                  "err_value": {
+                                    "kind": "Expr::Ident",
+                                    "loc": null,
+                                    "children": {
+                                      "id": {
+                                        "kind": "Var",
+                                        "loc": null,
+                                        "children": {
+                                          "name": {
+                                            "kind": "LongIdent::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "value": "a"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "return_type": null,
+                              "error_type": {
+                                "kind": "ErrorType::NoErrorType",
+                                "loc": null,
+                                "children": {}
+                              },
+                              "nocancel": null,
+                              "kind": {
+                                "kind": "FnKind::Arrow",
+                                "loc": null,
+                                "children": {}
+                              },
+                              "has_error": null,
+                              "is_async": null
+                            }
+                          }
+                        }
                       },
                       "body": {
-                        "type": "Expr::Let",
-                        "pattern": {
-                          "type": "Pattern::Any",
-                          "loc": null
-                        },
-                        "expr": {
-                          "type": "Expr::Function",
-                          "func": {
-                            "type": "Func::Lambda",
-                            "parameters": [
-                              {
-                                "type": "Parameter::Positional",
-                                "binder": {
-                                  "type": "Binder",
-                                  "name": "a",
-                                  "loc": null
-                                },
-                                "ty": null
-                              },
-                              {
-                                "type": "Parameter::Positional",
-                                "binder": {
-                                  "type": "Binder",
-                                  "name": "b",
-                                  "loc": null
-                                },
-                                "ty": null
-                              }
-                            ],
-                            "params_loc": null,
-                            "body": {
-                              "type": "Expr::Hole",
-                              "loc": null,
-                              "kind": {
-                                "type": "Hole::Todo"
-                              }
-                            },
-                            "return_type": null,
-                            "error_type": {
-                              "type": "ErrorType::NoErrorType"
-                            },
-                            "kind": {
-                              "type": "FnKind::Arrow"
-                            },
-                            "has_error": null,
-                            "is_async": null,
-                            "loc": null
-                          },
-                          "loc": null
-                        },
-                        "body": {
-                          "type": "Expr::LetAnd",
-                          "bindings": [
-                            [
-                              {
-                                "type": "Binder",
-                                "name": "f",
-                                "loc": null
-                              },
-                              null,
-                              {
-                                "type": "Func::Lambda",
-                                "parameters": [
-                                  {
-                                    "type": "Parameter::Positional",
-                                    "binder": {
-                                      "type": "Binder",
-                                      "name": "a",
-                                      "loc": null
-                                    },
-                                    "ty": null
-                                  }
-                                ],
-                                "params_loc": null,
-                                "body": {
-                                  "type": "Expr::Raise",
-                                  "err_value": {
-                                    "type": "Expr::Ident",
-                                    "id": {
-                                      "type": "Var",
-                                      "name": {
-                                        "type": "LongIdent::Ident",
-                                        "0": "a"
-                                      },
-                                      "loc": null
-                                    },
-                                    "loc": null
-                                  },
-                                  "loc": null
-                                },
-                                "return_type": null,
-                                "error_type": {
-                                  "type": "ErrorType::NoErrorType"
-                                },
-                                "kind": {
-                                  "type": "FnKind::Arrow"
-                                },
-                                "has_error": null,
-                                "is_async": null,
-                                "loc": null
-                              }
-                            ]
-                          ],
-                          "body": {
-                            "type": "Expr::Unit",
+                        "kind": "Expr::Let",
+                        "loc": null,
+                        "children": {
+                          "pattern": {
+                            "kind": "Pattern::Any",
                             "loc": null,
-                            "faked": true
+                            "children": {}
                           },
-                          "loc": null
-                        },
-                        "loc": null
-                      },
-                      "loc": null
-                    },
-                    "loc": null
-                  },
-                  "loc": null
-                },
-                "loc": null
-              },
-              "loc": null
-            },
-            "loc": null
-          },
-          "loc": null
+                          "expr": {
+                            "kind": "Expr::Function",
+                            "loc": null,
+                            "children": {
+                              "func": {
+                                "kind": "Func::Lambda",
+                                "loc": null,
+                                "children": {
+                                  "parameters": {
+                                    "kind": "Func::Lambda::ParameterList",
+                                    "loc": null,
+                                    "children": [
+                                      {
+                                        "kind": "Parameter::Positional",
+                                        "loc": null,
+                                        "children": {
+                                          "binder": {
+                                            "kind": "Binder",
+                                            "loc": null,
+                                            "children": {
+                                              "name": "a"
+                                            }
+                                          },
+                                          "ty": null
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "body": {
+                                    "kind": "Expr::Hole",
+                                    "loc": null,
+                                    "children": {
+                                      "kind": {
+                                        "kind": "Hole::Todo",
+                                        "loc": null,
+                                        "children": {}
+                                      }
+                                    }
+                                  },
+                                  "return_type": null,
+                                  "error_type": {
+                                    "kind": "ErrorType::NoErrorType",
+                                    "loc": null,
+                                    "children": {}
+                                  },
+                                  "nocancel": null,
+                                  "kind": {
+                                    "kind": "FnKind::Arrow",
+                                    "loc": null,
+                                    "children": {}
+                                  },
+                                  "has_error": null,
+                                  "is_async": null
+                                }
+                              }
+                            }
+                          },
+                          "body": {
+                            "kind": "Expr::Let",
+                            "loc": null,
+                            "children": {
+                              "pattern": {
+                                "kind": "Pattern::Any",
+                                "loc": null,
+                                "children": {}
+                              },
+                              "expr": {
+                                "kind": "Expr::Function",
+                                "loc": null,
+                                "children": {
+                                  "func": {
+                                    "kind": "Func::Lambda",
+                                    "loc": null,
+                                    "children": {
+                                      "parameters": {
+                                        "kind": "Func::Lambda::ParameterList",
+                                        "loc": null,
+                                        "children": [
+                                          {
+                                            "kind": "Parameter::Positional",
+                                            "loc": null,
+                                            "children": {
+                                              "binder": {
+                                                "kind": "Binder",
+                                                "loc": null,
+                                                "children": {
+                                                  "name": "a"
+                                                }
+                                              },
+                                              "ty": null
+                                            }
+                                          },
+                                          {
+                                            "kind": "Parameter::Positional",
+                                            "loc": null,
+                                            "children": {
+                                              "binder": {
+                                                "kind": "Binder",
+                                                "loc": null,
+                                                "children": {
+                                                  "name": "b"
+                                                }
+                                              },
+                                              "ty": null
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "body": {
+                                        "kind": "Expr::Assign",
+                                        "loc": null,
+                                        "children": {
+                                          "var": {
+                                            "kind": "Var",
+                                            "loc": null,
+                                            "children": {
+                                              "name": {
+                                                "kind": "LongIdent::Ident",
+                                                "loc": null,
+                                                "children": {
+                                                  "value": "a"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "expr": {
+                                            "kind": "Expr::Ident",
+                                            "loc": null,
+                                            "children": {
+                                              "id": {
+                                                "kind": "Var",
+                                                "loc": null,
+                                                "children": {
+                                                  "name": {
+                                                    "kind": "LongIdent::Ident",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "value": "b"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "augmented_by": {
+                                            "kind": "Var",
+                                            "loc": null,
+                                            "children": {
+                                              "name": {
+                                                "kind": "LongIdent::Ident",
+                                                "loc": null,
+                                                "children": {
+                                                  "value": "+"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "return_type": null,
+                                      "error_type": {
+                                        "kind": "ErrorType::NoErrorType",
+                                        "loc": null,
+                                        "children": {}
+                                      },
+                                      "nocancel": null,
+                                      "kind": {
+                                        "kind": "FnKind::Arrow",
+                                        "loc": null,
+                                        "children": {}
+                                      },
+                                      "has_error": null,
+                                      "is_async": null
+                                    }
+                                  }
+                                }
+                              },
+                              "body": {
+                                "kind": "Expr::Let",
+                                "loc": null,
+                                "children": {
+                                  "pattern": {
+                                    "kind": "Pattern::Any",
+                                    "loc": null,
+                                    "children": {}
+                                  },
+                                  "expr": {
+                                    "kind": "Expr::Function",
+                                    "loc": null,
+                                    "children": {
+                                      "func": {
+                                        "kind": "Func::Lambda",
+                                        "loc": null,
+                                        "children": {
+                                          "parameters": {
+                                            "kind": "Func::Lambda::ParameterList",
+                                            "loc": null,
+                                            "children": [
+                                              {
+                                                "kind": "Parameter::Positional",
+                                                "loc": null,
+                                                "children": {
+                                                  "binder": {
+                                                    "kind": "Binder",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "name": "a"
+                                                    }
+                                                  },
+                                                  "ty": null
+                                                }
+                                              },
+                                              {
+                                                "kind": "Parameter::Positional",
+                                                "loc": null,
+                                                "children": {
+                                                  "binder": {
+                                                    "kind": "Binder",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "name": "b"
+                                                    }
+                                                  },
+                                                  "ty": null
+                                                }
+                                              }
+                                            ]
+                                          },
+                                          "body": {
+                                            "kind": "Expr::ArraySet",
+                                            "loc": null,
+                                            "children": {
+                                              "array": {
+                                                "kind": "Expr::Ident",
+                                                "loc": null,
+                                                "children": {
+                                                  "id": {
+                                                    "kind": "Var",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "name": {
+                                                        "kind": "LongIdent::Ident",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "value": "a"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "index": {
+                                                "kind": "Expr::Constant",
+                                                "loc": null,
+                                                "children": {
+                                                  "constant": {
+                                                    "kind": "Constant::Int",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "value": "0"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "value": {
+                                                "kind": "Expr::Ident",
+                                                "loc": null,
+                                                "children": {
+                                                  "id": {
+                                                    "kind": "Var",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "name": {
+                                                        "kind": "LongIdent::Ident",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "value": "b"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "return_type": null,
+                                          "error_type": {
+                                            "kind": "ErrorType::NoErrorType",
+                                            "loc": null,
+                                            "children": {}
+                                          },
+                                          "nocancel": null,
+                                          "kind": {
+                                            "kind": "FnKind::Arrow",
+                                            "loc": null,
+                                            "children": {}
+                                          },
+                                          "has_error": null,
+                                          "is_async": null
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "body": {
+                                    "kind": "Expr::Let",
+                                    "loc": null,
+                                    "children": {
+                                      "pattern": {
+                                        "kind": "Pattern::Any",
+                                        "loc": null,
+                                        "children": {}
+                                      },
+                                      "expr": {
+                                        "kind": "Expr::Function",
+                                        "loc": null,
+                                        "children": {
+                                          "func": {
+                                            "kind": "Func::Lambda",
+                                            "loc": null,
+                                            "children": {
+                                              "parameters": {
+                                                "kind": "Func::Lambda::ParameterList",
+                                                "loc": null,
+                                                "children": [
+                                                  {
+                                                    "kind": "Parameter::Positional",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "binder": {
+                                                        "kind": "Binder",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "name": "a"
+                                                        }
+                                                      },
+                                                      "ty": null
+                                                    }
+                                                  },
+                                                  {
+                                                    "kind": "Parameter::Positional",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "binder": {
+                                                        "kind": "Binder",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "name": "b"
+                                                        }
+                                                      },
+                                                      "ty": null
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "body": {
+                                                "kind": "Expr::Raise",
+                                                "loc": null,
+                                                "children": {
+                                                  "err_value": {
+                                                    "kind": "Expr::Ident",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "id": {
+                                                        "kind": "Var",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "name": {
+                                                            "kind": "LongIdent::Ident",
+                                                            "loc": null,
+                                                            "children": {
+                                                              "value": "a"
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "return_type": null,
+                                              "error_type": {
+                                                "kind": "ErrorType::NoErrorType",
+                                                "loc": null,
+                                                "children": {}
+                                              },
+                                              "nocancel": null,
+                                              "kind": {
+                                                "kind": "FnKind::Arrow",
+                                                "loc": null,
+                                                "children": {}
+                                              },
+                                              "has_error": null,
+                                              "is_async": null
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "body": {
+                                        "kind": "Expr::Let",
+                                        "loc": null,
+                                        "children": {
+                                          "pattern": {
+                                            "kind": "Pattern::Any",
+                                            "loc": null,
+                                            "children": {}
+                                          },
+                                          "expr": {
+                                            "kind": "Expr::Function",
+                                            "loc": null,
+                                            "children": {
+                                              "func": {
+                                                "kind": "Func::Lambda",
+                                                "loc": null,
+                                                "children": {
+                                                  "parameters": {
+                                                    "kind": "Func::Lambda::ParameterList",
+                                                    "loc": null,
+                                                    "children": [
+                                                      {
+                                                        "kind": "Parameter::Positional",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "binder": {
+                                                            "kind": "Binder",
+                                                            "loc": null,
+                                                            "children": {
+                                                              "name": "a"
+                                                            }
+                                                          },
+                                                          "ty": null
+                                                        }
+                                                      },
+                                                      {
+                                                        "kind": "Parameter::Positional",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "binder": {
+                                                            "kind": "Binder",
+                                                            "loc": null,
+                                                            "children": {
+                                                              "name": "b"
+                                                            }
+                                                          },
+                                                          "ty": null
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  "body": {
+                                                    "kind": "Expr::Hole",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "kind": {
+                                                        "kind": "Hole::Todo",
+                                                        "loc": null,
+                                                        "children": {}
+                                                      }
+                                                    }
+                                                  },
+                                                  "return_type": null,
+                                                  "error_type": {
+                                                    "kind": "ErrorType::NoErrorType",
+                                                    "loc": null,
+                                                    "children": {}
+                                                  },
+                                                  "nocancel": null,
+                                                  "kind": {
+                                                    "kind": "FnKind::Arrow",
+                                                    "loc": null,
+                                                    "children": {}
+                                                  },
+                                                  "has_error": null,
+                                                  "is_async": null
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "body": {
+                                            "kind": "Expr::LetAnd",
+                                            "loc": null,
+                                            "children": {
+                                              "bindings": {
+                                                "kind": "Expr::LetAnd::BindingList",
+                                                "loc": null,
+                                                "children": [
+                                                  {
+                                                    "kind": "LetAnd::Binding",
+                                                    "loc": null,
+                                                    "children": {
+                                                      "binder": {
+                                                        "kind": "Binder",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "name": "f"
+                                                        }
+                                                      },
+                                                      "type": null,
+                                                      "func": {
+                                                        "kind": "Func::Lambda",
+                                                        "loc": null,
+                                                        "children": {
+                                                          "parameters": {
+                                                            "kind": "Func::Lambda::ParameterList",
+                                                            "loc": null,
+                                                            "children": [
+                                                              {
+                                                                "kind": "Parameter::Positional",
+                                                                "loc": null,
+                                                                "children": {
+                                                                  "binder": {
+                                                                    "kind": "Binder",
+                                                                    "loc": null,
+                                                                    "children": {
+                                                                      "name": "a"
+                                                                    }
+                                                                  },
+                                                                  "ty": null
+                                                                }
+                                                              }
+                                                            ]
+                                                          },
+                                                          "body": {
+                                                            "kind": "Expr::Raise",
+                                                            "loc": null,
+                                                            "children": {
+                                                              "err_value": {
+                                                                "kind": "Expr::Ident",
+                                                                "loc": null,
+                                                                "children": {
+                                                                  "id": {
+                                                                    "kind": "Var",
+                                                                    "loc": null,
+                                                                    "children": {
+                                                                      "name": {
+                                                                        "kind": "LongIdent::Ident",
+                                                                        "loc": null,
+                                                                        "children": {
+                                                                          "value": "a"
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          },
+                                                          "return_type": null,
+                                                          "error_type": {
+                                                            "kind": "ErrorType::NoErrorType",
+                                                            "loc": null,
+                                                            "children": {}
+                                                          },
+                                                          "nocancel": null,
+                                                          "kind": {
+                                                            "kind": "FnKind::Arrow",
+                                                            "loc": null,
+                                                            "children": {}
+                                                          },
+                                                          "has_error": null,
+                                                          "is_async": null
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "body": {
+                                                "kind": "Expr::Unit",
+                                                "loc": null,
+                                                "children": {
+                                                  "faked": true
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
-      },
-      "loc": null
+      }
     }
-  ]
-}
+  }
+]

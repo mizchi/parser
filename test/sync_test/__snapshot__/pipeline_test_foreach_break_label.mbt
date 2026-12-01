@@ -6,13 +6,13 @@ fn f(xs : @list.List[Int]) -> Unit {
         break l~
       }
     }
-  } else {
+  } nobreak {
     println("else")
   }
 }
 
 ///|
 fn init {
-  f(@list.of([1, 2, 3]))
-  f(@list.of([0]))
+  f(@list.List([1, 2, 3]))
+  f(@list.List([0]))
 }

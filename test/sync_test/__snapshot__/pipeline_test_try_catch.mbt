@@ -1,4 +1,6 @@
-suberror StringError String derive(Show)
+suberror StringError {
+  StringError(String)
+}
 
 fn f(x: Int) -> Int raise StringError {
   if x >= 0 {
@@ -39,7 +41,9 @@ enum T {
   C
 }
 
-suberror TError T
+suberror TError {
+  TError(T)
+}
 
 fn f1(x: T) -> Int raise {
   let a =
@@ -61,5 +65,15 @@ fn init {
   } catch {
     StringError(e) => println(e)
     _ => ()
+  }
+}
+
+impl Show for StringError with output(self, logger) {
+  match self {
+    StringError(v0) => {
+      logger.write_string("StringError(")
+      Show::output(v0, logger)
+      logger.write_string(")")
+    }
   }
 }

@@ -1,4 +1,4 @@
-async fn[T] suspend(f : ((T) -> Unit) -> Unit) -> T noraise = "%async.suspend"
+async fn[T] suspend(f : ((T) -> Unit) -> Unit) -> T noraise + nocancel = "%async.suspend"
 fn run_async(f : async () -> Unit noraise) -> Unit = "%async.run"
 
 async fn f() -> Int noraise {
@@ -7,7 +7,7 @@ async fn f() -> Int noraise {
 
 async fn run_in_suspend() -> Unit noraise {
   suspend(fn (k) {
-    run_async(fn () {
+    run_async(() => {
       println(f())
     })
     k(())
